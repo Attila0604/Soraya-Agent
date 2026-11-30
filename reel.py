@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-33"
+VERSION = "reel-34"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -788,6 +788,7 @@ def hintergrund_plan(post: dict) -> dict:
             **({"nochmal": True} if offen else {})}
 
 
+ERSATZ: dict = {}  # {"video_fehlt": True}, wenn das geplante echte Video beim letzten Rendern fehlte
 PLAN_V = 2      # 2 (24.11.): gleichmaessige Verteilung; aeltere Plaene werden neu bestimmt
 
 
@@ -1097,6 +1098,8 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
             echt = None
     if hg and hg["art"] == "video" and not echt:       # Video nicht ladbar -> gezeichnete Szene derselben Welt
         szene_art = SZENEN[int(seed) % len(SZENEN)]
+        ERSATZ["video_fehlt"] = True                   # paket speichert dieses Ersatz-Video nicht (naechstes Mal neu versuchen)
+        print(f"[Reel] Post {post.get('id')}: echtes Video nicht ladbar -> gezeichnete Szene", flush=True)
     szene_bewegt = Szene(szene_art, farbwelt, int(seed)) if szene_art and not echt else None
     f1, f2 = SZENE_FARBEN.get(farbwelt, SZENE_FARBEN["nacht"])
     effekt = (hg.get("effekt") or akzent_fuer(post, szene_art)) if hg else ""
