@@ -3743,3 +3743,9 @@ def test_video_nach_anderes_video_wird_neu_erstellt(monkeypatch):
     _t.sleep(0.3)
     assert gestartet == [4711]                 # wird neu erstellt
     paket._VIDEOS.pop(4711, None)
+def test_wochen_rad_jedes_zeichen_lesbar_lang():
+    zeilen = ["A heted egy szóban"] + [f"Kos: Szó{i}" for i in range(12)]
+    plan, _, _ = reel.zeitplan(zeilen, je_zeile=reel.WOCHE_JE_ZEICHEN)
+    assert all(abs((b - a) - reel.WOCHE_JE_ZEICHEN) < 1e-6 for a, b in plan[1:])   # jedes Zeichen gleich lang
+    schnell, _, _ = reel.zeitplan(zeilen, kurz=True)
+    assert plan[-1][1] > schnell[-1][1]                                             # langsamer als das Stopp-Spiel
