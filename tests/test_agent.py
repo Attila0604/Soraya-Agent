@@ -3417,3 +3417,11 @@ def test_fester_hook_bei_spiel_formaten(monkeypatch):
     erstes = {"art": "reel", "titel": "Bak", "text": "Bak, ma …", "skript": {"hook": "Bak, ma …"}}
     tagesplan.fester_hook(erstes, "hu", freitag)
     assert erstes["skript"]["hook"] == "Bak, ma …"                          # erstes Reel bleibt frei
+
+
+def test_wochen_rad_jedes_zeichen_lesbar_lang():
+    zeilen = ["A heted egy szóban"] + [f"Kos: Szó{i}" for i in range(12)]
+    plan, _, _ = reel.zeitplan(zeilen, je_zeile=reel.WOCHE_JE_ZEICHEN)
+    assert all(abs((b - a) - reel.WOCHE_JE_ZEICHEN) < 1e-6 for a, b in plan[1:])   # jedes Zeichen gleich lang
+    schnell, _, _ = reel.zeitplan(zeilen, kurz=True)
+    assert plan[-1][1] > schnell[-1][1]                                             # langsamer als das Stopp-Spiel

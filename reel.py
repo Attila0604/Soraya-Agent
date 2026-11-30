@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-32"
+VERSION = "reel-33"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -73,7 +73,7 @@ def reel_format(post: dict) -> str | None:
 
 
 def _textkarte(text: str, *, breite: int, groesse: int, name: str, farbe: str, zeilenhoehe=1.15, max_zeilen=4,
-               akzent=(233, 207, 156), gold: bool = False):
+               akzent=(233, 207, 156), gold: bool = False, name_gross: bool = False):
     """Text als RGBA-Ebene (doppelt gross gezeichnet, dann verkleinert) und die Wort-Kaestchen fuers
     Wort-fuer-Wort-Einblenden. Beginnt der Text mit einem Sternzeichen ("Scorpio: ..."), steht darueber
     ein Medaillon mit dem Symbol und dem Namen."""
@@ -84,7 +84,7 @@ def _textkarte(text: str, *, breite: int, groesse: int, name: str, farbe: str, z
         teile = re.split(r"\s*[:–—-]\s*", text, maxsplit=1)
         if len(teile) > 1 and teile[1].strip():
             name_txt, text = teile[0], teile[1][:1].upper() + teile[1][1:]
-        kopf_h = 190
+        kopf_h = 230 if name_gross else 190
     b = medien.messe_text(text, breite=breite, groesse=groesse, name=name, zeilenhoehe=zeilenhoehe,
                           max_zeilen=max_zeilen, min_groesse=max(28, groesse // 2))
     hoehe = int(kopf_h + b["hoehe"] + b["g"] * 0.6)
@@ -95,7 +95,11 @@ def _textkarte(text: str, *, breite: int, groesse: int, name: str, farbe: str, z
     if idx is not None:
         medien._medaillon(d, bw / 2, 62, 58, m, akzent, glyphe=medien.ZEICHEN_GLYPHE[idx])
         if name_txt:
-            medien.gesperrt(d, name_txt.upper(), bw / 2 * m, 170 * m, medien.schrift("cinzel", 34 * m), 6 * m, akzent + (255,))
+            if name_gross:   # Wochen-Rad: Name gut lesbar, damit jede/r ihr Zeichen sofort findet
+                medien.gesperrt(d, name_txt.upper(), bw / 2 * m, 196 * m, medien.schrift("cinzel", 58 * m), 8 * m,
+                                (250, 226, 170, 255))
+            else:
+                medien.gesperrt(d, name_txt.upper(), bw / 2 * m, 170 * m, medien.schrift("cinzel", 34 * m), 6 * m, akzent + (255,))
         kaesten.append((0, 0, bw, kopf_h))        # Kopf erscheint als erstes "Wort"
     font = medien.schrift(b["name"], b["g"] * m)
     # das wichtigste Wort (das laengste mit mind. 5 Buchstaben) leuchtet golden (reel-29: "lebendiger")
@@ -1012,13 +1016,19 @@ TEMPO = {"hu": 1.12}
 ZWEITES_REEL_TEMPO = 1.25
 
 
+WOCHE_JE_ZEICHEN = 1.8      # Sekunden je Zeichen im Wochen-Rad (vorher ~1,3 s: zu schnell)
+
+
 def zeitplan(zeilen: list[str], ende_s: float = 3.2, tempo: float = 1.0, kurz: bool = False,
-             hook_extra: float = 0.0) -> tuple[list[tuple[float, float]], float, float]:
+             hook_extra: float = 0.0, je_zeile: float | None = None) -> tuple[list[tuple[float, float]], float, float]:
     """Start/Ende je Zeile, Beginn der Endkarte, Gesamtdauer (Sekunden). tempo > 1: langsamer (mehr Lesezeit).
-    kurz: Zeilen nach dem Hook nur gut eine Sekunde (Stopp bei deinem Zeichen); hook_extra: Zeit zum Waehlen."""
+    kurz: Zeilen nach dem Hook nur gut eine Sekunde (Stopp bei deinem Zeichen); hook_extra: Zeit zum Waehlen.
+    je_zeile: feste Dauer je Zeile nach dem Hook (Wochen-Rad: jedes Zeichen gleich lang, gut lesbar)."""
     t, plan = 0.0, []                     # Hook ab dem ersten Bild (Vorschaubild, erste Sekunde)
     for i, z in enumerate(zeilen):
-        if kurz and i:
+        if je_zeile and i:
+            dauer = je_zeile * tempo
+        elif kurz and i:
             dauer = max(1.25, min(1.55, 0.7 + 0.15 * len(z.split()))) * tempo
         else:
             dauer = max(2.4, min(4.2, 1.1 + 0.32 * len(z.split()))) * tempo
@@ -1058,18 +1068,16 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
             rest = re.split(r"\s*[:–—]\s*", z_, maxsplit=1)
             if len(rest) > 1 and rest[1].strip() and (nr == 0 or zeichen_je_zeile[nr] in drei):
                 zeilen[nr] = rest[1].strip()[:1].upper() + rest[1].strip()[1:]
-    if rad:             # Wochen-Rad: der Name steht in der Radmitte -> im Text nur das Wort (gross)
-        for nr in range(1, len(zeilen)):
-            rest = re.split(r"\s*[:–—]\s*", zeilen[nr], maxsplit=1)
-            if len(rest) > 1 and rest[1].strip() and zeichen_je_zeile[nr] is not None:
-                zeilen[nr] = rest[1].strip()[:1].upper() + rest[1].strip()[1:]
+    # Wochen-Rad: der Name bleibt GROSS im Text („Halak: Megérzés“) -- nur in der Radmitte war er zu klein,
+    # Zuschauer fanden ihr Zeichen nicht („A halak hol marad?“, Facebook 30.11.)
     if tiktok and not (zwoelf or karten_spiel):        # Spiele brauchen alle Zeilen
         zeilen = zeilen[:TIKTOK_ZEILEN]
     tempo = 1.0 if tiktok else TEMPO.get((post.get("sprache") or "")[:2], 1.0)
     if not tiktok and meta.get("reel_nr") == 2 and not zwoelf:
         tempo *= ZWEITES_REEL_TEMPO       # Drei-Zeichen-Check: jedes Zeichen bleibt laenger stehen (Facebook: 15-30 s am besten)
     plan, end_start, dauer = zeitplan(zeilen, TIKTOK_ENDE if tiktok else 3.2, tempo, kurz=zwoelf,
-                                      hook_extra=1.6 if karten_spiel else 0.0)
+                                      hook_extra=1.6 if karten_spiel else 0.0,
+                                      je_zeile=WOCHE_JE_ZEICHEN if rad else None)
     SCHLEIFE = 0.7          # die letzten Sekundenbruchteile blenden zurueck zum Anfang (Video laeuft nahtlos weiter)
     n = int(round(dauer * FPS))
 
@@ -1140,8 +1148,9 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
     schein = medien.mond_schein(r, meta.get("phase_index"), meta.get("beleuchtung")) if mit_mond else None
     mond_y = 720
     # groessere Schrift (gut lesbar auch fuer aeltere Augen und in der kleinen Vorschau)
-    karten = [_textkarte(z_, breite=W - 140, groesse=106 if i == 0 else (150 if rad else 90), name="cormorant", farbe="#F6E3B4",
-                         max_zeilen=3, akzent=(250, 208, 120), gold=not rad and len(z_.split()) > 2) for i, z_ in enumerate(zeilen)]
+    karten = [_textkarte(z_, breite=W - 140, groesse=106 if i == 0 else (118 if rad else 90), name="cormorant", farbe="#F6E3B4",
+                         max_zeilen=3, akzent=(250, 208, 120), gold=not rad and len(z_.split()) > 2,
+                         name_gross=rad and i > 0) for i, z_ in enumerate(zeilen)]
     text_mitte = 1200          # etwas hoeher: Facebook zeigt Reels im Feed beschnitten (unten fehlt sonst Text)
     if echt:
         text_mitte = 1400      # echtes Video: die Mitte (Mond, Flamme …) bleibt frei
@@ -1157,7 +1166,7 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
     zwoelf_ebenen = _zwoelf_ebenen(*((130, 46, 52) if rad else ())) if zwoelf else None
     rad_gross = _zwoelf_ebenen(260, 100, 128) if rad else None
     rad_namen = None
-    if rad:                                                        # Namen klein in der Radmitte (Text zeigt nur das Wort)
+    if rad:                                                        # Namen klein in der Radmitte (gross steht er zusaetzlich ueber dem Wort)
         rad_namen = {}
         for i in range(12):
             nb = Image.new("RGBA", (800, 90), (0, 0, 0, 0))
