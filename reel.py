@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-32"
+VERSION = "reel-33"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -63,7 +63,12 @@ def texte(post: dict) -> tuple[list[str], str]:
                 zeilen.append(t)
     if not zeilen:
         zeilen = [(post.get("text") or "Soraya").strip()[:120]]
-    return zeilen[:13 if reel_format(post) in ("stopp", "woche") else 5], (sk.get("schluss") or "").strip()
+    if reel_format(post) in ("stopp", "woche"):
+        # Rad/Raster: Hook + genau die 12 Zeichen-Zeilen. Zusaetzliche Zeilen (z. B. eine Frage oder der Titel als
+        # Einblendung) drueckten frueher die Fische hinten aus dem Video (30.11.: "A heted egy szóban" ohne Halak)
+        zeichen = [t for t in zeilen[1:] if medien.zeichen_aus_text(t) is not None][:12]
+        return zeilen[:1] + zeichen, (sk.get("schluss") or "").strip()
+    return zeilen[:5], (sk.get("schluss") or "").strip()
 
 
 def reel_format(post: dict) -> str | None:

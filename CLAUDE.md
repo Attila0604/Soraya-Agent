@@ -31,6 +31,7 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   lösen einen Korrekturdurchgang aus, ohne das Posten zu blockieren. Reels nennen immer Sternzeichen (2. Reel = Drei-Zeichen-Check
   „Name, Name, Name: Aussage“). Facebook-Text = Hook + Kommentar-Frage (`posten.fb_kurz`), 6 Hashtags. Tagesplan und
   Lektorat mit `effort="high"`; Lektorat prüft auch, ob der Hook zum Rest passt.
+- Rad/Raster-Reels (woche, stopp) zeigen Hook + genau die 12 Zeichen-Zeilen (`reel.texte`, ab `reel-33`; vorher fielen bei Zusatzzeilen die Fische heraus).
 - Reels ab `reel-18` ohne Umlaufbahn und Sternbild; Neumond mit goldenem Lichtkranz (`reel._neumond_kranz`).
 - Sonntags ist das 2. Reel das **App-Reel** (`tagesplan.app_funktion`/`app_reel_text`, `meta.app_reel`): weiter Drei-Zeichen-Check,
   führt aber zu einer App-Funktion (wöchentlich wechselnd). Reel-Schlussbild ab `reel-22` mit Zeile „Google Play: Soraya Astro“.
