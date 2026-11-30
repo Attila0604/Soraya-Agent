@@ -129,8 +129,11 @@ def _rendere_video(post: dict) -> bytes:
     if vorhanden:
         return vorhanden
     with _RENDER:
+        reel.ERSATZ.clear()
         daten = reel.als_bytes(post)
-    db.speichere_medium(post["id"], "reel", fp, "video/mp4", daten)
+        ersatz = reel.ERSATZ.pop("video_fehlt", False)
+    if not ersatz:                                  # gezeichneter Ersatz fuer ein fehlendes echtes Video wird nicht gemerkt
+        db.speichere_medium(post["id"], "reel", fp, "video/mp4", daten)
     return daten
 
 

@@ -85,8 +85,10 @@ def beste_datei(video: dict) -> dict | None:
     hoch = [f for f in dateien if f["height"] > f["width"] and 1280 <= f["height"] <= 2160]
     if hoch:
         return min(hoch, key=lambda f: abs(f["height"] - 1920))
-    quer = [f for f in dateien if 720 <= min(f["height"], f["width"]) <= 2160]
-    return max(quer, key=lambda f: f["height"]) if quer else None
+    # Querformat: die Datei um 1080 Zeilen (Pixabay "medium") -- 4K-Dateien sind oft ueber 60 MB, der Download brach ab
+    # und das Reel fiel still auf die gezeichnete Szene zurueck (30.11.)
+    quer = [f for f in dateien if 720 <= min(f["height"], f["width"]) <= 1440]
+    return min(quer, key=lambda f: abs(min(f["height"], f["width"]) - 1080)) if quer else None
 
 
 def suche_pixabay(begriff: str, timeout: float = 15) -> list[dict]:
@@ -145,7 +147,18 @@ def waehle(post: dict, farbwelt: str) -> dict | None:
 
 
 def datei(wahl: dict) -> str | None:
-    """Lokaler Pfad des gewaehlten Videos (bei Bedarf herunterladen) -- None bei Fehler."""
+    """Lokaler Pfad des gewaehlten Videos (bei Bedarf herunterladen) -- None bei Fehler. Schon gemerkte Plaene mit einer
+    grossen Pixabay-Datei (_large) werden auf die mittlere Fassung (_medium) umgelenkt."""
+    link = str(wahl.get("link") or "")
+    if "_large." in link or "_large?" in link:
+        wahl = {**wahl, "link": link.replace("_large", "_medium"), "hoehe": 1080}
+    pfad = _laden(wahl)
+    if pfad is None and wahl.get("link") != link and link:
+        pfad = _laden({**wahl, "link": link})            # falls es keine mittlere Fassung gibt
+    return pfad
+
+
+def _laden(wahl: dict) -> str | None:
     try:
         pfad = os.path.join(ordner(), f"stock-{wahl['id']}-{wahl.get('hoehe')}.mp4")
         if not os.path.exists(pfad):
@@ -155,7 +168,7 @@ def datei(wahl: dict) -> str | None:
                 with open(tmp, "wb") as f:
                     for stueck in r.iter_content(1 << 16):
                         groesse += len(stueck)
-                        if groesse > 60 * 1024 * 1024:          # zu gross -> lieber gezeichnet
+                        if groesse > 90 * 1024 * 1024:          # zu gross -> lieber gezeichnet
                             raise ValueError("Video zu gross")
                         f.write(stueck)
                 os.replace(tmp, pfad)

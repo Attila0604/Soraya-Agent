@@ -3429,3 +3429,16 @@ def test_rad_reel_behaelt_alle_zwoelf_zeichen():
          "skript": {"hook": "A heted egy szóban", "einblendungen": ["A heted egy szóban – 4. rész"] + z + ["Passzol? Írd meg"]}}
     zeilen, _ = reel.texte(p)
     assert zeilen == ["A heted egy szóban"] + z
+
+
+def test_stock_nimmt_mittlere_datei_und_lenkt_grosse_um(monkeypatch):
+    """30.11.: 4K-Datei (_large, >60 MB) brach den Download ab -> Reel zeigte gezeichnete Szene statt Pixabay-Video."""
+    import stock
+    v = {"video_files": [{"link": "a_large.mp4", "width": 3840, "height": 2160},
+                         {"link": "a_medium.mp4", "width": 1920, "height": 1080},
+                         {"link": "a_small.mp4", "width": 1280, "height": 720}]}
+    assert stock.beste_datei(v)["link"] == "a_medium.mp4"
+    versuche = []
+    monkeypatch.setattr(stock, "_laden", lambda w: versuche.append(w["link"]) or ("/x.mp4" if "_medium" in w["link"] else None))
+    assert stock.datei({"id": "1", "link": "https://cdn.pixabay.com/v_large.mp4", "hoehe": 2160}) == "/x.mp4"
+    assert versuche == ["https://cdn.pixabay.com/v_medium.mp4"]
