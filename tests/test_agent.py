@@ -3417,3 +3417,15 @@ def test_fester_hook_bei_spiel_formaten(monkeypatch):
     erstes = {"art": "reel", "titel": "Bak", "text": "Bak, ma …", "skript": {"hook": "Bak, ma …"}}
     tagesplan.fester_hook(erstes, "hu", freitag)
     assert erstes["skript"]["hook"] == "Bak, ma …"                          # erstes Reel bleibt frei
+
+
+def test_rad_reel_behaelt_alle_zwoelf_zeichen():
+    """30.11.: Zusaetzliche Zeilen (Titel, Frage) drueckten im Rad die Fische hinten aus dem Video."""
+    import reel
+    z = ["Kos: Bátorság", "Bika: Nyugalom", "Ikrek: Kíváncsiság", "Rák: Otthon", "Oroszlán: Fény", "Szűz: Rend",
+         "Mérleg: Harmónia", "Skorpió: Őszinteség", "Nyilas: Kaland", "Bak: Kitartás", "Vízöntő: Újragondolás",
+         "Halak: Megérzés"]
+    p = {"meta": {"reel_nr": 2, "reel_format": "woche"},
+         "skript": {"hook": "A heted egy szóban", "einblendungen": ["A heted egy szóban – 4. rész"] + z + ["Passzol? Írd meg"]}}
+    zeilen, _ = reel.texte(p)
+    assert zeilen == ["A heted egy szóban"] + z
