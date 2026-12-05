@@ -85,7 +85,7 @@ def plattform_tage(posts: list[dict], tage: list[date], extra: list[dict] | None
     for x in extra or []:
         t = out.get(x["tag"].isoformat()) if x.get("tag") else None
         if t:
-            t["tiktok"] += x["erreicht"]
+            t[x.get("plattform") or "tiktok"] += x["erreicht"]
     return list(out.values())
 
 
@@ -104,12 +104,13 @@ def plattform_vergleich(posts: list[dict], quellen: dict | None, tage: list[date
                        "erreicht": sum(x["erreicht"] for x in gem), "reaktionen": sum(x["reaktionen"] or 0 for x in gem),
                        "besuche": sum(int(n or 0) for d, n in bio.items() if von <= str(d)[:10] <= bis),
                        "schnitt_erreicht": _schnitt([x["erreicht"] for x in gem], True), "videos_extra": 0})
-        if pl == "tiktok" and dazu:
+        eigene = [x for x in dazu if (x.get("plattform") or "tiktok") == pl]
+        if eigene:
             z = zeilen[-1]
-            z["videos_extra"] = len(dazu)
-            z["gemessen"] += len(dazu)
-            z["erreicht"] += sum(x["erreicht"] for x in dazu)
-            z["reaktionen"] += sum(x["reaktionen"] for x in dazu)
+            z["videos_extra"] = len(eigene)
+            z["gemessen"] += len(eigene)
+            z["erreicht"] += sum(x["erreicht"] for x in eigene)
+            z["reaktionen"] += sum(x["reaktionen"] for x in eigene)
     zeilen = [z for z in zeilen if z["posts"] or z["besuche"] or z["videos_extra"] or z["plattform"] in verbunden]
     for k in ("erreicht", "reaktionen", "besuche"):
         ges = sum(z[k] for z in zeilen)

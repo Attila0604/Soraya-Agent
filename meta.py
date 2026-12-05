@@ -445,6 +445,30 @@ def facebook_reaktionen(eintraege: list[dict]) -> list[dict]:
 ARTNAME = {"post": "Feed-Post", "reel": "Reel", "story": "Story"}
 
 
+def facebook_seiten_reels(limit: int = 60) -> list[dict]:
+    """Die Reels der Facebook-Seite (auch selbst hochgeladene): [{id, description, created_time, permalink_url}].
+    Braucht keine neuen Rechte (Seiten-Token, pages_read_engagement)."""
+    z = zugang("facebook")
+    if not z or not z.get("token") or not z.get("seite_id"):
+        raise MetaFehler("Facebook-Seite ist nicht verbunden.")
+    d = _get(f"{graph_fb()}/{z['seite_id']}/video_reels", fields="id,description,created_time,permalink_url",
+             limit=max(1, min(int(limit), 100)), access_token=z["token"])
+    return list(d.get("data") or [])
+
+
+def facebook_reel_zahlen(video_id: str) -> dict:
+    """Aufrufe und Reaktionen eines Reels der Seite (fuer selbst hochgeladene Reels ohne Soraya-Post)."""
+    z = zugang("facebook") or {}
+    out = {"aufrufe": facebook_reichweite(str(video_id), z.get("token") or "", str(video_id)) or 0,
+           "reaktionen": 0, "kommentare": 0, "geteilt": 0}
+    try:
+        zahlen, _ = _fb_zahlen_eines(str(video_id), "reel", z.get("seite_id"), z.get("token") or "")
+        out.update({k: int(zahlen.get(k) or 0) for k in ("reaktionen", "kommentare", "geteilt")})
+    except Exception:  # noqa: BLE001 -- ohne Reaktionen zaehlen wenigstens die Aufrufe
+        pass
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Instagram: Zahlen je Beitrag und Follower (Instagram API mit Instagram-Login)
 # ---------------------------------------------------------------------------

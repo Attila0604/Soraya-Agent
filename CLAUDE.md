@@ -56,6 +56,11 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   effekt, video{id,quelle,link,thema}): beim Speichern im Tagesplan bzw. spätestens beim ersten Video festgelegt; Content Studio
   zeigt „🎬 Echtes Video (…) · Original ansehen ↗“ bzw. „✨ Gezeichnet · Welt · Szene · Effekt“. `meta.hintergrund` zählt nicht
   zum Video-Fingerabdruck (`paket._fingerabdruck`).
+- Selbst hochgeladene Facebook-Reels („Lade ich selbst hoch“, seit 18.11.) – ab 05.12. `posten.facebook_reels_abgleichen`
+  (alle 6 h und bei „Facebook-Zahlen jetzt holen“): liest `/{seite}/video_reels`, ordnet über den Text (Titel/Hook/erste
+  Zeile, Tag −1…+4) unseren Reels zu (`fb_reels_zuordnen` → `db.merke_extern_gepostet`, sofort gemessen); nicht
+  zuordenbare Reels werden mit Aufrufen gemerkt (Einstellung `facebook_reels`) und zählen wie TikTok-Eigenvideos bei
+  Facebook mit (`cockpit.tiktok_extra` liefert jetzt beide, Feld `plattform`). Vorher blieb „Erreicht“ flach.
 - Reels auf DE/EN nur freitags (`tagesplan.reels_heute`, Railway `REELS_WOECHENTLICH`, Standard `de,en`, leer = täglich);
   an den anderen Tagen nur Feed-Post + Story (spart Kosten). Ungarisch (Facebook) immer mit 2 Reels.
 - Kommentare (`kommentare.py`, Tabelle `soraya_kommentare`, `/kommentare`, „Heute“ → „Kommentare auf Facebook“): liest die

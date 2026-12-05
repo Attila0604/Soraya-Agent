@@ -416,11 +416,19 @@ def _statistik(tage: int) -> tuple[dict | None, str | None]:
 
 
 def tiktok_extra() -> list[dict]:
-    """TikTok-Videos ohne Soraya-Post (selbst gemacht): zaehlen bei Erreicht, Reaktionen und Plattformen mit."""
-    try:
-        videos = posten.tiktok_videos()
-    except Exception:  # noqa: BLE001
-        return []
+    """Videos ohne Soraya-Post (TikTok selbst gemacht, Facebook-Reels selbst hochgeladen und nicht zuzuordnen):
+    zaehlen bei Erreicht, Reaktionen und Plattformen mit."""
+    out = []
+    for plattform, holen in (("tiktok", posten.tiktok_videos), ("facebook", posten.facebook_reels)):
+        try:
+            videos = holen()
+        except Exception:  # noqa: BLE001
+            continue
+        out += _extra(videos, plattform)
+    return out
+
+
+def _extra(videos: list[dict], plattform: str) -> list[dict]:
     out = []
     for v in videos:
         if v.get("post_id"):
@@ -430,7 +438,8 @@ def tiktok_extra() -> list[dict]:
         except (KeyError, TypeError, ValueError):
             continue
         out.append({"tag": tag, "erreicht": int(v.get("aufrufe") or 0), "titel": v.get("titel"), "url": v.get("url"),
-                    "reaktionen": sum(int(v.get(k) or 0) for k in ("gefaellt", "kommentare", "geteilt"))})
+                    "plattform": plattform,
+                    "reaktionen": sum(int(v.get(k) or 0) for k in ("gefaellt", "reaktionen", "kommentare", "geteilt"))})
     return out
 
 
