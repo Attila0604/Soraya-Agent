@@ -762,6 +762,10 @@ def wirkung_facebook(tage: int = 30):
         return {"verbunden": False, "beitraege": []}
     try:
         seit = datetime.now(himmel.WIEN) - timedelta(days=max(1, min(tage, 90)))
+        try:
+            posten.facebook_reels_abgleichen()          # selbst hochgeladene Reels zuordnen
+        except Exception as ex:  # noqa: BLE001
+            print(f"[Wirkung] Facebook-Reels nicht abgeglichen: {ex}", flush=True)
         beitraege = meta.facebook_reaktionen(db.lade_gepostete("facebook", seit))
         posten.merke_facebook(beitraege)
         posten.facebook_follower_merken()

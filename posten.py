@@ -976,6 +976,103 @@ def abruf_stand() -> dict:
     return db.lade_einstellung(ABRUF, {}) or {}
 
 
+# Selbst hochgeladene Facebook-Reels (Platz "Lade ich selbst hoch", seit 18.11.): Soraya kennt ihre ID nicht und holte
+# darum keine Zahlen -- "Erreicht" im Content Studio blieb flach (05.12.). Jetzt werden die Reels der Seite gelesen und
+# ueber den Text (Hook am Anfang) unseren Reels zugeordnet; was nicht passt, zaehlt trotzdem bei Facebook mit.
+FB_REELS = "facebook_reels"
+FB_REELS_TAGE = 120
+FB_ABGLEICH_TAGE = 35
+
+
+def _fb_zeit(s: str | None) -> datetime | None:
+    try:
+        return datetime.strptime(str(s), "%Y-%m-%dT%H:%M:%S%z")
+    except (TypeError, ValueError):
+        return None
+
+
+def _fb_schluessel(post: dict) -> list[str]:
+    """Texte, mit denen eine selbst hochgeladene Reel-Beschreibung beginnen kann (Titel, Hook, erste Textzeile)."""
+    m = post.get("meta") or {}
+    erste = next((z for z in (post.get("text") or "").splitlines() if z.strip()), "")
+    out = []
+    for t in (post.get("titel"), m.get("hook"), erste):
+        k = tiktok._kern(t)
+        if len(k) >= 12 and k[:40] not in out:
+            out.append(k[:40])
+    return out
+
+
+def fb_reels_zuordnen(posts: list[dict], videos: list[dict]) -> dict[str, int]:
+    """{video_id: post_id}: Beschreibung enthaelt den Anfang von Titel/Hook/erster Zeile, Video hoechstens 1 Tag vor
+    bis 4 Tage nach dem geplanten Tag des Reels."""
+    out, vergeben = {}, set()
+    for v in sorted(videos, key=lambda x: str(x.get("created_time") or "")):
+        text = tiktok._kern(v.get("description"))[:400]
+        zeit = _fb_zeit(v.get("created_time"))
+        if not text:
+            continue
+        for p in posts:
+            if p["id"] in vergeben:
+                continue
+            tag = p.get("geplant_fuer")
+            if zeit and isinstance(tag, date) and not (-1 <= (zeit.astimezone(himmel.WIEN).date() - tag).days <= 4):
+                continue
+            if any(k in text for k in _fb_schluessel(p)):
+                out[str(v["id"])] = p["id"]
+                vergeben.add(p["id"])
+                break
+    return out
+
+
+def facebook_reels_abgleichen(jetzt: datetime | None = None) -> dict:
+    """Reels der Seite lesen, selbst hochgeladene unseren Reels zuordnen (dann holt merke_facebook ihre Zahlen wie
+    sonst) und die uebrigen mit Aufrufen/Reaktionen merken (zaehlen in „Wirkung“ bei Facebook mit)."""
+    jetzt = jetzt or datetime.now(himmel.WIEN)
+    seit = jetzt - timedelta(days=FB_ABGLEICH_TAGE)
+    videos = [v for v in meta.facebook_seiten_reels(80) if (_fb_zeit(v.get("created_time")) or jetzt) >= seit]
+    gepostet = db.lade_gepostete("facebook", seit, limit=500)
+    bekannt = {str(e.get("extern_id")) for e in gepostet}
+    mit_fb = {e["post_id"] for e in gepostet}
+    posts = [p for p in db.lade_posts_zeitraum(seit.date(), jetzt.date() + timedelta(days=1))
+             if p.get("art") == "reel" and p["id"] not in mit_fb]
+    frei = [v for v in videos if str(v.get("id")) not in bekannt]
+    zuordnung = fb_reels_zuordnen(posts, frei)
+    neu = []
+    for vid, pid in zuordnung.items():
+        v = next(x for x in frei if str(x.get("id")) == vid)
+        url = v.get("permalink_url") or ""
+        url = ("https://www.facebook.com" + url) if url.startswith("/") else (url or None)
+        db.merke_extern_gepostet(pid, "facebook", vid, url, _fb_zeit(v.get("created_time")))
+        neu.append({"post_id": pid, "extern_id": vid, "url": url, "art": "reel",
+                    "aktualisiert": _fb_zeit(v.get("created_time")), "titel": None})
+    if neu:            # sofort messen -- auch Reels, die schon aelter als die 14 Tage des normalen Abrufs sind
+        _merke("facebook", [z for z in meta.facebook_reaktionen(neu) if "fehler" not in z])
+    alt = ((db.lade_einstellung(FB_REELS, {}) or {}).get("videos")) or {}
+    for v in videos:
+        vid, zeit = str(v.get("id") or ""), _fb_zeit(v.get("created_time"))
+        if not vid or not zeit:
+            continue
+        pid = zuordnung.get(vid) or (alt.get(vid) or {}).get("post_id")
+        eintrag = {"zeit": zeit.isoformat(timespec="minutes"), "titel": (v.get("description") or "").strip()[:80],
+                   "url": v.get("permalink_url"), "post_id": pid}
+        if not pid and vid not in bekannt and jetzt - zeit <= timedelta(days=14):
+            try:
+                eintrag.update(meta.facebook_reel_zahlen(vid))
+            except Exception as ex:  # noqa: BLE001
+                print(f"[Posten] Facebook-Reel {vid} ohne Zahlen: {ex}", flush=True)
+        alt[vid] = {**(alt.get(vid) or {}), **eintrag}
+    grenze = (jetzt - timedelta(days=FB_REELS_TAGE)).isoformat()[:16]
+    db.setze_einstellung(FB_REELS, {"videos": {k: x for k, x in alt.items() if x["zeit"] >= grenze}})
+    return {"gefunden": len(videos), "zugeordnet": len(zuordnung)}
+
+
+def facebook_reels() -> list[dict]:
+    """Die gemerkten Reels der Facebook-Seite (ohne API-Aufruf), aelteste zuerst."""
+    v = ((db.lade_einstellung(FB_REELS, {}) or {}).get("videos")) or {}
+    return sorted(({"id": k, **x} for k, x in v.items()), key=lambda x: x["zeit"])
+
+
 def merke_facebook(zeilen: list[dict]) -> int:
     zeilen = [z for z in zeilen if not z.get("nicht_messbar")]     # Storys: Facebook gibt keine Zahlen
     n = _merke("facebook", zeilen)
@@ -1192,6 +1289,10 @@ def aktualisiere_zahlen(erzwingen: bool = False) -> int:
     v = meta.verbindungen()
     n = 0
     if v["facebook"]["verbunden"]:
+        try:
+            facebook_reels_abgleichen()
+        except Exception as ex:  # noqa: BLE001 -- die normalen Facebook-Zahlen trotzdem holen
+            print(f"[Posten] Facebook-Reels nicht abgeglichen: {ex}", flush=True)
         try:
             n += merke_facebook(meta.facebook_reaktionen(db.lade_gepostete("facebook", seit, limit=60)))
         except Exception as ex:  # noqa: BLE001 -- die anderen Plattformen trotzdem holen

@@ -3442,3 +3442,49 @@ def test_stock_nimmt_mittlere_datei_und_lenkt_grosse_um(monkeypatch):
     monkeypatch.setattr(stock, "_laden", lambda w: versuche.append(w["link"]) or ("/x.mp4" if "_medium" in w["link"] else None))
     assert stock.datei({"id": "1", "link": "https://cdn.pixabay.com/v_large.mp4", "hoehe": 2160}) == "/x.mp4"
     assert versuche == ["https://cdn.pixabay.com/v_medium.mp4"]
+
+
+def test_facebook_selbst_hochgeladene_reels_zaehlen(monkeypatch, frische_db):
+    """05.12.: Reels mit „Lade ich selbst hoch“ hatten keine Zahlen -> Erreicht flach. Jetzt werden die Reels der Seite
+    ueber den Text zugeordnet (dann normal gemessen); fremde Reels zaehlen bei Facebook mit."""
+    import meta
+    cockpit.leeren()
+    monkeypatch.delenv("AGENT_STATS_TOKEN", raising=False)
+    tag = HEUTE - timedelta(days=1)
+    reel = db.speichere_posts([{"art": "reel", "titel": "A Skorpió titka ma este", "text": "A Skorpió titka ma este\nx"}],
+                              quelle="tagesplan", geplant_fuer=tag, meta={"thema": "Ritual"})[0]
+    db.setze_einstellung("meta_facebook", {"seite_id": "555", "token": "t", "name": "Soraya"})
+    um = datetime.combine(tag, _time(19), tzinfo=himmel.WIEN).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    reels = [{"id": "901", "description": "✨ A Skorpió titka ma este 🦂\n\nMelyik jegy vagy? #asztrologia", "created_time": um,
+              "permalink_url": "/reel/901"},
+             {"id": "902", "description": "Saját videó", "created_time": um}]
+    monkeypatch.setattr(meta, "facebook_seiten_reels", lambda limit=60: reels)
+    monkeypatch.setattr(meta, "facebook_reel_zahlen", lambda vid: {"aufrufe": 500, "reaktionen": 7, "kommentare": 1, "geteilt": 0})
+    gemessen = []
+
+    def fake_reaktionen(eintraege):
+        gemessen.append([e["extern_id"] for e in eintraege])
+        return [{"post_id": e["post_id"], "art": "reel", "reaktionen": 40, "kommentare": 5, "geteilt": 2,
+                 "reichweite": 12000} for e in eintraege]
+
+    monkeypatch.setattr(meta, "facebook_reaktionen", fake_reaktionen)
+    r = posten.facebook_reels_abgleichen()
+    assert r == {"gefunden": 2, "zugeordnet": 1} and gemessen == [["901"]]
+    g = db.lade_gemerkte_zahlen("facebook", datetime.now(himmel.WIEN) - timedelta(days=14))
+    assert [(x["post_id"], x["extern_id"], x["reichweite"]) for x in g] == [(reel["id"], "901", 12000)]
+    assert g[0]["url"] == "https://www.facebook.com/reel/901"
+    # zweiter Lauf: nichts doppelt
+    assert posten.facebook_reels_abgleichen()["zugeordnet"] == 0
+    d = client.get("/wirkung/cockpit?tage=7", headers=AUTH).json()
+    k = {x["schluessel"]: x for x in d["kpis"]}
+    assert k["erreicht"]["wert"] == 12000 + 500 and k["reaktionen"]["wert"] == (40 + 5 + 2) + 8
+    pv = {z["plattform"]: z for z in d["analyse"]["plattformen"]["zeilen"]}
+    assert pv["facebook"]["videos_extra"] == 1 and pv["facebook"]["erreicht"] == 12500
+    assert {x["datum"]: x for x in d["analyse"]["plattform_tage"]}[tag.isoformat()]["facebook"] == 12500
+
+
+def test_facebook_reel_zuordnung_nur_passender_tag():
+    p = {"id": 1, "titel": "A Skorpió titka ma este", "text": "", "geplant_fuer": date(2026, 11, 20)}
+    v = {"id": "9", "description": "A Skorpió titka ma este", "created_time": "2026-12-01T18:00:00+0000"}
+    assert posten.fb_reels_zuordnen([p], [v]) == {}
+    assert posten.fb_reels_zuordnen([p], [{**v, "created_time": "2026-11-20T18:00:00+0000"}]) == {"9": 1}
