@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-34"
+VERSION = "reel-35"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -895,23 +895,26 @@ class Szene:
                 d.ellipse([xx - r, yy - r, xx + r, yy + r], fill=farbe + (a,))
 
 
-def _neumond_kranz(r: float, beleuchtung) -> Image.Image:
-    """Neumond: weicher goldener Lichtkranz um die dunkle Scheibe und ein feiner, heller Saum auf der Seite,
-    an der die neue Sichel erscheint (rechts) -- wie bei einer Sonnenfinsternis, ruhig statt einer schwarzen Kugel."""
+def _neumond_kranz(r: float) -> Image.Image:
+    """Neumond: zarter goldener Schein mit feinen Strahlen HINTER der jungen Sichel (reel-35)."""
     from PIL import ImageFilter
-    gr = int(r * 3.2)
+    gr = int(r * 3.6)
     c = gr / 2
-    kranz = Image.new("RGBA", (gr, gr), (0, 0, 0, 0))
-    d = ImageDraw.Draw(kranz)
-    for breite, a in ((int(r * 0.26), 120), (int(r * 0.1), 190)):
-        d.ellipse([c - r - breite / 2, c - r - breite / 2, c + r + breite / 2, c + r + breite / 2],
-                  outline=(240, 214, 160, a), width=breite)
-    kranz = kranz.filter(ImageFilter.GaussianBlur(r * 0.12))
-    saum = Image.new("RGBA", (gr, gr), (0, 0, 0, 0))
-    ImageDraw.Draw(saum).arc([c - r, c - r, c + r, c + r], start=-70, end=70, fill=(255, 246, 225, 255), width=max(3, int(r * 0.05)))
-    saum = saum.filter(ImageFilter.GaussianBlur(r * 0.012))
-    kranz.alpha_composite(saum)
-    return kranz
+    rng = np.random.default_rng(11)
+    strahlen = Image.new("RGBA", (gr, gr), (0, 0, 0, 0))
+    d = ImageDraw.Draw(strahlen)
+    for _ in range(110):
+        w = rng.uniform(0, 2 * math.pi)
+        laenge = r * (1.12 + rng.uniform(0, 0.45))
+        d.line([(c + math.cos(w) * r * 0.97, c + math.sin(w) * r * 0.97), (c + math.cos(w) * laenge, c + math.sin(w) * laenge)],
+               fill=(246, 222, 170, int(rng.uniform(25, 70))), width=max(2, int(r * 0.018)))
+    strahlen = strahlen.filter(ImageFilter.GaussianBlur(r * 0.035))
+    schein = Image.new("RGBA", (gr, gr), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(schein)
+    for f, a_ in ((1.35, 30), (1.2, 60), (1.08, 110)):
+        ds.ellipse([c - r * f, c - r * f, c + r * f, c + r * f], fill=(240, 210, 150, a_))
+    schein = schein.filter(ImageFilter.GaussianBlur(r * 0.12))
+    return Image.alpha_composite(schein, strahlen)
 
 
 def _bahn_punkte(cx, cy, rx, ry, neigung, n=180):
@@ -1142,10 +1145,14 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
     eigene_optik = bool(drei) or zwoelf or karten_spiel
     mit_mond = meta.get("phase_index") is not None and motiv == "mond" and not eigene_optik and not echt
     r = 200
-    mond = medien.mond(r * 2, meta.get("phase_index"), meta.get("beleuchtung")) if mit_mond else None
+    # Neumond (fast kein Licht): die junge Sichel kurz danach mit sichtbarem Erdschein -- Neubeginn, statt einer
+    # dunklen Scheibe, die wie ein Loch wirkte (reel-35, Wunsch Attila 07.12.)
+    neumond_tag = mit_mond and float(meta.get("beleuchtung") or 0) < 8
+    phase_bild, licht_bild = (1, 10) if neumond_tag else (meta.get("phase_index"), meta.get("beleuchtung"))
+    mond = medien.mond(r * 2, phase_bild, licht_bild) if mit_mond else None
     if mond is not None:
         mond = mond.resize((mond.width // 2, mond.height // 2), Image.LANCZOS)
-    schein = medien.mond_schein(r, meta.get("phase_index"), meta.get("beleuchtung")) if mit_mond else None
+    schein = medien.mond_schein(r, phase_bild, licht_bild) if mit_mond else None
     mond_y = 720
     # groessere Schrift (gut lesbar auch fuer aeltere Augen und in der kleinen Vorschau)
     karten = [_textkarte(z_, breite=W - 140, groesse=106 if i == 0 else (150 if rad else 90), name="cormorant", farbe="#F6E3B4",
@@ -1178,7 +1185,7 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
     zeichen = None
     bahn = []
     # Neumond (fast kein Licht): statt einer dunklen Kugel ein zarter goldener Lichtkranz und ein feiner Lichtsaum
-    neumond = _neumond_kranz(r, meta.get("beleuchtung")) if mit_mond and float(meta.get("beleuchtung") or 0) < 8 else None
+    neumond = _neumond_kranz(r) if neumond_tag else None
     staub = _staub(int(seed))
     staub_farbe = (236, 180, 160) if st["palette"] == "liebe" else (233, 207, 156)
     glut = _glut(1000, 560, tuple(akzent))
@@ -1278,10 +1285,11 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
                 skala = 0.94 + 0.08 * min(1.0, t / max(end_start, 1))   # langsamer Zoom (Bewegung)
                 mb = mond if abs(skala - 1) < 0.002 else mond.resize((int(mond.width * skala), int(mond.height * skala)), Image.BILINEAR)
                 if neumond is not None:
-                    nk = neumond if abs(skala - 1) < 0.002 else neumond.resize((int(neumond.width * skala), int(neumond.height * skala)), Image.BILINEAR)
-                    medien.aufkleben(bild, _mit_alpha(nk, (0.8 + 0.2 * math.sin(t * 1.1)) * sichtbar_ende),
-                                     (W / 2 - nk.width / 2, mond_y - nk.height / 2))
-                    medien.aufkleben(bild, _mit_alpha(mb, 0.55 * sichtbar_ende), (W / 2 - mb.width / 2, mond_y - mb.height / 2))
+                    kr = neumond if abs(skala - 1) < 0.002 else neumond.resize((int(neumond.width * skala), int(neumond.height * skala)), Image.BILINEAR)
+                    kr = kr.rotate(t * 4, resample=Image.BILINEAR)          # feine Strahlen drehen sich ganz langsam
+                    medien.aufkleben(bild, _mit_alpha(kr, (0.8 + 0.2 * math.sin(t * 1.1)) * sichtbar_ende),
+                                     (W / 2 - kr.width / 2, mond_y - kr.height / 2))
+                    medien.aufkleben(bild, _mit_alpha(mb, sichtbar_ende), (W / 2 - mb.width / 2, mond_y - mb.height / 2))
                 else:
                     medien.aufkleben(bild, _mit_alpha(mb, auf * sichtbar_ende), (W / 2 - mb.width / 2, mond_y - mb.height / 2))
             if strahlen is not None and sichtbar_ende > 0 and not zwoelf and not karten_spiel:
