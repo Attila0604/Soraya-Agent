@@ -725,7 +725,7 @@ def letzte_texte(sprache: str, tage: int = 4) -> list[dict]:
     Sternzeichen, die zuletzt im Mittelpunkt standen."""
     with _verbindung() as conn, conn.cursor() as cur:
         cur.execute(
-            "select geplant_fuer, titel, text, skript from soraya_posts where quelle = 'himmel' and sprache = %s "
+            "select geplant_fuer, titel, text, skript, meta from soraya_posts where quelle = 'himmel' and sprache = %s "
             "and geplant_fuer >= current_date - %s and geplant_fuer < current_date + 2 order by geplant_fuer desc, id desc;",
             (sprache, tage),
         )

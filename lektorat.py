@@ -38,7 +38,17 @@ _HINWEISE = {
            "read like translated English captions, e.g. \"Gyors, de őszinte szerelem\" -> \"Hamar lángra lobban, de "
            "őszintén szeret\". If in doubt, rewrite the line naturally. Empty announcement lines that say nothing (\"Ma este "
            "nektek szól ez\", \"Ma ez vár rátok\") must be replaced by a concrete statement that fits the rest of the post, "
-           "e.g. \"Ma este végre kimondjátok, amit érzetek\"."),
+           "e.g. \"Ma este végre kimondjátok, amit érzetek\". "
+           # Auftrag Attila 09.12.
+           "Also fix: translation constructions (\"a mai bátorsághoz\", \"a te jegyed kíséri a napokat\", \"veled kezd\"); "
+           "collocations (a goal is not 'started': \"Mi az a cél, amely felé elindulnál?\", not \"amelyet elkezdenél\"); "
+           "comparisons \"egy kicsivel több\" (not \"egy kicsit több\"); \"amelyet\" in running text (\"amit\" is fine in titles); "
+           "definite vs. indefinite (\"írj le egy tervet\", never \"írd le egy tervet\"; \"Amit ma elültetsz\", not \"Ami\"); "
+           "no double possessive suffixes (\"Aszcendensededdel\" -> \"Aszcendenseddel\"); a comma before \"és\" when it joins "
+           "two main clauses; no phrase that can read negatively (\"ennyi elég volt\" also means 'I've had enough'); "
+           "\"passzol\" (never \"passol\"). Planets in the sky are \"a Nap\", \"a Hold\", \"a Vénusz\" – \"Napod, Holdad, "
+           "Vénuszod\" means the reader's BIRTH planet; fix it if the sky planet is meant. \"összeér/találkozik\" only for "
+           "a conjunction in the sky data; for a sextile or trine say \"harmonikus kapcsolatba kerül\"."),
 }
 
 _SCHEMA = {

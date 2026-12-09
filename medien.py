@@ -74,11 +74,33 @@ def linear(breite: int, hoehe: int, x0, y0, x1, y1, stopps) -> Image.Image:
     return Image.fromarray(_stopps(t, stopps), "RGBA")
 
 
+class _Versalziffern(ImageFont.FreeTypeFont):
+    """Cormorant setzt Ziffern als Mediaevalziffern -- „4000“ sah aus wie „4ooo“ (Auftrag 09.12.). Mit Raqm wird
+    ueberall die OpenType-Funktion lnum (Versalziffern) eingeschaltet; ohne Raqm bleibt alles wie bisher."""
+    _MERKMALE = ["lnum"]
+
+    def _f(self, features):
+        if features is None and self.layout_engine == ImageFont.Layout.RAQM:
+            return self._MERKMALE
+        return features
+
+    def getmask2(self, text, mode="", direction=None, features=None, *args, **kw):
+        return super().getmask2(text, mode, direction, self._f(features), *args, **kw)
+
+    def getbbox(self, text, mode="", direction=None, features=None, *args, **kw):
+        return super().getbbox(text, mode, direction, self._f(features), *args, **kw)
+
+    def getlength(self, text, mode="", direction=None, features=None, *args, **kw):
+        return super().getlength(text, mode, direction, self._f(features), *args, **kw)
+
+
 @lru_cache(maxsize=64)
 def schrift(name: str, groesse: float) -> ImageFont.FreeTypeFont:
     datei = {"cormorant": "CormorantGaramond-SemiBold.ttf", "cinzel": "Cinzel-SemiBold.ttf",
              "inter400": "Inter-Regular.ttf", "inter500": "Inter-Medium.ttf", "inter600": "Inter-SemiBold.ttf",
              "zeichen": "NotoSansSymbols-Zodiac.ttf"}[name]
+    if name == "cormorant":
+        return _Versalziffern(str(SCHRIFTEN / datei), max(1, int(round(groesse))))
     return ImageFont.truetype(str(SCHRIFTEN / datei), max(1, int(round(groesse))))
 
 

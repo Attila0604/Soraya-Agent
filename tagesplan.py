@@ -25,11 +25,13 @@ from datetime import date, timedelta
 import db
 import himmel
 import astro_pruefung
+import stil_pruefung
+import themen
 import lektorat
 import redaktion
 import symbole
 from claude import frage_json
-from sprachen import LINK_IN_BIO, SPRACHEN, norm, sprach_anweisung
+from sprachen import APP_HINWEIS, LINK_IN_BIO, SPRACHEN, norm, sprach_anweisung
 
 SYSTEM_PROMPT = """Du schreibst die Posts des Tages für die App "Soraya Luxury Astrology Guide" (persönliches
 Tageshoroskop aus dem eigenen Geburtshoroskop, Partner-Vergleich in Prozent, Astro-Chat; ohne Konto zeigt Soraya
@@ -58,30 +60,43 @@ DAS WICHTIGSTE – in dieser Reihenfolge (widerspricht sich etwas, gilt das Ober
 5. POSITIV UND KONKRET. Soraya macht Mut, sie kritisiert nie und macht keine Angst. Jede Botschaft sagt, was heute
    gut wird, und gibt einen kleinen, konkreten Tipp für heute („Schreib heute die Nachricht, die du aufschiebst“).
    Eine Schwierigkeit nur zusammen mit ihrer Lösung. Keine Heils-, Geld- oder Gesundheitsversprechen.
+   Viele Leserinnen haben es in der dunklen Jahreszeit schwer: Spannung darf sein, aber jedes Ende macht Hoffnung.
+
+WAS WIRKT (die erfolgreichsten Posts: „Rák, te mindenkinek megérzed a szívét. Egyet kivéve.“ → im Video „a sajátodat“,
+30.000 Aufrufe; „Ikrek, naponta tucatnyi üzenetet írsz. Azt az egyet mégsem.“)
+- Erst eine Beobachtung, die ins Schwarze trifft (typisches Verhalten des Zeichens), dann ein Bruch / Rätsel
+  („Egyet kivéve.“, „Azt az egyet mégsem.“). Die Auflösung kommt erst in der letzten Einblendung des Videos – die
+  Bildunterschrift verrät sie nie.
+- Konkrete Alltagsbilder statt allgemeiner Wörter: ein Kabát, frisches Brot, ein gedeckter Tisch, ein Blick, ein
+  Wochenende. Vorhersagen konkret und abends überprüfbar („egy hirtelen ötlet, egy hívás“), nie ein sicheres Versprechen.
+- Nie Floskeln wie „ma egy apró öröm vár“, „ma ragyogsz“, „ma bátrabban döntesz“, „figyelj a szíved hangjára“, und keine
+  sinnlosen Mini-Rituale („nézz ki az ablakon“, „igyál egy pohár vizet“, „vegyél három mély levegőt“).
 
 FORM
 - Der Hook ist die erste Zeile und steht allein: höchstens 12 Wörter und 100 Zeichen, er sagt schon etwas
   (keine leere Ankündigung wie „Das ist für euch“, „Ma este nektek szól ez“).
 - Danach kurze Absätze mit 1–2 Sätzen, getrennt durch eine Leerzeile („\n\n“). Höchstens 2 Emojis.
 - Ein Eintrag – ein Gedanke. Lieber kürzer und klar als voll.
-- Feed-Post und Reel-Texte enden mit GENAU EINER leichten Frage zum Kommentieren (eigener Absatz), die man mit
-  einem Wort, einem Emoji oder dem eigenen Sternzeichen beantwortet – positiv, nie über das Privatleben (keine
-  Namen, Pläne, Erlebnisse). In jedem Eintrag eine andere.
+- Feed-Post und Reel-Texte enden mit GENAU EINER echten Frage (eigener Absatz), die zu einer kleinen eigenen Antwort
+  einlädt („Te mit adsz túl olcsón?“, „Mibe kezdenél bele ma, ha nem kellene tökéletesnek lennie?“) – positiv, ohne
+  private Details (keine Namen, Krankheit, Streit). Nie Köder wie „Írj egy ❤️-t“, „Küldj egy ✨-t“, „Jelöld meg…“
+  (Facebook bestraft das). Geht es um EIN Zeichen, nie „Melyik jegy vagy?“. In jedem Eintrag eine andere.
 - Keine Links, keine @-Erwähnungen, keine Prozentzahlen.
 
 DIE EINTRÄGE – liefere genau vier Einträge, in dieser Reihenfolge:
-1. art "post", platform "instagram" – Feed-Post. "text": Hook, 2–3 kurze Absätze (40-90 Wörter), die Frage, zum
-   Schluss die heutige Handlungsaufforderung mit „{link_in_bio}“. "folien": genau 3 Karussell-Folien ("titel"
+1. art "post", platform "instagram" – Feed-Post. "text": Hook, 2–3 kurze Absätze (40-90 Wörter), ein kurzer, weiser
+   Satz zum Teilen („A legszebb dolgok sosem voltak hibátlanok.“), die Frage{cta_regel} "folien": genau 3 Karussell-Folien ("titel"
    höchstens 6 Wörter, "text" höchstens 14 Wörter, jede allein verständlich; die letzte macht neugierig auf das
    persönliche Horoskop). "bild_punkte": nur wenn der Post eine Liste ist, bis zu 3 Punkte (je höchstens 5 Wörter);
    beim Format „Mitmachen“ 2–3 Antwortmöglichkeiten (stehen im Bild als A/B/C, die Frage fragt dann nach dem
    Buchstaben); sonst [].
 2. art "reel", platform "tiktok" – erstes Reel (Text-Video, 12–18 Sekunden).
-   "skript"."hook" (höchstens 8 Wörter): nennt ein Sternzeichen beim Namen und öffnet eine Neugier-Lücke – mit
-   einer Zahl („Oroszlán, ma 3 jel kedvez neked“), einer Frage oder einem Geheimnis. Nie eine fertige
+   "skript"."hook" (höchstens 12 Wörter): nennt ein Sternzeichen beim Namen und öffnet eine Neugier-Lücke – am
+   besten Beobachtung + Bruch (siehe WAS WIRKT), sonst eine Zahl, eine Frage oder ein Geheimnis. Nie eine fertige
    Alltags-Aussage, die schon alles verrät („Kos, ma korábban ébredsz“ – 450 statt 55.000 Aufrufe).
-   "einblendungen": 3 Texte (je höchstens 8 Wörter), die das Versprechen einlösen; die erste nennt den Grund aus
-   dem Himmel in Alltagsworten, die nächsten sind konkrete Tipps für heute.
+   "einblendungen": GENAU 3 Texte (je höchstens 60 Zeichen), die das Versprechen einlösen; die erste nennt den Grund
+   aus dem Himmel in Alltagsworten, die letzte bringt die Auflösung. Verspricht der Hook eine Zahl („3 dolog“), stehen
+   die Dinge nummeriert da („1. …“, „2. …“, „3. …“).
    "szenen": 3 kurze Bild-Ideen. "schluss": ein kurzer Satz, der neugierig auf das persönliche Horoskop macht
    (ohne „{link_in_bio}“ oder andere Link-Hinweise).
    "text": Bildunterschrift (40-80 Wörter): Hook, 2–3 kurze Absätze, die etwas mehr erzählen als das Video, die Frage.
@@ -97,8 +112,9 @@ DIE EINTRÄGE – liefere genau vier Einträge, in dieser Reihenfolge:
 FÜR JEDEN EINTRAG
 - "titel" höchstens 6 Wörter, "untertitel" höchstens 8 Wörter (ergänzt den Titel, wiederholt ihn nicht) – ohne
   Hashtags und Emojis.
-- "hashtags": 5 echte Hashtags in der Sprache des Posts, die Menschen wirklich suchen (Story 2–3), die wichtigsten
-  zuerst – keine erfundenen Wortketten.
+- "hashtags": 3–5 echte Hashtags in der Sprache des Posts, die Menschen wirklich suchen (Story 2–3), die wichtigsten
+  zuerst, immer mit #soraya – keine erfundenen Wortketten, keine Plattform-Tags (#tiktok…), #holdfázis nur, wenn es
+  um eine Mondphase geht.
 - "motiv": ein Symbol aus der Liste im Auftrag, jeder Eintrag ein anderes.
 - Zielgruppen-Profil und gut angekommene Beispiele im Auftrag: Thema und Ton aufgreifen, nicht wörtlich zitieren
   und nicht kopieren.
@@ -430,7 +446,7 @@ def zeichen_im_text(text: str) -> set[int]:
 def zeichen_rotation(sprache: str) -> tuple[list[int], list[int]]:
     """(zuletzt im Mittelpunkt, laenger nicht dran) -- damit nicht jeden Tag dieselben Zeichen kommen."""
     try:
-        zeilen = db.letzte_texte(sprache, 4)
+        zeilen = db.letzte_texte(sprache, 5)          # Auftrag 09.12.: ein Zeichen hoechstens alle 5 Tage im Mittelpunkt
     except Exception:  # noqa: BLE001
         return [], []
     zuletzt: dict[int, int] = {}                     # Zeichen -> wie oft in den letzten Tagen
@@ -466,10 +482,13 @@ def zeichen_text(sprache: str, info: dict | None = None) -> str:
         # echte Astrologie (Engine): welche Zeichen heute angesprochen sind -- davon die, die laenger nicht dran waren, zuerst
         kandidaten = heute[:7]
         kandidaten = [z for z in kandidaten if z["idx"] not in oft[:6]] + [z for z in kandidaten if z["idx"] in oft[:6]]
+        erstes = next((z for z in heute if z["idx"] not in oft), None)
         zeilen = "\n".join(f"- {z['name']}: " + "; ".join(z["gruende"]) + (" (war zuletzt schon dran)" if z["idx"] in oft[:6] else "")
                            for z in kandidaten)
         return ("Welche Sternzeichen heute astrologisch wirklich angesprochen sind (aus der Engine berechnet, stärkste zuerst):\n"
-                + zeilen + "\nFür den Drei-Zeichen-Check und das Mitmachen nimm drei Zeichen aus DIESER Liste – bevorzugt "
+                + zeilen + (f"\nERSTES REEL (ein Zeichen): {erstes['name']} – das stärkste Zeichen heute, das zuletzt nicht dran "
+                            "war (außer die THEMEN-IDEE nennt ein bestimmtes Zeichen)." if erstes else "")
+                + "\nFür den Drei-Zeichen-Check und das Mitmachen nimm drei Zeichen aus DIESER Liste – bevorzugt "
                 "solche, die zuletzt nicht dran waren – und gib jedem Zeichen seinen echten Grund (z. B. „Stier: der Mond steht dir "
                 "heute gegenüber …“, in eigenen Worten, ohne Fachjargon). Nichts dazuerfinden, was nicht in den Himmelsdaten steht.")
     if not oft:
@@ -834,7 +853,7 @@ def _frage(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | No
     return (
         "Himmelsdaten für den Tag des Posts (bereits in der Zielsprache benannt):\n"
         f"{himmel.als_text(info)}\n\n"
-        f"{redaktion.thema_text(thema, LINK_IN_BIO[sprache])}\n\n"
+        f"{redaktion.thema_text(thema, APP_HINWEIS[sprache], cta_heute(date.fromisoformat(info['datum']) if info.get('datum') else himmel.heute()))}\n\n"
         + (f"{publikum}\n\n" if publikum else "")
         + (f"{zeiten}\n\n" if zeiten else "")
         + (f"{zeichen_hinweis}\n\n" if zeichen_hinweis else "")
@@ -883,9 +902,24 @@ def _aufbereiten(daten: dict, sprache: str, thema_name: str = "", reels: bool = 
         if p.get("art") in ("post", "reel"):
             # genau eine leichte Frage zum Kommentieren -- falls Claude sie vergessen hat
             umfrage = len(punkte) if p.get("art") == "post" and thema_name == "Mitmachen" else 0
+            sk_ = p.get("skript") or {}
+            eins = len(zeichen_im_text(" ".join([p.get("titel") or "", sk_.get("hook") or "",
+                                                 (p.get("text") or "").split("\n", 1)[0]]))) == 1
             posts[-1]["text"] = redaktion.mit_kommentar_frage(
-                posts[-1].get("text") or "", sprache, f"{sprache}-{thema_name}-{i}-{p.get('titel') or ''}", umfrage)
+                posts[-1].get("text") or "", sprache, f"{sprache}-{thema_name}-{i}-{p.get('titel') or ''}", umfrage, eins)
     return posts
+
+
+def cta_heute(tag: date) -> bool:
+    """App-Hinweis im Feed-Post nur jeden zweiten Tag (Auftrag Attila 09.12.: „höchstens in jedem 2.–3. Post“)."""
+    return tag.toordinal() % 2 == 0
+
+
+def cta_regel(sprache: str, tag: date) -> str:
+    if not cta_heute(tag):
+        return ". HEUTE OHNE App-Hinweis und ohne Handlungsaufforderung."
+    return (f", zum Schluss ein App-Hinweis als Hilfe formuliert, wörtlich: „{APP_HINWEIS[sprache]}“ – aber nicht bei "
+            "traurigen Themen (Trauer, Krankheit, Einsamkeit); dann ohne Hinweis.")
 
 
 def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | None = None,
@@ -896,11 +930,20 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
     der Qualitaetspruefung (z. B. falsche Sprache, heikle Versprechen) genau ein Korrekturdurchgang."""
     tag = date.fromisoformat(info["datum"]) if info.get("datum") else himmel.heute()
     thema = thema or redaktion.wochenthema(tag, info)
-    system = SYSTEM_PROMPT.replace("{link_in_bio}", LINK_IN_BIO[sprache])
+    system = SYSTEM_PROMPT.replace("{link_in_bio}", LINK_IN_BIO[sprache]).replace("{cta_regel}", cta_regel(sprache, tag))
     frage = _frage(info, sprache, bisherige, zielgruppe, thema, vorbilder or [], erkenntnis, anfaenge,
                    lebensphasen(tag, reif=nur_facebook(plattformen)), erzaehlform(tag, sprache), zuletzt_motive,
                    publikum_text(plattformen or []), zeiten_text(), zeichen_text(sprache, info),
                    lebensthemen(tag, sprache), "\n\n".join(t for t in (tag_text(tag), dreier_gestern_text(sprache, tag), botschaften_text(sprache), app_reel_text(tag), reel2_text(tag)) if t))
+    try:                       # Themen-Pool und Themen-Sperre (themen.py, Auftrag Attila 09.12.)
+        frueher_zeilen = db.letzte_texte(sprache, themen.SPERRE_IDEE_TAGE)
+    except Exception:  # noqa: BLE001
+        frueher_zeilen = []
+    frueher = themen.frueher_tipps(frueher_zeilen, tag)
+    benutzt = {str((z.get("meta") or {}).get("themen_idee")) for z in frueher_zeilen if (z.get("meta") or {}).get("themen_idee")}
+    themen_abschnitt, themen_idee = themen.text(tag, info, frueher, benutzt)
+    if themen_abschnitt:
+        frage += "\n\n" + themen_abschnitt
     mit_reels = reels_heute(sprache, tag)
     if not mit_reels:
         frage += "\n\n" + OHNE_REELS_TEXT
@@ -909,7 +952,7 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
     zeiten = _posten_zeiten()
     pruefe = lambda p: redaktion.pruefe_post(p, sprache) + tageszeit_befunde(p, zeiten) + stil_befunde(p, sprache) \
         + zeichen_befunde(p, reel2_format(tag)) + wiederholung_befunde(p, sprache, tag) \
-        + astro_pruefung.befunde(p, info, sprache)  # noqa: E731
+        + astro_pruefung.befunde(p, info, sprache) + stil_pruefung.befunde(p, sprache) + themen.befunde(p, frueher)  # noqa: E731
     befunde = {i: pruefe(p) for i, p in enumerate(posts)}
     anzahl = lambda bf: sum(1 for b in bf.values() if hart(b))      # noqa: E731
     if anzahl(befunde):
@@ -947,10 +990,12 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
             else:
                 befunde[i] = b
     for p in posts:
+        stil_pruefung.feinschliff(p, sprache)     # Gedankenstrich, „…”, Monate klein, passzol (sicher, ohne KI)
         fester_hook(p, sprache, tag)
     for i, p in enumerate(posts):
         p["_pruefung"] = befunde.get(i) or []
         p["_thema"] = thema["name"]
+        p["_themen_idee"] = (themen_idee or {}).get("key")
     return posts
 
 
@@ -1042,6 +1087,9 @@ def erstelle(sprache: str, *, tag: date | None = None, erzwingen: bool = False, 
             meta = himmel.bild_meta(info) | {"thema": p.pop("_thema"), "pruefung": p.pop("_pruefung"),
                                              "hook_stil": thema["hook_stil"]["schluessel"],
                                              "aufforderung": thema["aufforderung"]["schluessel"]}
+            if p.get("_themen_idee"):
+                meta["themen_idee"] = p["_themen_idee"]
+            p.pop("_themen_idee", None)
             korrigiert = p.pop("_lektorat", [])
             if korrigiert:
                 meta["lektorat"] = korrigiert   # vom Sprach-Lektorat geaendert (alt → neu)

@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-35"
+VERSION = "reel-36"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -1029,6 +1029,8 @@ def zeitplan(zeilen: list[str], ende_s: float = 3.2, tempo: float = 1.0, kurz: b
     for i, z in enumerate(zeilen):
         if kurz and i:
             dauer = max(1.25, min(1.55, 0.7 + 0.15 * len(z.split()))) * tempo
+            if i == len(zeilen) - 1:
+                dauer = max(dauer, 2.0)   # letzte Zeile (Fische) ~2 s stehen lassen -- wurde sonst uebersehen
         else:
             dauer = max(2.4, min(4.2, 1.1 + 0.32 * len(z.split()))) * tempo
         if i == 0:

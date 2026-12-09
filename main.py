@@ -728,6 +728,25 @@ def tagesplan_vorplanen(anfrage: VorplanAnfrage):
     return tagesplan.vorplanen(anfrage.tage, [s for s in SPRACHEN if s in liste])
 
 
+class ProbeAnfrage(BaseModel):
+    tage: int = 7
+    sprache: str = "hu"
+
+
+@app.get("/tagesplan/probe", response_class=HTMLResponse)
+def tagesplan_probe_seite():
+    """Testlauf (nur Ansicht, nichts gespeichert) als Tabelle -- Auftrag Attila 09.12."""
+    import probelauf
+    return HTMLResponse(probelauf.seite(), headers={"Cache-Control": "no-store"})
+
+
+@app.post("/tagesplan/probe")
+def tagesplan_probe_starten(anfrage: ProbeAnfrage):
+    import probelauf
+    s = probelauf.starten(max(1, min(int(anfrage.tage), 7)), norm(anfrage.sprache))
+    return {k: s[k] for k in ("status", "tage", "fertig_tage")}
+
+
 @app.get("/tagesplan/zeitraum")
 def tagesplan_zeitraum(von: date, bis: date):
     """Stand der Tagesplaene je Tag und Sprache (fuer die Wochenansicht)."""

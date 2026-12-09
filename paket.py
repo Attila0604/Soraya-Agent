@@ -30,7 +30,7 @@ import medien
 import reel
 from wirkung import link_basis
 
-BILD_VERSION = "bild-11"
+BILD_VERSION = "bild-12"   # 12: Versalziffern (lnum) in Cormorant
 _RENDER = threading.Lock()          # hoechstens ein schwerer Auftrag (Video) gleichzeitig
 _VIDEOS: dict[int, dict] = {}
 _PAKETE: dict[str, dict] = {}
