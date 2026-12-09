@@ -67,6 +67,9 @@ def tagesplan_antwort(sprache="de"):
     ]}
 
 
+_REEL2_ECHT = tagesplan.reel2_format
+
+
 @pytest.fixture(autouse=True)
 def frische_db(monkeypatch):
     # das 2. Reel wechselt je Wochentag das Format -- die Test-Antworten sind Drei-Zeichen-Checks (sonst haengt es am Datum)
@@ -842,7 +845,7 @@ def test_tagesplan_format_vorbilder_und_meta(frische_db, monkeypatch):
         assert thema["aufforderung"]["auftrag"] in frage and "{cta_regel}" not in system
     else:
         assert "Handlungsaufforderung heute: keine" in frage and "HEUTE OHNE App-Hinweis" in system
-    assert "THEMEN-IDEE HEUTE" in frage
+    assert ("THEMEN-IDEE HEUTE" in frage) == (tagesplan.reel2_format(HEUTE) in tagesplan.THEMEN_FORMATE)
     assert "„Drei Zeichen fühlen es“ (post: 12 Besuche, 2 neue Konten)" in frage
     assert "Floskeln" in system and "Hook" in system and "{link_in_bio}" not in system
     posts = sorted(db.lade_posts(von=HEUTE, bis=HEUTE), key=lambda p: p["id"])
@@ -3107,16 +3110,17 @@ def test_reel_ohne_fachwoerter():
     assert "VERSTÄNDLICH OHNE VORWISSEN" in tagesplan.SYSTEM_PROMPT
 
 
-def test_reel_ausblick_und_vollmond_zeichen():
+def test_reel_ausblick_und_vollmond_zeichen(monkeypatch):
     import posten
     import reel
     from datetime import date as _d
+    monkeypatch.setattr(tagesplan, "reel2_format", _REEL2_ECHT)                         # echte Wochen-Zuordnung
     zweites = {"id": 1, "art": "reel", "sprache": "hu", "geplant_fuer": _d(2026, 11, 24), "meta": {"reel_nr": 2},
                "text": "Oroszlán, ma 3 jel kedvez neked.\n\nTe melyik jegy vagy?", "hashtags": "#oroszlán #horoszkóp #telihold"}
-    assert reel.ausblick(zweites) == "Holnap: Esti rituálé három jegynek"                     # Mittwoch = Ritual
-    assert reel.ausblick(dict(zweites, meta={})) == "Ma este: A nap 3 szerencsése"         # 1. Reel: heute Abend
+    assert reel.ausblick(zweites) == "Holnap: Az asztrológia röviden"                        # Mittwoch = Mythos & Wissen
+    assert reel.ausblick(dict(zweites, meta={})) == "Ma este: Egyet kivéve"               # 1. Reel: heute Abend (Di = Rätsel)
     t = posten.text_fuer(zweites, "facebook")
-    assert "Holnap: Esti rituálé" in t and len(t) <= posten.GESAMT_MAX and t.count("#") >= 3
+    assert "Holnap: Az asztrológia röviden" in t and len(t) <= posten.GESAMT_MAX and t.count("#") >= 3
     assert reel.ausblick({"art": "reel", "sprache": "hu"}) == ""                         # ohne Datum kein Ausblick
     # Vollmond 24.11.2026 steht in den Zwillingen (Sonne im Schuetzen), Neumond im Zeichen der Sonne
     assert himmel.mondereignis_zeichen(_d(2026, 11, 24), True) == "Gem"
@@ -3135,10 +3139,14 @@ def test_zweites_reel_format_je_wochentag():
     # 16.11.2026 = Montag
     fmts = [tagesplan.REEL2_FORMATE[_d(2026, 11, 16 + i).weekday()] for i in range(7)]
     monkeypatch_reel2 = tagesplan.REEL2_FORMATE.get
-    assert fmts == ["woche", "glueck", "ritual", "element", "stopp", "karte", "dreier"]
+    assert fmts == ["woche", "raetsel", "wissen", "titok", "stopp", "kapcsolat", "dreier"]     # seit 09.12.
     tagesplan.reel2_format = lambda tag: monkeypatch_reel2(tag.weekday())      # echte Zuordnung (Fixture stellt es zurueck)
     assert "einem Wort" in tagesplan.reel2_text(_d(2026, 11, 16))             # Montag: Deine Woche in einem Wort
-    assert "Ritual" in tagesplan.reel2_text(_d(2026, 11, 18))
+    assert "Mythos" in tagesplan.reel2_text(_d(2026, 11, 18))
+    assert _REEL2_ECHT(_d(2026, 12, 21)) == "anlass" and _REEL2_ECHT(_d(2026, 12, 22)) == "raetsel"   # Napforduló
+    assert tagesplan.zeichen_befunde(r2_ := {"art": "reel", "_reel_nr": 2, "skript": {"hook": "Mindenkit felvidítasz."}}, "raetsel")
+    assert not tagesplan.zeichen_befunde({**r2_, "skript": {"hook": "Oroszlán, mindenkit felvidítasz."}}, "raetsel")
+    assert not tagesplan.zeichen_befunde({**r2_, "skript": {"hook": "Miért pont 12 csillagjegy van?"}}, "wissen")
     assert tagesplan.reel2_text(_d(2026, 11, 22)) == ""                       # Sonntag: App-Reel
     r2 = lambda hook, ein=(): {"art": "reel", "_reel_nr": 2, "skript": {"hook": hook, "einblendungen": list(ein)}}  # noqa: E731
     # Elemente-Check: drei Zeichen EINES Elements

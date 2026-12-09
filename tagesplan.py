@@ -91,12 +91,12 @@ DIE EINTRÄGE – liefere genau vier Einträge, in dieser Reihenfolge:
    beim Format „Mitmachen“ 2–3 Antwortmöglichkeiten (stehen im Bild als A/B/C, die Frage fragt dann nach dem
    Buchstaben); sonst [].
 2. art "reel", platform "tiktok" – erstes Reel (Text-Video, 12–18 Sekunden).
-   "skript"."hook" (höchstens 12 Wörter): nennt ein Sternzeichen beim Namen und öffnet eine Neugier-Lücke – am
-   besten Beobachtung + Bruch (siehe WAS WIRKT), sonst eine Zahl, eine Frage oder ein Geheimnis. Nie eine fertige
+   "skript"."hook" (höchstens 8 Wörter): nennt ein Sternzeichen beim Namen und öffnet eine Neugier-Lücke – mit
+   einer Zahl („Oroszlán, ma 3 jel kedvez neked“), einer Frage oder einem Geheimnis. Nie eine fertige
    Alltags-Aussage, die schon alles verrät („Kos, ma korábban ébredsz“ – 450 statt 55.000 Aufrufe).
-   "einblendungen": GENAU 3 Texte (je höchstens 60 Zeichen), die das Versprechen einlösen; die erste nennt den Grund
-   aus dem Himmel in Alltagsworten, die letzte bringt die Auflösung. Verspricht der Hook eine Zahl („3 dolog“), stehen
-   die Dinge nummeriert da („1. …“, „2. …“, „3. …“).
+   "einblendungen": 3 Texte (je höchstens 8 Wörter), die das Versprechen einlösen; die erste nennt den Grund aus
+   dem Himmel in Alltagsworten, die nächsten sind konkrete Tipps für heute. Verspricht der Hook eine Zahl („3 jel“),
+   stehen die Dinge nummeriert da („1. …“, „2. …“, „3. …“).
    "szenen": 3 kurze Bild-Ideen. "schluss": ein kurzer Satz, der neugierig auf das persönliche Horoskop macht
    (ohne „{link_in_bio}“ oder andere Link-Hinweise).
    "text": Bildunterschrift (40-80 Wörter): Hook, 2–3 kurze Absätze, die etwas mehr erzählen als das Video, die Frage.
@@ -486,8 +486,9 @@ def zeichen_text(sprache: str, info: dict | None = None) -> str:
         zeilen = "\n".join(f"- {z['name']}: " + "; ".join(z["gruende"]) + (" (war zuletzt schon dran)" if z["idx"] in oft[:6] else "")
                            for z in kandidaten)
         return ("Welche Sternzeichen heute astrologisch wirklich angesprochen sind (aus der Engine berechnet, stärkste zuerst):\n"
-                + zeilen + (f"\nERSTES REEL (ein Zeichen): {erstes['name']} – das stärkste Zeichen heute, das zuletzt nicht dran "
-                            "war (außer die THEMEN-IDEE nennt ein bestimmtes Zeichen)." if erstes else "")
+                + zeilen + (f"\nZWEITES REEL mit EINEM Zeichen (Rätsel, Titkos képesség): {erstes['name']} – das stärkste "
+                            "Zeichen heute, das zuletzt nicht dran war (außer die THEMEN-IDEE nennt ein bestimmtes Zeichen)."
+                            if erstes else "")
                 + "\nFür den Drei-Zeichen-Check und das Mitmachen nimm drei Zeichen aus DIESER Liste – bevorzugt "
                 "solche, die zuletzt nicht dran waren – und gib jedem Zeichen seinen echten Grund (z. B. „Stier: der Mond steht dir "
                 "heute gegenüber …“, in eigenen Worten, ohne Fachjargon). Nichts dazuerfinden, was nicht in den Himmelsdaten steht.")
@@ -613,11 +614,43 @@ def stil_befunde(post: dict, sprache: str) -> list[str]:
 
 # Das zweite Reel wechselt je Wochentag das Format (Wunsch Attila 18.11.: "wird langweilig", "spielerisch, zum
 # Antworten bringen"). Alle Formate laden zu einer leichten, spielerischen Antwort ein.
-REEL2_FORMATE = {0: "woche", 1: "glueck", 2: "ritual", 3: "element", 4: "stopp", 5: "karte", 6: "dreier"}
+# 09.12. (Wunsch Attila): Drei-Zeichen-Formate liefen schwach („Ma három jegy…“ ~10 Reaktionen), die Karten auch ->
+# Di Rätsel, Mi Mythos & Wissen, Do Titkos képesség, Sa Beziehungen; Mo Woche, Fr Stopp, So App-Reel bleiben.
+# Feste Anlaesse aus inhalte/themen.json (Mikulás, „A fény visszatér“, Napforduló …) ersetzen an ihrem Tag das Format.
+REEL2_FORMATE = {0: "woche", 1: "raetsel", 2: "wissen", 3: "titok", 4: "stopp", 5: "kapcsolat", 6: "dreier"}
+THEMEN_FORMATE = {"raetsel", "wissen", "titok", "kapcsolat", "anlass"}       # bekommen eine Idee aus dem Themen-Pool
 DREI_IM_HOOK = {"dreier", "glueck", "ritual", "element"}        # Hook "Name, Name, Name: Aussage"
 REEL2_NAMEN = {"woche": "Deine Woche in einem Wort", "dreier": "Drei-Zeichen-Check", "glueck": "3 Glückspilze", "ritual": "Ritual für 3 Zeichen",
-               "element": "Elemente-Check", "stopp": "Stopp bei deinem Zeichen", "karte": "Wähl eine Karte"}
+               "element": "Elemente-Check", "stopp": "Stopp bei deinem Zeichen", "karte": "Wähl eine Karte",
+               "raetsel": "Rätsel „Egyet kivéve“", "wissen": "Mythos & Wissen", "titok": "Titkos képesség",
+               "kapcsolat": "Beziehungen", "anlass": "Besonderer Tag"}
 REEL2_TEXTE = {
+    "raetsel": ("Rätsel „Egyet kivéve“ (das Muster der erfolgreichsten Posts): EIN Sternzeichen – aus der Liste der heute "
+                "angesprochenen Zeichen, möglichst eines, das zuletzt nicht dran war, oder das Zeichen der THEMEN-IDEE. Hook: "
+                "eine treffende Beobachtung über das typische Verhalten des Zeichens + ein Bruch (z. B. „Rák, te mindenkinek "
+                "megérzed a szívét. Egyet kivéve.“, höchstens 14 Wörter). Genau 3 Einblendungen (je höchstens 60 Zeichen): "
+                "1. der Grund aus dem Himmel in Alltagsworten, 2. ein konkretes Alltagsbild, 3. die Auflösung („a sajátodat“) "
+                "mit einem hoffnungsvollen Satz. \"titel\": der Name des Zeichens. Bildunterschrift: Hook, 1–2 kurze Absätze, "
+                "die die Auflösung NICHT verraten („Hogy kit, a videó végén kiderül. 👇“), dann eine echte Frage."),
+    "wissen": ("„Mythos & Wissen“ – ein echtes, sicher stimmendes Stück Astrologie-Geschichte oder Himmelskunde (Ideen: "
+               "THEMEN-IDEE). Hook = die Frage (höchstens 10 Wörter, z. B. „Miért pont 12 csillagjegy van?“). Genau 3 "
+               "Einblendungen (je höchstens 60 Zeichen), die es Schritt für Schritt erklären; die letzte bringt den "
+               "überraschenden Kern. Nur Fakten, die sicher stimmen – im Zweifel weglassen. \"titel\": die Frage kurz. "
+               "Bildunterschrift: Hook, 2–3 kurze Absätze mit etwas mehr Hintergrund, dann eine echte Frage."),
+    "titok": ("„Titkos képesség“: EIN Sternzeichen (wie beim Rätsel ausgewählt) und eine überraschende, positive Stärke, über "
+              "die es selten spricht. Hook z. B. „Skorpió, van egy képességed, amiről nem beszélsz.“ (höchstens 12 Wörter). "
+              "Genau 3 Einblendungen: 1. wann man sie bemerkt (Alltagsbild), 2. warum sie heute zählt (Grund aus dem Himmel "
+              "in Alltagsworten), 3. die Fähigkeit selbst als Auflösung. \"titel\": der Name des Zeichens. Bildunterschrift "
+              "verrät die Fähigkeit nicht und endet mit einer echten Frage."),
+    "kapcsolat": ("„Beziehungen“ mit Augenzwinkern (Ideen: THEMEN-IDEE, z. B. „Mit árul el rólad, hogyan veszekszel?“ – dann "
+                  "genau 4 Einblendungen „Tűz: …“, „Föld: …“, „Levegő: …“, „Víz: …“ in der Zielsprache; sonst genau 3). "
+                  "Liebevoll und spielerisch, nie verletzend, nichts Privates. Eine Aussage über die Venus nur, wenn die "
+                  "HIMMELSDATEN einen echten Venus-Winkel nennen. \"titel\": kurz. Bildunterschrift: Hook, 2 kurze Absätze, "
+                  "dann eine Frage, die man mit dem eigenen Zeichen oder Element beantwortet."),
+    "anlass": ("Heute ist ein besonderer Tag – das zweite Reel gehört ganz diesem Anlass (siehe THEMEN-IDEE): Hook nach der "
+               "Idee (höchstens 12 Wörter, Sternzeichen nur, wenn es passt), genau 3 Einblendungen (je höchstens 60 Zeichen), "
+               "warm und hoffnungsvoll, Daten und Uhrzeiten nur aus den HIMMELSDATEN. Bildunterschrift: Hook, 2 kurze "
+               "Absätze, eine echte Frage."),
     "woche": ("„Deine Woche in einem Wort“ (Montag, Wochenstart): der Hook ist GENAU „Deine Woche in einem Wort“ in der "
               "Zielsprache (en „Your week in one word“, hu „A heted egy szóban“, it „La tua settimana in una parola“), ohne "
               "weitere Wörter. Dann GENAU 12 Einblendungen in der Reihenfolge Widder, Stier, Zwillinge, Krebs, Löwe, Jungfrau, "
@@ -698,6 +731,8 @@ def fester_hook(post: dict, sprache: str, tag: date) -> None:
 
 
 def reel2_format(tag: date) -> str:
+    if themen.anlass(tag):                  # Mikulás, „A fény visszatér“, Napforduló, Szenteste, Silvester
+        return "anlass"
     return REEL2_FORMATE[tag.weekday()]
 
 
@@ -727,6 +762,10 @@ def zeichen_befunde(post: dict, fmt: str = "dreier") -> list[str]:
                         "Widder bis Fische"]
             if fmt == "woche" and any(len((e.split(":", 1) + [""])[1].split()) > 2 for e in ein):
                 return [f"{ZEICHEN_FEHLT}: „{REEL2_NAMEN[fmt]}“ – nach dem Doppelpunkt nur EIN Wort (höchstens zwei)"]
+            return []
+        if fmt in ("raetsel", "titok"):
+            return [] if n >= 1 else [f"{ZEICHEN_FEHLT}: „{REEL2_NAMEN[fmt]}“ – der Hook nennt das Sternzeichen beim Namen"]
+        if fmt in ("wissen", "kapcsolat", "anlass"):
             return []
         if fmt == "karte":
             if len(ein) != 3 or any(":" not in e for e in ein):
@@ -940,7 +979,9 @@ def _auftrag(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | 
         frueher_zeilen = []
     frueher = themen.frueher_tipps(frueher_zeilen, tag)
     benutzt = {str((z.get("meta") or {}).get("themen_idee")) for z in frueher_zeilen if (z.get("meta") or {}).get("themen_idee")}
-    themen_abschnitt, themen_idee = themen.text(tag, info, frueher, benutzt)
+    fmt2 = reel2_format(tag)
+    themen_abschnitt, themen_idee = themen.text(tag, info, frueher, benutzt,
+                                                fmt2 if fmt2 in THEMEN_FORMATE and not app_funktion(tag) else None)
     if themen_abschnitt:
         frage += "\n\n" + themen_abschnitt
     mit_reels = reels_heute(sprache, tag)

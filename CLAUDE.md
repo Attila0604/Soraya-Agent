@@ -84,8 +84,13 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   Mondphasen-Tag nur beim Mond-Thema (`posten.marke_und_filter`, Facebook 5). App-Hinweis nur jeden 2. Tag
   (`tagesplan.cta_heute`/`cta_regel`, hu-Text `sprachen.APP_HINWEIS` „Regisztráció”-Knopf / Google Play). Themen-Pool
   `inhalte/themen.json` + `themen.py` (feste Anlässe Dez.: Mikulás, „A fény visszatér“ 15./17./19.12., Napforduló, Telihold
-  Szenteste, Silvester; Idee höchstens alle 14 Tage, `meta.themen_idee`), Tipp-Sperre 7 Tage (`themen.TIPPS`). Erstes Reel:
-  stärkstes Zeichen, das 5 Tage nicht dran war. Cormorant mit Versalziffern (`medien._Versalziffern`, lnum, `bild-12`),
+  Szenteste, Silvester; Idee höchstens alle 14 Tage, `meta.themen_idee`), Tipp-Sperre 7 Tage (`themen.TIPPS`). 2. Reel mit EINEM
+  Zeichen (Rätsel, Titkos képesség): stärkstes Zeichen, das 5 Tage nicht dran war. Cormorant mit Versalziffern (`medien._Versalziffern`, lnum, `bild-12`),
   12-Zeichen-Reels: letzte Zeile ≥ 2 s (`reel-36`). Testlauf ohne Speichern: `/tagesplan/probe` (`probelauf.py`, 1–2 Tage, ca. 0,40 $ je Tag). Einen Eintrag allein neu schreiben: Bearbeiten → „✨ Nur diesen neu schreiben“ (`tagesplan.neu_schreiben`, `/content/{id}/neu`, gleicher Auftrag über `tagesplan._auftrag`, ~0,10 $).
+- Nachmittag-Reel neu (09.12., Wunsch Attila: Drei-Zeichen-Formate und Karten liefen schwach; das MORGEN-Reel bleibt immer die
+  napi üzenet und bekommt keine Themen-Idee): `REEL2_FORMATE` Mo woche · Di raetsel („Egyet kivéve“) · Mi wissen (Mythos) · Do titok
+  (Titkos képesség) · Fr stopp · Sa kapcsolat (Beziehungen) · So App-Reel; feste Anlässe aus `inhalte/themen.json` (`themen.anlass`)
+  ersetzen an ihrem Tag das Format (`reel2_format` → "anlass"). Themen-Idee nur fürs 2. Reel, passend zum Format (`THEMEN_FORMATE`).
+  Titel/Playlists in `reel.REEL2_TITEL` und `dashboard.html PLAYLIST` (`reel-37`).
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).
