@@ -922,12 +922,11 @@ def cta_regel(sprache: str, tag: date) -> str:
             "traurigen Themen (Trauer, Krankheit, Einsamkeit); dann ohne Hinweis.")
 
 
-def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | None = None,
-                   thema: dict | None = None, vorbilder: list[str] | None = None, erkenntnis: str = "",
-                   anfaenge: list[str] | None = None, zuletzt_motive: list[str] | None = None,
-                   plattformen: list[str] | None = None) -> list[dict]:
-    """Ein Claude-Aufruf: die vier Eintraege des Tages in einer Sprache. Bei schweren Befunden
-    der Qualitaetspruefung (z. B. falsche Sprache, heikle Versprechen) genau ein Korrekturdurchgang."""
+def _auftrag(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | None = None,
+             thema: dict | None = None, vorbilder: list[str] | None = None, erkenntnis: str = "",
+             anfaenge: list[str] | None = None, zuletzt_motive: list[str] | None = None,
+             plattformen: list[str] | None = None) -> dict:
+    """Auftrag (System + Frage) und Pruefung eines Tages -- fuer den ganzen Tagesplan und fuer „ein Reel neu schreiben“."""
     tag = date.fromisoformat(info["datum"]) if info.get("datum") else himmel.heute()
     thema = thema or redaktion.wochenthema(tag, info)
     system = SYSTEM_PROMPT.replace("{link_in_bio}", LINK_IN_BIO[sprache]).replace("{cta_regel}", cta_regel(sprache, tag))
@@ -947,12 +946,25 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
     mit_reels = reels_heute(sprache, tag)
     if not mit_reels:
         frage += "\n\n" + OHNE_REELS_TEXT
-    # vier ausfuehrliche Eintraege + Denken: grosszuegiges Limit, damit nichts abgeschnitten wird
-    posts = _aufbereiten(frage_json(system, frage, SCHEMA, effort="high", max_tokens=48000), sprache, thema["name"], mit_reels)
     zeiten = _posten_zeiten()
     pruefe = lambda p: redaktion.pruefe_post(p, sprache) + tageszeit_befunde(p, zeiten) + stil_befunde(p, sprache) \
         + zeichen_befunde(p, reel2_format(tag)) + wiederholung_befunde(p, sprache, tag) \
         + astro_pruefung.befunde(p, info, sprache) + stil_pruefung.befunde(p, sprache) + themen.befunde(p, frueher)  # noqa: E731
+    return {"tag": tag, "thema": thema, "system": system, "frage": frage, "frueher": frueher, "themen_idee": themen_idee,
+            "mit_reels": mit_reels, "pruefe": pruefe}
+
+
+def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | None = None,
+                   thema: dict | None = None, vorbilder: list[str] | None = None, erkenntnis: str = "",
+                   anfaenge: list[str] | None = None, zuletzt_motive: list[str] | None = None,
+                   plattformen: list[str] | None = None) -> list[dict]:
+    """Ein Claude-Aufruf: die vier Eintraege des Tages in einer Sprache. Bei schweren Befunden
+    der Qualitaetspruefung (z. B. falsche Sprache, heikle Versprechen) genau ein Korrekturdurchgang."""
+    a = _auftrag(info, sprache, bisherige, zielgruppe, thema, vorbilder, erkenntnis, anfaenge, zuletzt_motive, plattformen)
+    tag, thema, system, frage, themen_idee, mit_reels, pruefe = (a["tag"], a["thema"], a["system"], a["frage"],
+                                                                a["themen_idee"], a["mit_reels"], a["pruefe"])
+    # vier ausfuehrliche Eintraege + Denken: grosszuegiges Limit, damit nichts abgeschnitten wird
+    posts = _aufbereiten(frage_json(system, frage, SCHEMA, effort="high", max_tokens=48000), sprache, thema["name"], mit_reels)
     befunde = {i: pruefe(p) for i, p in enumerate(posts)}
     anzahl = lambda bf: sum(1 for b in bf.values() if hart(b))      # noqa: E731
     if anzahl(befunde):
@@ -997,6 +1009,68 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
         p["_thema"] = thema["name"]
         p["_themen_idee"] = (themen_idee or {}).get("key")
     return posts
+
+
+NEU_STAND: dict = {}           # post_id -> {"status": "laeuft"|"fertig"|"fehler", "fehler": ...}
+
+
+def neu_schreiben(post_id: int) -> dict:
+    """EINEN Eintrag (z. B. das Nachmittag-Reel) mit den aktuellen Regeln komplett neu schreiben, alles andere bleibt
+    (Wunsch Attila 09.12.: „die frühe Reel bleibt, nur das Nachmittag-Reel umschreiben“). Ein Aufruf + Lektorat (~0,10 $)."""
+    row = db.lade_post(post_id)
+    if not row:
+        raise ValueError("Post nicht gefunden.")
+    if row.get("status") == "gepostet":
+        raise ValueError("Schon gepostet – wird nicht mehr geändert.")
+    sprache = row.get("sprache") or "hu"
+    tag = row.get("geplant_fuer") or himmel.heute()
+    info = himmel.aufbereiten(himmel.hole_himmel(tag), tag, sprache)
+    a = _auftrag(info, sprache, db.letzte_titel(sprache), _zielgruppe_fuer(sprache), plattformen=publikum_fuer(sprache))
+    meta = row.get("meta") or {}
+    post = {"art": row.get("art"), "platform": row.get("platform") or "tiktok", "titel": row.get("titel") or "",
+            "untertitel": row.get("untertitel") or "", "text": row.get("text") or "",
+            "hashtags": (row.get("hashtags") or "").split(), "skript": row.get("skript") or {},
+            "_reel_nr": meta.get("reel_nr"), "_bild_punkte": meta.get("bild_punkte") or [],
+            "_folien": meta.get("folien") or [], "_motiv": meta.get("motiv") or ""}
+    auftrag = ["Schreib diesen Eintrag KOMPLETT NEU mit neuem Inhalt und neuem Hook – gleiches Format und gleicher Platz, "
+               "nach den Regeln WAS WIRKT und nur mit Ereignissen aus den HIMMELSDATEN (der bisherige Text gefiel nicht)."]
+    neu = nachbessern(a["system"], a["frage"], post, auftrag, sprache, a["thema"]["name"])
+    if not neu:
+        raise RuntimeError("Claude hat keinen neuen Eintrag geliefert.")
+    befunde = a["pruefe"](neu)
+    if hart(befunde):
+        besser = nachbessern(a["system"], a["frage"], neu, befunde, sprache, a["thema"]["name"])
+        if besser:
+            neu, befunde = besser, a["pruefe"](besser)
+    vorher = copy.deepcopy(neu)
+    if lektorat.pruefen([neu], sprache, himmel.als_text(info)) and hart(a["pruefe"](neu)) and not hart(befunde):
+        neu = vorher
+    stil_pruefung.feinschliff(neu, sprache)
+    fester_hook(neu, sprache, tag)
+    felder = {"titel": neu.get("titel") or row.get("titel"), "untertitel": neu.get("untertitel") or "",
+              "text": neu.get("text") or "", "hashtags": " ".join(neu.get("hashtags") or []) if isinstance(neu.get("hashtags"), list)
+              else (neu.get("hashtags") or ""), "skript": neu.get("skript") or row.get("skript") or {}}
+    gespeichert = db.aendere_post(post_id, felder)
+    db.setze_meta(post_id, "pruefung", a["pruefe"](neu))
+    if neu.get("_lektorat"):
+        db.setze_meta(post_id, "lektorat", neu["_lektorat"])
+    return gespeichert
+
+
+def neu_schreiben_im_hintergrund(post_id: int) -> dict:
+    if (NEU_STAND.get(post_id) or {}).get("status") == "laeuft":
+        return NEU_STAND[post_id]
+    NEU_STAND[post_id] = {"status": "laeuft", "start": time.time()}
+
+    def lauf():
+        try:
+            neu_schreiben(post_id)
+            NEU_STAND[post_id] = {"status": "fertig"}
+        except Exception as ex:  # noqa: BLE001
+            NEU_STAND[post_id] = {"status": "fehler", "fehler": str(ex)[:300]}
+            print(f"[Tagesplan] Neu schreiben {post_id}: {ex}", flush=True)
+    threading.Thread(target=lauf, daemon=True).start()
+    return NEU_STAND[post_id]
 
 
 NACHBESSERN_MAX = 2

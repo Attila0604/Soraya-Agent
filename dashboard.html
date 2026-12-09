@@ -1841,10 +1841,25 @@ function bearbeitenDialog(p){
     <div class="row" style="margin-top:16px"><button id="eSpeichern">Speichern</button>
       <button class="ghost" id="eAbbrechen">Abbrechen</button>
       ${p.art === 'reel' ? '<button class="ghost" id="eVideo">Video herunterladen (mit / ohne Musik)</button>' : ''}
+      ${p.status !== 'gepostet' ? '<button class="ghost" id="eNeu" title="Nur dieser Eintrag – die anderen Posts bleiben (ca. 0,10 $)">✨ Nur diesen neu schreiben</button>' : ''}
       <button class="ghost gefahr" id="eLoeschen" style="margin-left:auto">Post löschen</button></div>`;
   d.showModal();
   $('eAbbrechen').onclick = () => d.close();
   if($('eVideo')) $('eVideo').onclick = () => { d.close(); videoDialog(p); };
+  if($('eNeu')) $('eNeu').onclick = async () => {
+    if(!confirm('Nur diesen Eintrag mit den neuen Regeln komplett neu schreiben? Die anderen Posts bleiben. (ca. 0,10 $)')) return;
+    const b = $('eNeu'); b.disabled = true; b.textContent = 'Schreibt neu … (ca. 1 Min.)';
+    try{
+      await api('/content/' + p.id + '/neu', {method: 'POST'});
+      for(let i = 0; i < 60; i++){
+        await new Promise(r => setTimeout(r, 4000));
+        const s = await api('/content/' + p.id + '/neu');
+        if(s.status === 'fertig'){ d.close(); melde('Neu geschrieben ✓'); neuLaden(); return; }
+        if(s.status === 'fehler') throw new Error(s.fehler || 'Fehler');
+      }
+      throw new Error('Dauert zu lange – bitte später neu laden.');
+    }catch(e){ b.disabled = false; b.textContent = '✨ Nur diesen neu schreiben'; melde('Fehler: ' + e.message); }
+  };
   $('eLoeschen').onclick = async () => {
     if(!confirm('Diesen Post wirklich löschen?')) return;
     try{ await api('/content/' + p.id, {method: 'DELETE'}); d.close(); melde('Gelöscht'); neuLaden(); }
