@@ -4,7 +4,7 @@ probelauf.py -- Testlauf des Tagesplans ueber mehrere Tage, NUR ZUR ANSICHT (Auf
 Schreibt fuer die naechsten Tage die Posts einer Sprache genau wie der Tagesplan (Himmelsdaten, Themen-Idee,
 Pruefungen, Lektorat), speichert aber nichts in der Datenbank und postet nichts. Ergebnis als Tabelle unter
 GET /tagesplan/probe (Datum, Uhrzeit, Zeichen, Thema, Hook, Laenge der Facebook-Beschreibung, Himmelsereignisse,
-verbleibende Befunde). Kosten: je Tag ein Tagesplan-Aufruf + Lektorat (wie der echte Tagesplan).
+verbleibende Befunde). Kosten: je Tag ein Tagesplan-Aufruf + Lektorat (wie der echte Tagesplan), ca. 0,40 $ -- darum hoechstens 2 Tage (Wunsch Attila).
 """
 from __future__ import annotations
 
@@ -103,10 +103,11 @@ def seite() -> str:
         kopf = f"<p>Fertig: {s['tage']} Tage ab {e(str(s.get('ab')))} ({e(str(s.get('sprache')))}). Nichts wurde gespeichert oder gepostet.</p>"
     else:
         kopf = "<p>Noch kein Testlauf.</p>"
-    knopf = ("" if s["status"] == "laeuft" else
-             "<button onclick=\"fetch('/tagesplan/probe',{method:'POST',headers:{'Content-Type':'application/json'},"
-             "body:JSON.stringify({tage:7,sprache:'hu'})}).then(()=>location.reload())\">Testlauf starten: 7 Tage Ungarisch "
-             "(nur Ansicht, ca. 3 $)</button>")
+    def _knopf(tage: int, kosten: str) -> str:
+        return ("<button onclick=\"fetch('/tagesplan/probe',{method:'POST',headers:{'Content-Type':'application/json'},"
+                f"body:JSON.stringify({{tage:{tage},sprache:'hu'}})}}).then(()=>location.reload())\">Testlauf: {tage} "
+                f"{'Tag' if tage == 1 else 'Tage'} Ungarisch (ca. {kosten})</button> ")
+    knopf = "" if s["status"] == "laeuft" else _knopf(1, "0,40 $") + _knopf(2, "0,80 $")
     zeilen = []
     for z in s["zeilen"]:
         d = date.fromisoformat(z["datum"])

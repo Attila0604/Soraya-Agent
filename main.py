@@ -729,7 +729,7 @@ def tagesplan_vorplanen(anfrage: VorplanAnfrage):
 
 
 class ProbeAnfrage(BaseModel):
-    tage: int = 7
+    tage: int = 1
     sprache: str = "hu"
 
 
@@ -743,7 +743,7 @@ def tagesplan_probe_seite():
 @app.post("/tagesplan/probe")
 def tagesplan_probe_starten(anfrage: ProbeAnfrage):
     import probelauf
-    s = probelauf.starten(max(1, min(int(anfrage.tage), 7)), norm(anfrage.sprache))
+    s = probelauf.starten(max(1, min(int(anfrage.tage), 2)), norm(anfrage.sprache))   # 3 $ fuer 7 Tage war zu viel
     return {k: s[k] for k in ("status", "tage", "fertig_tage")}
 
 

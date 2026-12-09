@@ -86,6 +86,6 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   `inhalte/themen.json` + `themen.py` (feste Anlässe Dez.: Mikulás, „A fény visszatér“ 15./17./19.12., Napforduló, Telihold
   Szenteste, Silvester; Idee höchstens alle 14 Tage, `meta.themen_idee`), Tipp-Sperre 7 Tage (`themen.TIPPS`). Erstes Reel:
   stärkstes Zeichen, das 5 Tage nicht dran war. Cormorant mit Versalziffern (`medien._Versalziffern`, lnum, `bild-12`),
-  12-Zeichen-Reels: letzte Zeile ≥ 2 s (`reel-36`). Testlauf ohne Speichern: `/tagesplan/probe` (`probelauf.py`).
+  12-Zeichen-Reels: letzte Zeile ≥ 2 s (`reel-36`). Testlauf ohne Speichern: `/tagesplan/probe` (`probelauf.py`, 1–2 Tage, ca. 0,40 $ je Tag).
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).
