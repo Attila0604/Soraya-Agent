@@ -95,6 +95,9 @@ def aufbereiten(sky: dict, tag: date, sprache: str) -> dict:
 
     return {
         "datum": tag.isoformat(),
+        "sprache": sprache,
+        # seit 09.12. (Engine): genaue Ereignisse mit Uhrzeit -- Grundlage fuer HIMMELSDATEN und astro_pruefung
+        "ereignisse": sky.get("ereignisse"),
         "datum_text": datum_lang(tag, sprache),
         "datum_kurz": datum_kurz(tag, sprache),
         "phase_index": mond.get("phase_index"),
@@ -137,11 +140,33 @@ def grund_text(g: str) -> str:
     return _GRUND.get(g, g)
 
 
+def _phase_genau(info: dict) -> str:
+    """Mondphase ehrlich benannt: "Neumond" nur am Tag des exakten Neumonds (die Engine nennt auch den Tag danach
+    noch "Neumond" -- daraus wurde im Text "ma újhold van")."""
+    e = info.get("ereignisse") or {}
+    for x in e.get("phasen") or []:
+        if x.get("phase") not in ("new_moon", "full_moon") or not x.get("exakt"):
+            continue
+        try:
+            z = datetime.fromisoformat(x["exakt"])
+        except ValueError:
+            continue
+        d = (z.date() - date.fromisoformat(info["datum"])).days
+        name = "Neumond" if x["phase"] == "new_moon" else "Vollmond"
+        if d == 0:
+            return f"{name} HEUTE (exakt {z.strftime('%H:%M')} Uhr)"
+        if d == -1:
+            return f"kein {name} mehr – der {name} war GESTERN um {z.strftime('%H:%M')} Uhr"
+        if d == 1:
+            return f"noch kein {name} – der {name} ist MORGEN um {z.strftime('%H:%M')} Uhr"
+    return info["mond_phase"]
+
+
 def als_text(info: dict) -> str:
     """Kompakte Beschreibung fuer den Prompt."""
     zeilen = [
         f"Datum: {info['datum_text']}",
-        f"Mond: {info['mond_phase']}, {info['beleuchtung']} % beleuchtet, im Zeichen {info['mond_zeichen']}",
+        f"Mond: {_phase_genau(info)}, {info['beleuchtung']} % beleuchtet, im Zeichen {info['mond_zeichen']}",
         f"Sonne im Zeichen {info['sonne_zeichen']}",
     ]
     for name, schluessel in (("Nächster Neumond", "neumond"), ("Nächster Vollmond", "vollmond")):
@@ -160,11 +185,15 @@ def als_text(info: dict) -> str:
     if info.get("planeten"):
         zeilen.append("Planeten: " + ", ".join(
             f"{p['planet']} in {p['zeichen']}" + (" (rückläufig)" if p["rueck"] else "") for p in info["planeten"]))
-    if info.get("winkel"):
+    if info.get("winkel") and not info.get("ereignisse"):
         zeilen.append("Winkel heute: " + ", ".join(f"{w['a']} {w['art']} {w['b']}" for w in info["winkel"]))
     if info["bald_ruecklaeufig"]:
         zeilen.append("Wird bald rückläufig: " + ", ".join(
             f"{r['planet']} (ab {r['ab']})" if r["ab"] else r["planet"] for r in info["bald_ruecklaeufig"]))
+    if info.get("ereignisse"):
+        import astro_pruefung
+        zeilen.append("")
+        zeilen.append(astro_pruefung.himmelsdaten_text(info))
     return "\n".join(zeilen)
 
 

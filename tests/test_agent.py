@@ -3062,7 +3062,7 @@ def test_pin_extras_folien_und_sternzeichen(monkeypatch, frische_db):
     with db._verbindung() as conn, conn.cursor() as cur:
         cur.execute("select reichweite from soraya_veroeffentlichungen where post_id = %s and plattform = 'pinterest';", (p["id"],))
         assert cur.fetchone()["reichweite"] == 50
-    assert pin_extras.stand(30)["anzahl"] == {"fertig": 4}
+    assert pin_extras.stand(400)["anzahl"] == {"fertig": 4}             # Test-Datum 9.11. -- Fenster gross genug
 
 
 def test_sternzeichen_pin_wechselt():
@@ -3488,3 +3488,38 @@ def test_facebook_reel_zuordnung_nur_passender_tag():
     v = {"id": "9", "description": "A Skorpió titka ma este", "created_time": "2026-12-01T18:00:00+0000"}
     assert posten.fb_reels_zuordnen([p], [v]) == {}
     assert posten.fb_reels_zuordnen([p], [{**v, "created_time": "2026-11-20T18:00:00+0000"}]) == {"9": 1}
+
+
+ASTRO_INFO = {"datum": "2026-12-10", "sprache": "hu", "mond_phase": "Újhold", "beleuchtung": 1, "mond_zeichen": "Bak",
+              "ereignisse": {"tag": "2026-12-10",
+                             "aspekte": [{"a": "Venus", "b": "Mars", "aspect": "sextile", "orb": 0.9, "exakt": "2026-12-12T10:14+01:00"}],
+                             "mond_aspekte": [{"a": "Moon", "b": "Mars", "aspect": "trine", "exakt": "2026-12-10T14:39+01:00"}],
+                             "phasen": [{"phase": "new_moon", "exakt": "2026-12-09T01:51+01:00", "zeichen": "Sag", "sonne": "Sag"},
+                                        {"phase": "full_moon", "exakt": "2026-12-24T02:28+01:00", "zeichen": "Can", "sonne": "Sag"}],
+                             "ingress": [], "stationen": []}}
+
+
+def test_astro_pruefung_erfundene_winkel_und_mondphasen():
+    """09.12.: Erfundene Winkel („Mars és Jupiter összefog“), „ma újhold van“ am Tag danach, „ritka“ beim Mond."""
+    import astro_pruefung as a
+    b = lambda t: a.befunde({"art": "post", "text": t}, ASTRO_INFO, "hu")      # noqa: E731
+    assert b("Ma a Mars és a Jupiter összefog.") and b("Ma a Mars és a Jupiter összefog.")[0].startswith(a.ASTRO)
+    assert b("A Vénusz és a Mars ma találkozik az égen.")                  # Sextil, kein Treffen
+    assert not b("A Vénusz, a szerelem bolygója, harmonikus kapcsolatba kerül a Marssal.")
+    assert not b("A Hold ma délután harmonikus kapcsolatba kerül a Marssal.")
+    assert b("Ma újhold van a Bakban.") and not b("Tegnap hajnalban újhold született a Nyilasban.")
+    assert b("Ez a telihold ritka ajándék.") and b("Holnap telihold lesz.")
+    assert not b("A Holdad ma a Vénuszoddal harmonikus.")                  # Geburtsplaneten: nicht pruefbar
+    assert not b("A nap végén harmonikus csend jön.")                       # „nap“ = Tag
+    assert a.befunde({"text": "Ma újhold van."}, {**ASTRO_INFO, "ereignisse": None}, "hu") == []
+    import tagesplan
+    assert tagesplan.hart(b("Ma a Mars és a Jupiter összefog."))
+
+
+def test_himmelsdaten_block_und_ehrliche_mondphase():
+    import himmel
+    text = himmel.als_text({**ASTRO_INFO, "datum_text": "2026. december 10.", "sonne_zeichen": "Nyilas", "neumond": None,
+                            "vollmond": None, "ruecklaeufig": [], "bald_ruecklaeufig": [], "planeten": [], "winkel": []})
+    assert "HIMMELSDATEN" in text and "Erwähne NUR Ereignisse" in text
+    assert "kein Neumond mehr – der Neumond war GESTERN um 01:51" in text and "Mond: Újhold" not in text
+    assert "Vénusz Sextil (harmonisch) Mars – exakt übermorgen 10:14" in text and "Bak → Szaturnusz" in text
