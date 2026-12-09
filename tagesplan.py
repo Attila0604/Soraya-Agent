@@ -24,6 +24,7 @@ from datetime import date, timedelta
 
 import db
 import himmel
+import astro_pruefung
 import lektorat
 import redaktion
 import symbole
@@ -907,7 +908,8 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
     posts = _aufbereiten(frage_json(system, frage, SCHEMA, effort="high", max_tokens=48000), sprache, thema["name"], mit_reels)
     zeiten = _posten_zeiten()
     pruefe = lambda p: redaktion.pruefe_post(p, sprache) + tageszeit_befunde(p, zeiten) + stil_befunde(p, sprache) \
-        + zeichen_befunde(p, reel2_format(tag)) + wiederholung_befunde(p, sprache, tag)  # noqa: E731
+        + zeichen_befunde(p, reel2_format(tag)) + wiederholung_befunde(p, sprache, tag) \
+        + astro_pruefung.befunde(p, info, sprache)  # noqa: E731
     befunde = {i: pruefe(p) for i, p in enumerate(posts)}
     anzahl = lambda bf: sum(1 for b in bf.values() if hart(b))      # noqa: E731
     if anzahl(befunde):
@@ -958,7 +960,7 @@ NACHBESSERN_MAX = 2
 def hart(befunde: list[str]) -> bool:
     """Befunde, die einen neuen Versuch rechtfertigen (ohne das Posten zu blockieren, ausser redaktion.schwer)."""
     return redaktion.schwer(befunde) or redaktion.leer(befunde) or any(
-        x.startswith((TAGESZEIT, STIL, ZEICHEN_FEHLT, ZEICHEN_WIEDERHOLT)) for x in befunde)
+        x.startswith((TAGESZEIT, STIL, ZEICHEN_FEHLT, ZEICHEN_WIEDERHOLT, astro_pruefung.ASTRO)) for x in befunde)
 
 
 def nachbessern(system: str, frage: str, post: dict, befunde: list[str], sprache: str, thema_name: str) -> dict | None:

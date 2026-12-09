@@ -70,5 +70,11 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   Zeichen) mit fester Rangfolge WAHR > LOGISCH > NATÜRLICHE SPRACHE > VERSTÄNDLICH > POSITIV; Erzählform und Lebensphasen
   nicht mehr im Auftrag. Lektorat/Neufassung bekommen die Himmelsdaten (`lektorat.pruefen(..., fakten)`) und prüfen
   Sprache UND Logik. Neue Regeln nur, wenn wirklich nötig – lieber eine bestehende schärfen.
+- Astrologie genau (09.12., Auftrag Attila „erfundene Aspekte“): Engine `/sky` liefert `ereignisse` (`himmelsereignisse.py`:
+  Winkel Orbis 1,5° bzw. Mond 4° mit exakter Uhrzeit Budapest, Mond-Aspekte des Tages, Phasen 16 Tage, Zeichenwechsel,
+  Stationen 30 Tage; vorher bis 8° Orbis → „Mars és Jupiter összefog“). `astro_pruefung.himmelsdaten_text` = HIMMELSDATEN-Block
+  in `himmel.als_text` (Auftrag + Lektorat), `himmel._phase_genau` nennt „Neumond“ nur am exakten Tag. `astro_pruefung.befunde`
+  (Code): zwei Planeten + Winkel-Wort ohne passenden echten Winkel, „ma újhold/telihold“ am falschen Tag, „ritka“ beim Mond →
+  Befund `Astrologie` (hart → Korrekturdurchgang). Geburtsplaneten („Holdad“, „dein Mond“) werden nicht geprüft.
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).
