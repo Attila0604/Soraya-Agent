@@ -76,5 +76,16 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   in `himmel.als_text` (Auftrag + Lektorat), `himmel._phase_genau` nennt „Neumond“ nur am exakten Tag. `astro_pruefung.befunde`
   (Code): zwei Planeten + Winkel-Wort ohne passenden echten Winkel, „ma újhold/telihold“ am falschen Tag, „ritka“ beim Mond →
   Befund `Astrologie` (hart → Korrekturdurchgang). Geburtsplaneten („Holdad“, „dein Mond“) werden nicht geprüft.
+- Stil/Format (09.12., Auftrag Attila): Prompt-Abschnitt „WAS WIRKT“ (Beobachtung + Bruch „Egyet kivéve.“, Auflösung erst in der
+  letzten Einblendung, Alltagsbilder, keine Floskeln/Mini-Rituale), echte Schlussfrage ohne Köder (`redaktion.KOMMENTAR_FRAGEN`,
+  Index 0/1 = Zeichen-Fragen nur bei mehreren Zeichen, `ein_zeichen`), erstes Reel genau 3 Einblendungen ≤ ~60 Zeichen, Zahl im
+  Hook → nummeriert. Code: `stil_pruefung.befunde` (Floskel, Köder, „Link a bióban“, Doppel-Suffix, „írd le egy“, Einblendungen)
+  + `stil_pruefung.feinschliff` (hu: „–“, „…”, Monate klein, passzol, egy kicsivel). Hashtags 3–5 mit `#soraya`, ohne TikTok-Tags,
+  Mondphasen-Tag nur beim Mond-Thema (`posten.marke_und_filter`, Facebook 5). App-Hinweis nur jeden 2. Tag
+  (`tagesplan.cta_heute`/`cta_regel`, hu-Text `sprachen.APP_HINWEIS` „Regisztráció”-Knopf / Google Play). Themen-Pool
+  `inhalte/themen.json` + `themen.py` (feste Anlässe Dez.: Mikulás, „A fény visszatér“ 15./17./19.12., Napforduló, Telihold
+  Szenteste, Silvester; Idee höchstens alle 14 Tage, `meta.themen_idee`), Tipp-Sperre 7 Tage (`themen.TIPPS`). Erstes Reel:
+  stärkstes Zeichen, das 5 Tage nicht dran war. Cormorant mit Versalziffern (`medien._Versalziffern`, lnum, `bild-12`),
+  12-Zeichen-Reels: letzte Zeile ≥ 2 s (`reel-36`). Testlauf ohne Speichern: `/tagesplan/probe` (`probelauf.py`).
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).

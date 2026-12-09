@@ -292,6 +292,8 @@ def test_links(monkeypatch):
 
 
 def test_zeitplan(monkeypatch, frische_db):
+    import themen
+    monkeypatch.setattr(themen, "befunde", lambda p, frueher: [])   # gleiche Testtexte an beiden Tagen -- hier nicht das Thema
     monkeypatch.setenv("TAGESPLAN_AUTO", "0")
     assert tagesplan.pruefe_faellige(jetzt_stunde=12) == []
     monkeypatch.setenv("TAGESPLAN_AUTO", "1")
@@ -835,7 +837,12 @@ def test_tagesplan_format_vorbilder_und_meta(frische_db, monkeypatch):
     tagesplan.erstelle("de")
     frage, system = frische_db[-1]["frage"], frische_db[-1]["system"]
     thema = redaktion.wochenthema(HEUTE, himmel.aufbereiten(SKY, HEUTE, "de"))
-    assert f"Heutiges Format: {thema['name']}" in frage and thema["aufforderung"]["auftrag"] in frage
+    assert f"Heutiges Format: {thema['name']}" in frage
+    if tagesplan.cta_heute(HEUTE):                     # App-Hinweis nur jeden zweiten Tag (Auftrag 09.12.)
+        assert thema["aufforderung"]["auftrag"] in frage and "{cta_regel}" not in system
+    else:
+        assert "Handlungsaufforderung heute: keine" in frage and "HEUTE OHNE App-Hinweis" in system
+    assert "THEMEN-IDEE HEUTE" in frage
     assert "„Drei Zeichen fühlen es“ (post: 12 Besuche, 2 neue Konten)" in frage
     assert "Floskeln" in system and "Hook" in system and "{link_in_bio}" not in system
     posts = sorted(db.lade_posts(von=HEUTE, bis=HEUTE), key=lambda p: p["id"])
@@ -1055,10 +1062,10 @@ def test_facebook_text_ohne_bio():
     assert "Bio" not in de and "Link" not in de and de.startswith("Neumond im Skorpion.")
     assert "Link oben auf unserer Seite" in posten._ohne_bio("Dein Horoskop: Link in Bio", "de")   # mitten im Satz: ersetzt
     viele = {**p, "hashtags": "#a1 #b2 #c3 #d4 #e5"}
-    assert posten.text_fuer(viele, "facebook").split("\n\n")[-1].count("#") == 8      # 8 (Facebook-Tipp / Wunsch 09.11.)
+    assert posten.text_fuer(viele, "facebook").split("\n\n")[-1].count("#") == 5      # 3-5 mit #soraya (Auftrag 09.12.)
     lang = {**p, "text": "Hook hier?\n\n" + "Ein langer Absatz. " * 12 + "\n\nNoch einer.\n\nWelches Zeichen bist du? 👇"}
     assert posten.text_fuer(lang, "facebook").startswith("Hook hier? 🌙\n\nWelches Zeichen bist du? 👇")    # nur Hook + Frage (+ Emoji)
-    assert posten.text_fuer(viele, "instagram").endswith("#a1 #b2 #c3 #d4 #horoscope")  # 5: max. auf Instagram
+    assert posten.text_fuer(viele, "instagram").endswith("#a1 #soraya #b2 #c3 #d4")  # 5: max. auf Instagram, #soraya immer
 
 
 def test_post_link_mit_sternzeichen():
@@ -1830,7 +1837,7 @@ def test_linkedin_text_und_versionen():
     assert linkedin.versionen(date(2026, 1, 15)) == ["202511", "202510", "202509", "202508"]
     p = {"id": 5, "sprache": "de", "art": "post", "meta": {"linkedin_text": "Sachlich."}, "text": "x", "hashtags": "#a #b #c #d"}
     assert posten.text_fuer(p, "linkedin") == ("Sachlich.\n\nDein persönliches Horoskop, kostenlos: "
-                                              "https://www.sorayaluxuryastroguide.com/?q=p5&lang=de\n\n#a #b #horoskop")
+                                              "https://www.sorayaluxuryastroguide.com/?q=p5&lang=de\n\n#a #soraya #b")
     assert posten._li_regelbasiert("Der Mond ✨ wächst.\n\nDein Horoskop: Link in Bio 🔮", "de") == "Der Mond wächst.\n\nDein Horoskop: Link unten"
 
 
@@ -1933,7 +1940,7 @@ def test_kommentar_frage_beim_posten(monkeypatch):
     # nur noch Hook + Frage (+ Speichern), hoechstens 200 Zeichen ohne Hashtags
     assert teile[1] == "A, B o C? Scrivi la tua lettera nei commenti 👇" and teile[2].startswith("🔖 Salvalo per dopo")
     assert len("\n\n".join(teile[:-1])) <= 200
-    assert teile[-1] == "#scorpione #astrologia #luna #oroscopo #segnizodiacali"     # Sternzeichen zuerst + Such-Hashtags
+    assert teile[-1] == "#scorpione #soraya #astrologia #luna #oroscopo"     # Sternzeichen zuerst + Such-Hashtags
     fb = posten.text_fuer(p, "facebook")
     assert fb.count("Scrivi la tua lettera") == 1 and "http" not in fb and "link in cima" not in fb
     assert "link in bio" not in fb.lower() and "qui sotto" not in fb and fb.split("\n\n")[0].startswith("La Luna è in Scorpione.")
@@ -1941,7 +1948,7 @@ def test_kommentar_frage_beim_posten(monkeypatch):
     assert "commenti" not in posten.text_fuer(story, "instagram")
     reel = {"id": 8, "art": "reel", "sprache": "de", "text": "Zwei Nächte bis Vollmond.", "hashtags": "#a #b #c"}
     t = posten.text_fuer(reel, "tiktok")
-    assert t.split("\n\n")[1] in redaktion.KOMMENTAR_FRAGEN["de"] and t.split("\n\n")[-1].startswith("#a #b #c #horoskop")
+    assert t.split("\n\n")[1].rstrip(" 👇") in [q.rstrip(" 👇") for q in redaktion.KOMMENTAR_FRAGEN["de"]] and t.split("\n\n")[-1].startswith("#a #soraya #b #c")
     assert len(t.rsplit("\n\n", 1)[0]) <= 200
 
 
@@ -2315,8 +2322,8 @@ def test_tiktok_text_zum_kopieren(frische_db):
                              "hashtags": "#astrology #fullmoon #moon #horoscope #zodiac #extra"}], quelle="tagesplan", geplant_fuer=HEUTE)[0]
     t = posten.text_fuer(p, "tiktok")
     assert t.startswith("Tomorrow's Moon has a history\nThe Hunter's Moon rises tomorrow.")    # Titel vorn (Zuordnung)
-    assert t.split("\n\n")[-1].startswith("#astrology #fullmoon #moon #horoscope #zodiac")
-    assert "Type 🌙 if you felt this today." in t and "bio" not in t.lower()       # Kommentar-Frage bleibt dabei
+    assert t.split("\n\n")[-1].startswith("#astrology #soraya #fullmoon #moon #horoscope #zodiac")
+    assert any(q.rstrip(" 👇") in t for q in redaktion.KOMMENTAR_FRAGEN["en"]) and "bio" not in t.lower()       # Kommentar-Frage bleibt dabei
     assert len(t.rsplit("\n\n", 1)[0]) <= 200                                     # hoechstens 200 Zeichen ohne Hashtags
     zid = db.plane_veroeffentlichung(p["id"], "tiktok", datetime.now(himmel.WIEN), zurueckgeben=True)
     db.setze_veroeffentlichung(zid, "fertig", extern_id="pub1")
@@ -2694,7 +2701,7 @@ def test_pinterest_titel_und_text():
          "hashtags": "#skorpioszezon #asztrologia #holdfazis #szerelem #tarot"}
     ig = posten.seo_tags(q, "instagram")
     assert ig[0] == "#skorpió" and "#skorpioszezon" in ig and len(ig) == 5        # Sternzeichen zuerst
-    assert len(posten.seo_tags(q, "facebook")) == 8 and len(posten.seo_tags(q, "tiktok")) == 8
+    assert len(posten.seo_tags(q, "facebook")) == 5 and len(posten.seo_tags(q, "tiktok")) == 8
     pin = posten.seo_tags(q, "pinterest")
     assert len(pin) == 10 and "#asztrológia" not in pin                       # = #asztrologia
     tt = posten.tiktok_text(q)
@@ -3523,3 +3530,61 @@ def test_himmelsdaten_block_und_ehrliche_mondphase():
     assert "HIMMELSDATEN" in text and "Erwähne NUR Ereignisse" in text
     assert "kein Neumond mehr – der Neumond war GESTERN um 01:51" in text and "Mond: Újhold" not in text
     assert "Vénusz Sextil (harmonisch) Mars – exakt übermorgen 10:14" in text and "Bak → Szaturnusz" in text
+
+
+def test_stil_pruefung_und_feinschliff():
+    """Auftrag 09.12.: Floskeln, Koeder, Zahl im Hook, Doppel-Suffix; Gedankenstrich, „…”, Monate klein, passzol."""
+    import stil_pruefung as s
+    b = s.befunde({"art": "reel", "skript": {"hook": "Rák, ma 3 dolog vár rád", "einblendungen": ["a", "b", "c"]},
+                   "text": "Írj egy 🌙-t, ha érzed. Nézz ki az ablakon. Ma egy apró öröm vár."}, "hu")
+    assert len(b) == 4 and all(x.startswith("Stil") for x in b)
+    assert s.befunde({"art": "reel", "skript": {"hook": "Rák, ma 3 dolog vár rád", "einblendungen": ["1. a", "2. b", "3. c"]},
+                      "text": "Passzol hozzád? Írd meg 👇"}, "hu") == []
+    assert s.befunde({"art": "reel", "skript": {"hook": "Rák", "einblendungen": ["a", "b"]}}, "hu")      # nicht 3
+    assert s.befunde({"art": "reel", "_reel_nr": 2, "skript": {"hook": "Kos, Bika, Rák: x", "einblendungen": ["a"] * 12}}, "hu") == []
+    assert s.befunde({"text": "Írd le egy tervet. Aszcendensededdel."}, "hu")
+    p = s.feinschliff({"text": 'Ez "jó" - mondta. December 9-én passol, egy kicsit több.', "skript": {"hook": "A - B"}}, "hu")
+    assert p["text"] == "Ez „jó” – mondta. december 9-én passzol, egy kicsivel több." or p["text"] == "Ez „jó” – mondta. December 9-én passzol, egy kicsivel több."
+    assert s.feinschliff({"text": "Ma, December 9-én."}, "hu")["text"] == "Ma, december 9-én." and p["skript"]["hook"] == "A – B"
+
+
+def test_themen_pool_und_sperre():
+    import themen
+    assert themen.idee(date(2026, 12, 21))["key"] == "teli_napforduló"            # fester Anlass zuerst
+    assert themen.idee(date(2026, 12, 24), {"datum": "2026-12-24", "ereignisse": {"phasen": [
+        {"phase": "full_moon", "exakt": "2026-12-24T02:28+01:00"}]}})["key"] == "telihold_szenteste"
+    i = themen.idee(date(2026, 12, 14))
+    assert i and themen.idee(date(2026, 12, 14), None, {i["key"]})["key"] != i["key"]
+    frueher = themen.frueher_tipps([{"geplant_fuer": date(2026, 12, 10), "text": "Írj ma valakinek egy üzenetet."},
+                                    {"geplant_fuer": date(2026, 12, 5), "text": "Gyújts egy gyertyát."}], date(2026, 12, 12))
+    assert set(frueher) == {"nachricht_schreiben"}                                 # 7 Tage vorher zaehlt nicht mehr
+    assert themen.befunde({"text": "Küldj egy üzenetet annak, aki hiányzik."}, frueher)[0].startswith("Stil: Thema wiederholt")
+    assert themen.befunde({"text": "Gyújts gyertyát."}, frueher) == []
+
+
+def test_hashtags_soraya_und_cta_jeden_zweiten_tag():
+    q = {"id": 1, "art": "post", "sprache": "hu", "titel": "Rák, egyet kivéve", "text": "Rák, egyet kivéve.\n\nx",
+         "hashtags": "#tiktokmagyarorszag #holdfázis #horoszkóp #rák", "meta": {"thema": "Ritual"}}
+    tags = posten.seo_tags(q, "facebook")
+    assert "#soraya" in tags and 3 <= len(tags) <= 5 and not any("tiktok" in t or "holdfázis" in t for t in tags)
+    assert "#holdfázis" in posten.seo_tags({**q, "text": "Ma telihold van.\n\nx"}, "facebook")
+    tage = [date(2026, 12, d) for d in range(10, 16)]
+    assert sum(tagesplan.cta_heute(t) for t in tage) == 3
+    assert "Regisztráció" in tagesplan.cta_regel("hu", next(t for t in tage if tagesplan.cta_heute(t)))
+    from redaktion import kommentar_frage
+    assert all("jegy" not in kommentar_frage("hu", str(k), 0, ein_zeichen=True) for k in range(30))
+
+
+def test_probelauf_speichert_nichts(monkeypatch, frische_db):
+    import probelauf
+    monkeypatch.setattr(tagesplan, "schreibe_posts", lambda info, sprache, *a, **k: [
+        {"art": "reel", "titel": "Rák", "text": "Rák, te mindenkinek megérzed a szívét. Egyet kivéve.\n\nTe mit adsz túl olcsón?",
+         "skript": {"hook": "Rák, te mindenkinek megérzed a szívét.", "einblendungen": ["1", "2", "a sajátodat"]},
+         "hashtags": "#rák", "_thema": "Ritual", "_pruefung": [], "_themen_idee": "x"}])
+    vorher = len(db.lade_posts(200))
+    probelauf._lauf(2, "hu", HEUTE + timedelta(days=1))
+    assert probelauf.STAND["status"] == "fertig" and len(probelauf.STAND["zeilen"]) == 2 and len(db.lade_posts(200)) == vorher
+    z = probelauf.STAND["zeilen"][0]
+    assert z["zeichen"] == "Rák" and z["fb_laenge"] <= 200 and "#soraya" in z["fb"]
+    seite = client.get("/tagesplan/probe", headers=AUTH).text
+    assert "Testlauf Tagesplan" in seite and "Rák, te mindenkinek" in seite

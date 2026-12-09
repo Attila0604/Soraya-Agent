@@ -503,7 +503,7 @@ def tiktok_text(post: dict) -> str:
     einer Kommentar-Frage, 5 Hashtags. Bei Entwuerfen setzt TikTok keinen Text -- Attila kopiert ihn im Studio."""
     sprache = post.get("sprache") or "en"
     titel = (post.get("titel") or "").strip()
-    text = redaktion.mit_kommentar_frage(post.get("text") or "", sprache, f"p{post.get('id')}", 0)
+    text = redaktion.mit_kommentar_frage(post.get("text") or "", sprache, f"p{post.get('id')}", 0, ein_zeichen(post) is not None)
     # "Link in Bio" ist auf TikTok (unter 1000 Followern) nicht antippbar -> stattdessen die kurze Adresse zum Lesen
     absaetze = [a.strip() for a in _luftig(text).split("\n\n") if a.strip() and not _BIO.search(a)]
     # TikTok ist auch eine Suche: eine kurze Zeile mit den Suchwoertern (Sternzeichen, Horoskop)
@@ -566,7 +566,7 @@ PIN_TAGS_MAX = 10
 _SPRACH_SPALTE = {"de": 0, "en": 1, "hu": 2, "it": 3}
 
 
-HASHTAGS_JE_PLATTFORM = {"instagram": 5, "facebook": 8, "tiktok": 8, "pinterest": PIN_TAGS_MAX, "linkedin": 3}
+HASHTAGS_JE_PLATTFORM = {"instagram": 5, "facebook": 5, "tiktok": 8, "pinterest": PIN_TAGS_MAX, "linkedin": 3}
 
 
 def _tag_schluessel(t: str) -> str:
@@ -609,7 +609,24 @@ def seo_tags(post: dict, plattform: str) -> list[str]:
         if k and k not in gesehen and re.fullmatch(r"#?\w+", t):
             gesehen.add(k)
             tags.append("#" + t.lstrip("#"))
-    return tags[:n]
+    return marke_und_filter(tags, post)[:n] if plattform != "pinterest" else tags[:n]
+
+
+MARKE = "#soraya"
+_FREMD_TAG = re.compile(r"tiktok|fyp|foryou|reels?\b|instagram|insta", re.IGNORECASE)
+_MOND_TAG = re.compile(r"holdf[aá]zis|mondphase|moonphase|fasilunar", re.IGNORECASE)
+_MOND_THEMA = re.compile(r"új ?hold|telihold|holdfázis|neumond|vollmond|mondphase|new moon|full moon|moon phase|"
+                         r"luna nuova|luna piena|fase lunare", re.IGNORECASE)
+
+
+def marke_und_filter(tags: list[str], post: dict) -> list[str]:
+    """Auftrag Attila 09.12.: #soraya immer dabei (an zweiter Stelle), keine Plattform-fremden Tags (#tiktok…),
+    der Mondphasen-Tag nur, wenn es wirklich um eine Mondphase geht."""
+    sk = post.get("skript") or {}
+    mond = _MOND_THEMA.search(" ".join([post.get("titel") or "", post.get("text") or "", sk.get("hook") or "",
+                                        str((post.get("meta") or {}).get("thema") or "")]))
+    rein = [t for t in tags if not _FREMD_TAG.search(t) and (mond or not _MOND_TAG.search(t)) and t.lower() != MARKE]
+    return rein[:1] + [MARKE] + rein[1:]
 
 
 def _zeichen_im(post: dict) -> int | None:
@@ -776,7 +793,8 @@ def text_fuer(post: dict, plattform: str) -> str:
         # genau eine leichte Frage zum Kommentieren (steht meist schon da -- dann bleibt alles, wie es ist)
         m = post.get("meta") or {}
         antworten = len(m.get("bild_punkte") or []) if post.get("art") == "post" and m.get("thema") == "Mitmachen" else 0
-        text = redaktion.mit_kommentar_frage(text, post.get("sprache") or "en", f"p{post.get('id')}", antworten)
+        text = redaktion.mit_kommentar_frage(text, post.get("sprache") or "en", f"p{post.get('id')}", antworten,
+                                             ein_zeichen(post) is not None)
     teile = [_luftig(text)]
     if plattform == "facebook" and post.get("art") != "story":
         # kein Link-Hinweis im Text (Wunsch von Attila); steht er mitten in einem langen Satz, bleibt er sinngemaess

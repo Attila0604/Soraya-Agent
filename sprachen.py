@@ -25,6 +25,9 @@ _ANWEISUNG = {
 }
 
 LINK_IN_BIO = {"de": "Link in Bio", "en": "Link in bio", "hu": "Link a bióban", "it": "Link in bio"}
+# Facebook hat keine Bio (Auftrag Attila 09.12.): auf Ungarisch der Weg ueber den Registrieren-Knopf der Seite / Google Play
+APP_HINWEIS = {**LINK_IN_BIO,
+               "hu": "Ingyenes: regisztrálj az oldalunkon a „Regisztráció” gombbal, vagy keresd a Google Playen: „Soraya Astro” ✨"}
 
 _SIGN_KEYS = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
 _SIGNS = {

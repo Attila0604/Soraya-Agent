@@ -106,11 +106,11 @@ def wochenthema(tag: date, info: dict) -> dict:
     return thema
 
 
-def thema_text(thema: dict, link_in_bio: str) -> str:
+def thema_text(thema: dict, link_in_bio: str, cta: bool = True) -> str:
     name = thema["name"] + (f" ({thema['variante']})" if thema.get("variante") else "")
-    text = (f"Heutiges Format: {name}\n{thema['auftrag']}\n"
-            f"Handlungsaufforderung heute (sinngemäß, in der Sprache des Posts, mit „{link_in_bio}“): "
-            f"{thema['aufforderung']['auftrag']}")
+    text = f"Heutiges Format: {name}\n{thema['auftrag']}\n" + (
+        f"Handlungsaufforderung heute (sinngemäß, in der Sprache des Posts, mit „{link_in_bio}“): "
+        f"{thema['aufforderung']['auftrag']}" if cta else "Handlungsaufforderung heute: keine (kein App-Hinweis).")
     if thema.get("hook_stil"):
         text += (f"\nHook-Stil heute (für den Feed-Post; das erste Reel folgt immer der Neugier-Regel): "
                  f"{thema['hook_stil']['auftrag']}")
@@ -147,37 +147,39 @@ _EMOJI = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 #     (ein Wort, ein Emoji oder das eigene Zeichen -- so kommentieren mehr Menschen)
 # ---------------------------------------------------------------------------
 KOMMENTAR_FRAGEN = {
-    "de": ["Welches Zeichen bist du? Schreib dein Emoji in die Kommentare 👇",
-           "Tipp ein 🌙, wenn du das heute spürst.",
-           "Ja oder nein? Ein Wort reicht – unten in die Kommentare.",
-           "Erkennst du dich wieder? Schick ein ✨",
-           "Welches Zeichen muss das heute hören? Schreib es unten 👇",
-           "Trifft es bei dir zu? Antworte mit 🔥 oder 🌙"],
-    "en": ["Which sign are you? Drop your emoji below 👇",
-           "Type 🌙 if you felt this today.",
-           "Yes or no? One word in the comments.",
-           "Does this sound like you? Drop a ✨",
-           "Which sign needs to hear this today? Tell me below 👇",
-           "Is this you right now? Answer with 🔥 or 🌙"],
-    "hu": ["Te melyik csillagjegy vagy? Írd meg egy emojival kommentben 👇",
-           "Írj egy 🌙-t, ha te is érzed ma.",
-           "Igen vagy nem? Egy szó is elég kommentben.",
-           "Magadra ismertél? Küldj egy ✨-t",
-           "Melyik jegynek kell ezt ma hallania? Írd meg lent 👇",
-           "Rád is igaz? Válaszolj 🔥-val vagy 🌙-val"],
-    "it": ["Di che segno sei? Lascia la tua emoji nei commenti 👇",
-           "Scrivi 🌙 se lo senti anche tu oggi.",
-           "Sì o no? Basta una parola nei commenti.",
-           "Ti ci ritrovi? Lascia un ✨",
-           "Quale segno ha bisogno di sentirlo oggi? Scrivilo qui sotto 👇",
-           "Ti somiglia? Rispondi con 🔥 o 🌙"],
+    # Echte Fragen statt „Schreib ein ❤️“ (Facebook bestraft solche Koeder, Auftrag Attila 09.12.); die mit
+    # Sternzeichen-Frage (Index 0 und 1) nur bei Posts fuer mehrere Zeichen
+    "de": ["Welches Zeichen bist du – und erkennst du dich wieder? 👇",
+           "Welchem Zeichen würdest du das heute schicken?",
+           "Was würdest du heute anfangen, wenn es nicht perfekt sein müsste?",
+           "Was gibst du zu billig her – Zeit, Kraft oder Geduld?",
+           "Was hilft dir, wenn ein Tag schwer wird?",
+           "Was möchtest du dir heute erlauben?"],
+    "en": ["Which sign are you – and does this sound like you? 👇",
+           "Which sign would you send this to today?",
+           "What would you start today if it didn't have to be perfect?",
+           "What do you give away too cheaply – time, energy or patience?",
+           "What helps you when a day gets heavy?",
+           "What would you like to allow yourself today?"],
+    "hu": ["Te melyik jegy vagy – és ráismersz magadra? 👇",
+           "Melyik jegynek küldenéd el ezt ma?",
+           "Mibe kezdenél bele ma, ha nem kellene tökéletesnek lennie?",
+           "Te mit adsz túl olcsón – az idődet, az erődet vagy a türelmedet?",
+           "Neked mi segít, amikor nehéz egy nap?",
+           "Mit engednél meg ma magadnak?"],
+    "it": ["Di che segno sei – e ti ci ritrovi? 👇",
+           "A quale segno lo manderesti oggi?",
+           "Cosa inizieresti oggi, se non dovesse essere perfetto?",
+           "Cosa regali troppo a buon mercato – tempo, energia o pazienza?",
+           "Cosa ti aiuta quando una giornata pesa?",
+           "Cosa vorresti concederti oggi?"],
 }
 # beim Format "Mitmachen" mit Antwortmoeglichkeiten im Bild (Umfrage A/B/C)
 KOMMENTAR_UMFRAGE = {"de": ("{abc}? Schreib deinen Buchstaben in die Kommentare 👇", "oder"),
                      "en": ("{abc}? Tell me your letter below 👇", "or"),
                      "hu": ("{abc}? Írd meg a betűdet kommentben 👇", "vagy"),
                      "it": ("{abc}? Scrivi la tua lettera nei commenti 👇", "o")}
-BIO = re.compile(r"\bbio\b|bióban", re.IGNORECASE)
+BIO = re.compile(r"\bbio\b|bióban|Regisztráció|Google Play", re.IGNORECASE)
 # Woran man eine Aufforderung zum Kommentieren erkennt (in allen vier Sprachen)
 _KOMMENTAR = re.compile(
     r"(komment|comment|👇|\bbelow\b|\bunten\b|\blent\b|alább|qui sotto|tell me|dimmi|írd meg|\bírj\b|"
@@ -200,7 +202,7 @@ def hat_kommentar_frage(text: str) -> bool:
     return any(_KOMMENTAR.search(s) or s.rstrip(" 👇✨🌙🔥").endswith("?") for s in saetze[-3:])
 
 
-def kommentar_frage(sprache: str, saat: str = "", antworten: int = 0) -> str:
+def kommentar_frage(sprache: str, saat: str = "", antworten: int = 0, ein_zeichen: bool = False) -> str:
     """Eine leichte Frage zum Kommentieren, abwechselnd (gleiche Saat -> gleiche Frage)."""
     import zlib
     sprache = sprache if sprache in KOMMENTAR_FRAGEN else "en"
@@ -209,16 +211,16 @@ def kommentar_frage(sprache: str, saat: str = "", antworten: int = 0) -> str:
         buchstaben = "ABC"[:min(antworten, 3)]
         abc = ", ".join(buchstaben[:-1]) + f" {oder} {buchstaben[-1]}"
         return vorlage.format(abc=abc)
-    liste = KOMMENTAR_FRAGEN[sprache]
+    liste = KOMMENTAR_FRAGEN[sprache][2:] if ein_zeichen else KOMMENTAR_FRAGEN[sprache]
     return liste[zlib.crc32(saat.encode()) % len(liste)]
 
 
-def mit_kommentar_frage(text: str, sprache: str, saat: str = "", antworten: int = 0) -> str:
+def mit_kommentar_frage(text: str, sprache: str, saat: str = "", antworten: int = 0, ein_zeichen: bool = False) -> str:
     """Haengt GENAU EINE leichte Frage zum Kommentieren an -- vor der Handlungsaufforderung mit „Link in Bio“
     (Hashtags und Link fuegt der Agent ohnehin danach an). Steht schon eine da, bleibt der Text, wie er ist."""
     if not (text or "").strip() or hat_kommentar_frage(text):
         return text
-    frage = kommentar_frage(sprache, saat, antworten)
+    frage = kommentar_frage(sprache, saat, antworten, ein_zeichen)
     absaetze = _absaetze(text)
     i = next((k for k in range(len(absaetze) - 1, -1, -1) if BIO.search(absaetze[k])), None)
     if i is None:
