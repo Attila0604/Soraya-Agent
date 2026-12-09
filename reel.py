@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-36"
+VERSION = "reel-37"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -186,6 +186,12 @@ REEL2_TITEL = {
     "stopp":   {"de": "Alle 12 Zeichen: Stopp bei deinem!", "en": "All 12 signs: stop at yours!", "hu": "Mind a 12 jegy: állj meg a tiédnél!", "it": "Tutti i 12 segni: fermati al tuo!"},
     "karte":   {"de": "Wähl eine Karte", "en": "Pick a card", "hu": "Válassz egy kártyát", "it": "Scegli una carta"},
     "dreier":  {"de": "3 Zeichen, eine Botschaft", "en": "3 signs, one message", "hu": "Három jegy üzenete", "it": "Tre segni, un messaggio"},
+    # ab 09.12.
+    "raetsel": {"de": "Bis auf eins", "en": "Except one", "hu": "Egyet kivéve", "it": "Tranne uno"},
+    "wissen":  {"de": "Astrologie kurz erklärt", "en": "Astrology in short", "hu": "Az asztrológia röviden", "it": "L'astrologia in breve"},
+    "titok":   {"de": "Die geheime Gabe", "en": "The secret power", "hu": "Titkos képesség", "it": "Il dono segreto"},
+    "kapcsolat": {"de": "Liebe & Beziehung", "en": "Love & relationships", "hu": "Szerelem és kapcsolatok", "it": "Amore e relazioni"},
+    "anlass":  {"de": "Ein besonderer Tag", "en": "A special day", "hu": "Különleges nap", "it": "Un giorno speciale"},
 }
 AUSBLICK = {"heute": {"de": "Heute Abend", "en": "Tonight", "hu": "Ma este", "it": "Stasera"},
             "morgen": {"de": "Morgen", "en": "Tomorrow", "hu": "Holnap", "it": "Domani"}}
@@ -209,11 +215,11 @@ def ausblick(post: dict) -> str:
         return ""
     zweites = (post.get("meta") or {}).get("reel_nr") == 2
     ziel = tag + _td(days=1) if zweites else tag
-    fmt = tagesplan.REEL2_FORMATE.get(ziel.weekday(), "dreier")
+    fmt = tagesplan.reel2_format(ziel)
     if tagesplan.app_funktion(ziel):
         fmt = "dreier"
     wann = AUSBLICK["morgen" if zweites else "heute"].get(sp, AUSBLICK["morgen" if zweites else "heute"]["en"])
-    titel = REEL2_TITEL[fmt].get(sp, REEL2_TITEL[fmt]["en"])
+    titel = REEL2_TITEL.get(fmt, REEL2_TITEL["dreier"]).get(sp, REEL2_TITEL.get(fmt, REEL2_TITEL["dreier"])["en"])
     return f"{wann}: {titel}"
 
 
@@ -670,7 +676,8 @@ SZENE_FARBEN = {   # Farben der bewegten Szene je Welt (zwei Toene)
     "nacht": ((130, 100, 220), (210, 120, 190)),
 }
 FORMAT_WELT = {"woche": ("amethyst", "galaxie"), "stopp": ("mitternacht", "polarlicht"), "karte": ("rose", "nebel"),
-               "glueck": ("gold", "staub"), "ritual": ("gold", "nebel")}
+               "glueck": ("gold", "staub"), "ritual": ("gold", "nebel"), "wissen": ("amethyst", "galaxie"),
+               "kapcsolat": ("rose", "nebel"), "anlass": ("gold", "staub")}
 SZENEN = ("nebel", "polarlicht", "galaxie", "staub")
 
 

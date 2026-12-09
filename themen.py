@@ -55,13 +55,18 @@ def _passt(t: dict, info: dict | None) -> bool:
     return True
 
 
-def idee(tag: date, info: dict | None = None, benutzt: set[str] | None = None) -> dict | None:
+def anlass(tag: date) -> dict | None:
+    """Fester Anlass an diesem Datum (ersetzt das Format des Nachmittag-Reels)."""
+    return next((t for t in _laden() if t.get("datum") == tag.strftime("%m-%d")), None)
+
+
+def idee(tag: date, info: dict | None = None, benutzt: set[str] | None = None, fmt: str | None = None) -> dict | None:
+    """Idee fuer das Nachmittag-Reel: am Datum der feste Anlass, sonst eine Idee des Formats (14 Tage Sperre)."""
     benutzt = benutzt or set()
-    alle = [t for t in _laden() if _passt(t, info)]
-    mmtt = tag.strftime("%m-%d")
-    fest = next((t for t in alle if t.get("datum") == mmtt), None)
+    fest = anlass(tag)
     if fest:
         return fest
+    alle = [t for t in _laden() if _passt(t, info) and (fmt is None or t.get("format") == fmt)]
     frei = [t for t in alle if not t.get("datum") and t["key"] not in benutzt]
     am_tag = [t for t in frei if tag.weekday() in (t.get("tage") or [])]
     wahl = am_tag or frei
@@ -102,12 +107,15 @@ def befunde(post: dict, frueher: dict[str, date]) -> list[str]:
             "höchstens einmal in 7 Tagen, nimm ein anderes konkretes Bild" for k in doppelt]
 
 
-def text(tag: date, info: dict | None, frueher: dict[str, date], benutzt: set[str]) -> tuple[str, dict | None]:
-    i = idee(tag, info, benutzt)
+def text(tag: date, info: dict | None, frueher: dict[str, date], benutzt: set[str],
+         fmt: str | None = None) -> tuple[str, dict | None]:
+    """fmt = Format des Nachmittag-Reels; ohne Themen-Format (Woche, Stopp, App-Reel) keine Idee. Das Morgen-Reel
+    (napi üzenet) bekommt nie eine Idee (Wunsch Attila 09.12.)."""
+    i = idee(tag, info, benutzt, fmt) if fmt else None
     teile = []
     if i:
-        teile.append("THEMEN-IDEE HEUTE (für das erste Reel und gern auch den Feed-Post; frei in die Zielsprache übertragen "
-                     f"und an die HIMMELSDATEN anpassen): Hook-Idee „{i['hook_idee']}“ – Auflösung/Twist: {i['twist']}.")
+        teile.append("THEMEN-IDEE HEUTE (NUR für das ZWEITE Reel; frei in die Zielsprache übertragen und an die "
+                     f"HIMMELSDATEN anpassen): Hook-Idee „{i['hook_idee']}“ – Auflösung/Twist: {i['twist']}.")
     if frueher:
         teile.append("In den letzten 7 Tagen schon verwendet – heute NICHT wieder als Tipp oder Thema: "
                      + ", ".join(NAMEN.get(k, k) for k in sorted(frueher)) + ".")

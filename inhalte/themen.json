@@ -1,51 +1,229 @@
 {
-  "_info": "Themen-Pool (Auftrag Attila 09.12.2026). Je Tag eine Idee fuer das erste Reel und den Feed-Post; dieselbe Idee hoechstens alle 14 Tage. tage = bevorzugte Wochentage (0 = Montag), passt_zu = immer | venus_winkel | vollmond | neumond, datum = MM-TT (fester Anlass, hat Vorrang).",
-  "themen": [
-    {"key": "egyet_kivetel_oroszlan", "format": "raetsel", "tage": [0, 6], "passt_zu": "immer", "zeichen": "Oroszlán",
-     "hook_idee": "Oroszlán, mindenkit felvidítasz. Egyvalakit kivéve.", "twist": "az utolsó einblendung: „önmagadat” – és egy kedves ötlet, hogyan"},
-    {"key": "egyet_kivetel_merleg", "format": "raetsel", "tage": [0, 6], "passt_zu": "immer", "zeichen": "Mérleg",
-     "hook_idee": "Mérleg, mindenki kedvében jársz. Egyvalakiében nem.", "twist": "az utolsó einblendung: „a sajátodban”"},
-    {"key": "egyet_kivetel_szuz", "format": "raetsel", "tage": [0, 6], "passt_zu": "immer", "zeichen": "Szűz",
-     "hook_idee": "Szűz, mindenkinek megbocsátasz egy hibát. Egyvalakinek nem.", "twist": "az utolsó einblendung: „magadnak”"},
-    {"key": "egyet_kivetel_bika", "format": "raetsel", "tage": [0, 6], "passt_zu": "immer", "zeichen": "Bika",
-     "hook_idee": "Bika, mindenkinek terítesz. Egy helyet mindig üresen hagysz.", "twist": "az utolsó einblendung: „a sajátodat” – ülj le te is"},
-    {"key": "mythos_12_jegy", "format": "wissen", "tage": [1], "passt_zu": "immer",
-     "hook_idee": "Miért pont 12 csillagjegy van?", "twist": "Babilon: 12 holdhónap egy évben – a válasz az égen volt"},
-    {"key": "mythos_retrograd", "format": "wissen", "tage": [1], "passt_zu": "immer",
-     "hook_idee": "Mit jelent valójában, ha egy bolygó „visszafelé megy”?", "twist": "optikai csalódás: mi előzzük meg a Földdel – mint két autó az autópályán"},
-    {"key": "mythos_holdjegy", "format": "wissen", "tage": [1], "passt_zu": "immer",
-     "hook_idee": "Miért más a Holdjegyed, mint a Napjegyed?", "twist": "a Hold 2,5 naponta jegyet vált – a Nap egy hónapig marad"},
-    {"key": "mythos_venusz_rozsa", "format": "wissen", "tage": [1], "passt_zu": "immer",
-     "hook_idee": "A Vénusz 8 év alatt rózsát rajzol az égre.", "twist": "valódi tény: 8 év alatt öt ponton találkozik a Nappal – egy ötágú csillag, egy rózsa"},
-    {"key": "mythos_mars_voros", "format": "wissen", "tage": [1], "passt_zu": "immer",
-     "hook_idee": "Miért vörös a Mars – és miért a harc bolygója?", "twist": "a vas-oxid, a rozsda színe; a rómaiak a háború istenéről nevezték el"},
-    {"key": "ellenkezoje", "format": "gegensatz", "tage": [2], "passt_zu": "immer",
-     "hook_idee": "Csináld ma az ellenkezőjét. Három jegynek szól.", "twist": "Ikrek: kapcsold ki a telefont egy órára · Halak: „Mit tennék, ha nem félnék?” · Bak: írd le, mit NEM cipelsz tovább"},
-    {"key": "titkos_kepesseg", "format": "titok", "tage": [3], "passt_zu": "immer",
-     "hook_idee": "Minden jegynek van egy titkos képessége, amiről nem beszél.", "twist": "egy meglepő erősség – az utolsó sor: „A tiéd ma előjön.”"},
-    {"key": "venusz_vonz", "format": "kapcsolat", "tage": [4], "passt_zu": "venus_winkel",
-     "hook_idee": "Kit vonz ma a legerősebben a Vénusz, a szerelem bolygója?", "twist": "csak a HIMMELSDATEN valódi Vénusz-kapcsolata alapján"},
-    {"key": "utolso_szo", "format": "kapcsolat", "tage": [4], "passt_zu": "immer",
-     "hook_idee": "A jegy, amelyik mindig az utolsó szót akarja kimondani.", "twist": "játékosan, kacsintással – a végén egy kedves fordulat"},
-    {"key": "veszekedes_elem", "format": "kapcsolat", "tage": [4], "passt_zu": "immer",
-     "hook_idee": "Mit árul el rólad, hogyan veszekszel?", "twist": "elemek szerint: a tűz hangos, a víz hallgat, a föld kivár, a levegő magyaráz"},
-    {"key": "elso_szo", "format": "mitmachen", "tage": [5], "passt_zu": "immer",
-     "hook_idee": "Az első szó, ami eszedbe jut, a heted kulcsa.", "twist": "három szó villan fel – melyiket láttad elsőnek?"},
-    {"key": "evszak", "format": "mitmachen", "tage": [5], "passt_zu": "immer",
-     "hook_idee": "Melyik évszakban születtél? Elárul rólad valamit.", "twist": "tél: kitartás, tavasz: kezdeni tudás, nyár: melegség, ősz: bölcsesség"},
-    {"key": "mikulas", "format": "anlass", "datum": "12-06", "passt_zu": "immer",
-     "hook_idee": "Mit hozna neked ma a Mikulás – a jegyed szerint?", "twist": "apró, kedves ajándék-ötletek jegyenként, mosolyogva"},
-    {"key": "feny_visszater_1", "format": "serie", "datum": "12-15", "passt_zu": "immer",
-     "hook_idee": "Még hat nap, és a fény visszatér.", "twist": "sorozat „A fény visszatér” – december 21-től hosszabbodnak a nappalok (csillagászati tény)"},
-    {"key": "feny_visszater_2", "format": "serie", "datum": "12-17", "passt_zu": "immer",
-     "hook_idee": "A legsötétebb napok előtt mindig jön egy fordulat.", "twist": "sorozat „A fény visszatér” – mi az, amit ilyenkor elengedhetsz"},
-    {"key": "feny_visszater_3", "format": "serie", "datum": "12-19", "passt_zu": "immer",
-     "hook_idee": "Két nap múlva hosszabbodni kezdenek a nappalok.", "twist": "sorozat „A fény visszatér” – egy gyertya, egy kívánság, egy név"},
-    {"key": "teli_napforduló", "format": "anlass", "datum": "12-21", "passt_zu": "immer",
-     "hook_idee": "Ma este a leghosszabb éjszaka. Holnaptól a fény visszatér.", "twist": "téli napforduló: a Nap a Bakba lép – minden nap egy kicsivel több a fény"},
-    {"key": "telihold_szenteste", "format": "anlass", "datum": "12-24", "passt_zu": "vollmond",
-     "hook_idee": "Telihold Szentestén – a Rák jegyében.", "twist": "a család, az otthon, a terített asztal – a HIMMELSDATEN pontos ideje szerint"},
-    {"key": "ev_visszatekintes", "format": "anlass", "datum": "12-31", "passt_zu": "immer",
-     "hook_idee": "Mit tanított neked ez az év – a jegyed szerint?", "twist": "jegyenként egy mondat visszatekintés, hálával, a végén egy kívánság"}
-  ]
+ "_info": "Themen-Pool (Auftrag Attila 09.12.2026) fuer das NACHMITTAG-Reel (das Morgen-Reel bleibt die napi üzenet). format = Format des 2. Reels (raetsel Di, wissen Mi, titok Do, kapcsolat Sa); datum = MM-TT fester Anlass, ersetzt an diesem Tag das Format. Dieselbe Idee hoechstens alle 14 Tage. passt_zu = immer | venus_winkel | vollmond | neumond.",
+ "themen": [
+  {
+   "key": "egyet_kivetel_oroszlan",
+   "format": "raetsel",
+   "tage": [
+    0,
+    6
+   ],
+   "passt_zu": "immer",
+   "zeichen": "Oroszlán",
+   "hook_idee": "Oroszlán, mindenkit felvidítasz. Egyvalakit kivéve.",
+   "twist": "az utolsó einblendung: „önmagadat” – és egy kedves ötlet, hogyan"
+  },
+  {
+   "key": "egyet_kivetel_merleg",
+   "format": "raetsel",
+   "tage": [
+    0,
+    6
+   ],
+   "passt_zu": "immer",
+   "zeichen": "Mérleg",
+   "hook_idee": "Mérleg, mindenki kedvében jársz. Egyvalakiében nem.",
+   "twist": "az utolsó einblendung: „a sajátodban”"
+  },
+  {
+   "key": "egyet_kivetel_szuz",
+   "format": "raetsel",
+   "tage": [
+    0,
+    6
+   ],
+   "passt_zu": "immer",
+   "zeichen": "Szűz",
+   "hook_idee": "Szűz, mindenkinek megbocsátasz egy hibát. Egyvalakinek nem.",
+   "twist": "az utolsó einblendung: „magadnak”"
+  },
+  {
+   "key": "egyet_kivetel_bika",
+   "format": "raetsel",
+   "tage": [
+    0,
+    6
+   ],
+   "passt_zu": "immer",
+   "zeichen": "Bika",
+   "hook_idee": "Bika, mindenkinek terítesz. Egy helyet mindig üresen hagysz.",
+   "twist": "az utolsó einblendung: „a sajátodat” – ülj le te is"
+  },
+  {
+   "key": "mythos_12_jegy",
+   "format": "wissen",
+   "tage": [
+    1
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Miért pont 12 csillagjegy van?",
+   "twist": "Babilon: 12 holdhónap egy évben – a válasz az égen volt"
+  },
+  {
+   "key": "mythos_retrograd",
+   "format": "wissen",
+   "tage": [
+    1
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Mit jelent valójában, ha egy bolygó „visszafelé megy”?",
+   "twist": "optikai csalódás: mi előzzük meg a Földdel – mint két autó az autópályán"
+  },
+  {
+   "key": "mythos_holdjegy",
+   "format": "wissen",
+   "tage": [
+    1
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Miért más a Holdjegyed, mint a Napjegyed?",
+   "twist": "a Hold 2,5 naponta jegyet vált – a Nap egy hónapig marad"
+  },
+  {
+   "key": "mythos_venusz_rozsa",
+   "format": "wissen",
+   "tage": [
+    1
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "A Vénusz 8 év alatt rózsát rajzol az égre.",
+   "twist": "valódi tény: 8 év alatt öt ponton találkozik a Nappal – egy ötágú csillag, egy rózsa"
+  },
+  {
+   "key": "mythos_mars_voros",
+   "format": "wissen",
+   "tage": [
+    1
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Miért vörös a Mars – és miért a harc bolygója?",
+   "twist": "a vas-oxid, a rozsda színe; a rómaiak a háború istenéről nevezték el"
+  },
+  {
+   "key": "ellenkezoje",
+   "format": "gegensatz",
+   "tage": [
+    2
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Csináld ma az ellenkezőjét. Három jegynek szól.",
+   "twist": "Ikrek: kapcsold ki a telefont egy órára · Halak: „Mit tennék, ha nem félnék?” · Bak: írd le, mit NEM cipelsz tovább"
+  },
+  {
+   "key": "titkos_kepesseg",
+   "format": "titok",
+   "tage": [
+    3
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Minden jegynek van egy titkos képessége, amiről nem beszél.",
+   "twist": "egy meglepő erősség – az utolsó sor: „A tiéd ma előjön.”"
+  },
+  {
+   "key": "venusz_vonz",
+   "format": "kapcsolat",
+   "tage": [
+    4
+   ],
+   "passt_zu": "venus_winkel",
+   "hook_idee": "Kit vonz ma a legerősebben a Vénusz, a szerelem bolygója?",
+   "twist": "csak a HIMMELSDATEN valódi Vénusz-kapcsolata alapján"
+  },
+  {
+   "key": "utolso_szo",
+   "format": "kapcsolat",
+   "tage": [
+    4
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "A jegy, amelyik mindig az utolsó szót akarja kimondani.",
+   "twist": "játékosan, kacsintással – a végén egy kedves fordulat"
+  },
+  {
+   "key": "veszekedes_elem",
+   "format": "kapcsolat",
+   "tage": [
+    4
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Mit árul el rólad, hogyan veszekszel?",
+   "twist": "elemek szerint: a tűz hangos, a víz hallgat, a föld kivár, a levegő magyaráz"
+  },
+  {
+   "key": "elso_szo",
+   "format": "kapcsolat",
+   "tage": [
+    5
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Az első szó, ami eszedbe jut, a heted kulcsa.",
+   "twist": "három szó villan fel – melyiket láttad elsőnek?"
+  },
+  {
+   "key": "evszak",
+   "format": "kapcsolat",
+   "tage": [
+    5
+   ],
+   "passt_zu": "immer",
+   "hook_idee": "Melyik évszakban születtél? Elárul rólad valamit.",
+   "twist": "tél: kitartás, tavasz: kezdeni tudás, nyár: melegség, ősz: bölcsesség"
+  },
+  {
+   "key": "mikulas",
+   "format": "anlass",
+   "datum": "12-06",
+   "passt_zu": "immer",
+   "hook_idee": "Mit hozna neked ma a Mikulás – a jegyed szerint?",
+   "twist": "apró, kedves ajándék-ötletek jegyenként, mosolyogva"
+  },
+  {
+   "key": "feny_visszater_1",
+   "format": "serie",
+   "datum": "12-15",
+   "passt_zu": "immer",
+   "hook_idee": "Még hat nap, és a fény visszatér.",
+   "twist": "sorozat „A fény visszatér” – december 21-től hosszabbodnak a nappalok (csillagászati tény)"
+  },
+  {
+   "key": "feny_visszater_2",
+   "format": "serie",
+   "datum": "12-17",
+   "passt_zu": "immer",
+   "hook_idee": "A legsötétebb napok előtt mindig jön egy fordulat.",
+   "twist": "sorozat „A fény visszatér” – mi az, amit ilyenkor elengedhetsz"
+  },
+  {
+   "key": "feny_visszater_3",
+   "format": "serie",
+   "datum": "12-19",
+   "passt_zu": "immer",
+   "hook_idee": "Két nap múlva hosszabbodni kezdenek a nappalok.",
+   "twist": "sorozat „A fény visszatér” – egy gyertya, egy kívánság, egy név"
+  },
+  {
+   "key": "teli_napforduló",
+   "format": "anlass",
+   "datum": "12-21",
+   "passt_zu": "immer",
+   "hook_idee": "Ma este a leghosszabb éjszaka. Holnaptól a fény visszatér.",
+   "twist": "téli napforduló: a Nap a Bakba lép – minden nap egy kicsivel több a fény"
+  },
+  {
+   "key": "telihold_szenteste",
+   "format": "anlass",
+   "datum": "12-24",
+   "passt_zu": "vollmond",
+   "hook_idee": "Telihold Szentestén – a Rák jegyében.",
+   "twist": "a család, az otthon, a terített asztal – a HIMMELSDATEN pontos ideje szerint"
+  },
+  {
+   "key": "ev_visszatekintes",
+   "format": "anlass",
+   "datum": "12-31",
+   "passt_zu": "immer",
+   "hook_idee": "Mit tanított neked ez az év – a jegyed szerint?",
+   "twist": "jegyenként egy mondat visszatekintés, hálával, a végén egy kívánság"
+  }
+ ]
 }
