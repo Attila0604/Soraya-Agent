@@ -3588,3 +3588,30 @@ def test_probelauf_speichert_nichts(monkeypatch, frische_db):
     assert z["zeichen"] == "Rák" and z["fb_laenge"] <= 200 and "#soraya" in z["fb"]
     seite = client.get("/tagesplan/probe", headers=AUTH).text
     assert "Testlauf Tagesplan" in seite and "Rák, te mindenkinek" in seite
+
+
+def test_nur_ein_reel_neu_schreiben(monkeypatch, frische_db):
+    """09.12.: das Morgen-Reel bleibt, nur das Nachmittag-Reel wird mit den neuen Regeln neu geschrieben."""
+    morgen, nachmittag = db.speichere_posts(
+        [{"art": "reel", "titel": "Rák", "text": "Rák, te mindenkinek megérzed a szívét.\n\nx", "sprache": "hu",
+          "skript": {"hook": "Rák, te mindenkinek megérzed a szívét.", "einblendungen": ["a", "b", "c"]}},
+         {"art": "reel", "titel": "Ma három jegy", "text": "Ma három jegy kap egy apró örömöt.\n\nx", "sprache": "hu",
+          "skript": {"hook": "Ma három jegy kap", "einblendungen": ["a", "b", "c"]}}],
+        quelle="himmel", geplant_fuer=HEUTE + timedelta(days=1))
+    db.setze_meta(nachmittag["id"], "reel_nr", 2)
+    neu = {"art": "reel", "platform": "tiktok", "titel": "Ikrek, Bak, Halak", "untertitel": "U",
+           "text": "Ikrek, Bak, Halak: ma egy hívás mindent megváltoztat\n\nTe kit hívnál fel szívesen?",
+           "hashtags": ["#horoszkóp"], "bild_punkte": [], "folien": [], "motiv": "",
+           "skript": {"hook": "Ikrek, Bak, Halak: ma egy hívás mindent megváltoztat", "szenen": [],
+                      "einblendungen": ["Ikrek: a", "Bak: b", "Halak: c"], "schluss": "S"}}
+    monkeypatch.setattr(tagesplan, "frage_json", lambda system, frage, schema, **k: {"post": neu})
+    monkeypatch.setattr(tagesplan.lektorat, "pruefen", lambda posts, sprache, fakten="": False)
+    r = client.post(f"/content/{nachmittag['id']}/neu", headers=AUTH).json()
+    assert r["status"] in ("laeuft", "fertig")
+    for _ in range(100):
+        if tagesplan.NEU_STAND[nachmittag["id"]]["status"] != "laeuft":
+            break
+        time.sleep(0.05)
+    assert tagesplan.NEU_STAND[nachmittag["id"]] == {"status": "fertig"}
+    assert db.lade_post(nachmittag["id"])["skript"]["hook"].startswith("Ikrek, Bak, Halak")
+    assert db.lade_post(morgen["id"])["skript"]["hook"] == "Rák, te mindenkinek megérzed a szívét."   # bleibt

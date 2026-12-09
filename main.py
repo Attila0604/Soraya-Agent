@@ -728,6 +728,17 @@ def tagesplan_vorplanen(anfrage: VorplanAnfrage):
     return tagesplan.vorplanen(anfrage.tage, [s for s in SPRACHEN if s in liste])
 
 
+@app.post("/content/{post_id}/neu")
+def post_neu_schreiben(post_id: int):
+    """Nur diesen einen Eintrag neu schreiben (Hintergrund, ~1 Min.)."""
+    return tagesplan.neu_schreiben_im_hintergrund(post_id)
+
+
+@app.get("/content/{post_id}/neu")
+def post_neu_stand(post_id: int):
+    return tagesplan.NEU_STAND.get(post_id) or {"status": "keiner"}
+
+
 class ProbeAnfrage(BaseModel):
     tage: int = 1
     sprache: str = "hu"
