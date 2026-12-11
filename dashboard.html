@@ -2189,7 +2189,10 @@ function rausZustand(p, tt, wo, e, art, zeit){
   if(f) return {cls: 'bad', text: 'Fehler beim Posten', sub: `${PL_NAME[f.plattform] || f.plattform}: ${f.fehler || 'unbekannt'} (Versuch ${f.versuche || 1} von 3${(f.versuche || 1) < 3 ? ', Soraya versucht es selbst nochmal' : ''})`};
   if(tt.length && tt.every(t => ['verpasst', 'abgebrochen'].includes(t.status))) return {cls: 'aus', text: 'Nicht gepostet', sub: 'Der Termin ist verpasst oder abgebrochen.'};
   if(!e.an) return {cls: 'aus', text: 'Geht nicht von selbst raus', sub: ''};
-  if(!wo.some(w => w.st !== 'nicht')) return {cls: 'achtung', text: 'Keine Plattform verbunden', sub: 'Unter „Posten“ → Verbindungen.'};
+  // 11.12.: ohne Haken oder bei „Lade ich selbst hoch“ ist das kein Verbindungsproblem (vorher stand dann „Keine Plattform verbunden“)
+  if(!wo.length) return {cls: 'aus', text: 'Keine Plattform eingeschaltet', sub: 'Für diesen Platz ist unter „Posten“ → Einstellungen kein Haken gesetzt.'};
+  if(wo.every(w => w.st === 'selbst')) return {cls: 'aus', text: 'Lädst du selbst hoch', sub: 'Geht nicht automatisch raus.'};
+  if(!wo.some(w => w.st !== 'nicht' && w.st !== 'selbst')) return {cls: 'achtung', text: 'Keine Plattform verbunden', sub: 'Unter „Posten“ → Verbindungen.'};
   const schwer = befundSchwer(befunde);
   if(st !== 'freigegeben' && (schwer || e.modus === 'freigabe'))
     return {cls: 'achtung', text: schwer ? 'Wartet: bitte prüfen und freigeben' : 'Wartet auf deine Freigabe',
@@ -2220,7 +2223,7 @@ function zeigeRaus(d, ps, morgen){
     const tt = p ? termineHeute.filter(t => t.post_id === p.id && !(t.status === 'abgebrochen' && !pls.includes(t.plattform))) : [];
     const zeit = tt[0] ? uhr(tt[0].geplant_um) : e.zeiten[art];
     const wo = tt.length ? tt.map(t => ({pl: t.plattform, st: t.status, url: t.url}))
-      : pls.map(pl => ({pl, st: v[pl] && v[pl].verbunden ? 'geplant' : 'nicht'}));
+      : pls.map(pl => ({pl, st: ((e.selbst || {})[pl] || []).includes(art) ? 'selbst' : v[pl] && v[pl].verbunden ? 'geplant' : 'nicht'}));
     // Tagesplan von vor der Umstellung: es gibt ein Reel, aber noch kein zweites -> kein Grund zur Sorge
     // Reels auf Deutsch/Englisch nur freitags (REELS_WOECHENTLICH) -> heute bewusst keins, kein Grund zur Sorge
     const ohneReel = !p && (art === 'reel' || art === 'reel2') && (d.ohne_reels || []).includes(sprache);
@@ -3766,7 +3769,7 @@ document.addEventListener('click', async (ev) => {
 
 /* ---------- POSTEN ---------- */
 const PL_NAME = {facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', linkedin: 'LinkedIn', pinterest: 'Pinterest'};
-const VS_NAME = {geplant: 'geplant', laeuft: 'wird gepostet', fertig: 'gepostet', fehler: 'Fehler', abgebrochen: 'gestoppt', verpasst: 'verpasst', tiktok_wartet: 'TikTok verarbeitet noch'};
+const VS_NAME = {geplant: 'geplant', laeuft: 'wird gepostet', fertig: 'gepostet', fehler: 'Fehler', abgebrochen: 'gestoppt', verpasst: 'verpasst', tiktok_wartet: 'TikTok verarbeitet noch', selbst: 'lädst du selbst hoch'};
 let postDaten = null, postTimer = null;
 const uhr = (iso) => new Date(iso).toLocaleTimeString('de-AT', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Vienna'});
 const tagName = (iso) => {
