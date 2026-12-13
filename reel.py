@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-37"
+VERSION = "reel-38"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -796,7 +796,8 @@ def hintergrund_plan(post: dict) -> dict:
 
 
 ERSATZ: dict = {}  # {"video_fehlt": True}, wenn das geplante echte Video beim letzten Rendern fehlte
-PLAN_V = 2      # 2 (24.11.): gleichmaessige Verteilung; aeltere Plaene werden neu bestimmt
+PLAN_V = 3      # 3 (13.12.): alle Reels mit echtem Video, passend zur Jahreszeit
+_PLAN_V_ALT = 2     # 2 (24.11.): gleichmaessige Verteilung; aeltere Plaene werden neu bestimmt
 
 
 def hintergrund_merken(post: dict) -> dict:

@@ -5,7 +5,7 @@ Quelle: Pixabay oder Pexels (beide frei auch fuer kommerzielle Nutzung, ohne Nam
 Menschen: Mond, Sternenhimmel, Kerzen, Meer, Feuer, Wald, Wolken). Der API-Schluessel steht nur in Railway:
   PIXABAY_API_KEY  -- Pixabay (Pexels gibt seit Nov. 2026 keine neuen Schluessel aus)
   PEXELS_API_KEY   -- Pexels (falls vorhanden); ohne beide Schluessel bleibt alles wie bisher (gezeichnete Szenen)
-  STOCK_ANTEIL     -- Anteil der Reels mit echtem Video (Standard 0.5 = jedes zweite), 0 = aus
+  STOCK_ANTEIL     -- Anteil der Reels mit echtem Video (Standard 1 = alle, seit 13.12.), 0 = aus
 Die Videos werden in STOCK_DIR (Standard /tmp/soraya-stock) zwischengespeichert.
 """
 from __future__ import annotations
@@ -17,17 +17,69 @@ import requests
 API = "https://api.pexels.com/videos/search"
 PIXABAY_API = "https://pixabay.com/api/videos/"
 
-# Suchbegriffe je Farbwelt (reel.welt) -- bewusst ohne Menschen
-SUCHEN = {
-    "mitternacht": ["full moon night sky", "moon clouds night"],
-    "wasser": ["ocean waves night", "water reflection moonlight"],
-    "feuer": ["fire embers dark", "candle flame dark"],
-    "erde": ["misty forest", "foggy mountains sunrise"],
-    "luft": ["clouds timelapse sky", "starry sky timelapse"],
-    "gold": ["candle flame dark", "golden bokeh lights"],
-    "rose": ["pink sunset clouds", "rose petals dark"],
-    "amethyst": ["milky way night sky", "galaxy stars"],
+# Suchbegriffe je Jahreszeit und Farbwelt (reel.welt) -- bewusst ohne Menschen (Wunsch Attila 13.12.: Videos passend
+# zur Jahreszeit). Winter = Dez-Feb, Fruehling = Maer-Mai, Sommer = Jun-Aug, Herbst = Sep-Nov (Nordhalbkugel, Ungarn).
+SAISON_SUCHEN = {
+    "winter": {
+        "mitternacht": ["full moon winter night", "snowy night moon"],
+        "wasser": ["frozen lake winter", "snowfall over water"],
+        "feuer": ["fireplace flames dark", "candle flame winter window"],
+        "erde": ["snowy forest", "winter forest fog"],
+        "luft": ["snowfall slow motion", "winter clouds timelapse"],
+        "gold": ["christmas lights bokeh", "candle flame dark"],
+        "rose": ["winter sunset pink sky", "snow pink sunset"],
+        "amethyst": ["aurora borealis", "winter night sky stars"],
+    },
+    "fruehling": {
+        "mitternacht": ["full moon night sky", "moon clouds spring night"],
+        "wasser": ["spring rain drops water", "stream flowing forest"],
+        "feuer": ["candle flame dark", "sunrise golden light"],
+        "erde": ["cherry blossom tree", "spring flowers meadow"],
+        "luft": ["clouds timelapse sky", "blossom petals wind"],
+        "gold": ["golden sunrise field", "golden bokeh lights"],
+        "rose": ["pink blossom branches", "pink sunset clouds"],
+        "amethyst": ["milky way night sky", "lavender field"],
+    },
+    "sommer": {
+        "mitternacht": ["full moon summer night", "moon over sea night"],
+        "wasser": ["ocean waves sunset", "water reflection moonlight"],
+        "feuer": ["campfire embers night", "sun rays summer"],
+        "erde": ["summer meadow wind", "wheat field sunset"],
+        "luft": ["summer clouds timelapse", "starry sky timelapse"],
+        "gold": ["golden hour field", "sunset sea golden"],
+        "rose": ["pink sunset clouds", "summer sunset sky"],
+        "amethyst": ["milky way summer", "galaxy stars"],
+    },
+    "herbst": {
+        "mitternacht": ["full moon autumn night", "moon clouds night"],
+        "wasser": ["rain on window", "autumn lake fog"],
+        "feuer": ["fireplace flames dark", "candle flame dark"],
+        "erde": ["autumn leaves forest", "foggy forest autumn"],
+        "luft": ["falling autumn leaves", "clouds timelapse sky"],
+        "gold": ["golden autumn leaves", "candle flame dark"],
+        "rose": ["autumn sunset pink", "pink sunset clouds"],
+        "amethyst": ["milky way night sky", "starry night autumn"],
+    },
 }
+SAISON_MONATE = {12: "winter", 1: "winter", 2: "winter", 3: "fruehling", 4: "fruehling", 5: "fruehling",
+                 6: "sommer", 7: "sommer", 8: "sommer", 9: "herbst", 10: "herbst", 11: "herbst"}
+SAISON_NAME = {"winter": "Winter", "fruehling": "Frühling", "sommer": "Sommer", "herbst": "Herbst"}
+
+
+def saison(post: dict) -> str:
+    """Jahreszeit am Tag des Reels (sonst heute)."""
+    from datetime import date as _date
+    tag = post.get("geplant_fuer") if isinstance(post, dict) else None
+    if isinstance(tag, str):
+        try:
+            tag = _date.fromisoformat(tag[:10])
+        except ValueError:
+            tag = None
+    return SAISON_MONATE[(tag or _date.today()).month]
+
+
+# alte Tabelle (ohne Jahreszeit) bleibt fuer Aufrufer, die sie noch nutzen
+SUCHEN = SAISON_SUCHEN["herbst"]
 STANDARD = ["starry night sky timelapse", "night sky stars"]
 
 
@@ -41,9 +93,9 @@ def pixabay_schluessel() -> str:
 
 def anteil() -> float:
     try:
-        return max(0.0, min(1.0, float(os.environ.get("STOCK_ANTEIL", "0.5"))))
+        return max(0.0, min(1.0, float(os.environ.get("STOCK_ANTEIL", "1"))))     # 13.12.: alle Reels mit echtem Video
     except ValueError:
-        return 0.5
+        return 1.0
 
 
 def aktiv() -> bool:
@@ -131,7 +183,8 @@ def waehle(post: dict, farbwelt: str) -> dict | None:
     if not soll_echt(post):
         return None
     try:
-        begriffe = SUCHEN.get(farbwelt, STANDARD)
+        jz = saison(post)
+        begriffe = SAISON_SUCHEN[jz].get(farbwelt, STANDARD)
         videos = suche(begriffe[seed % len(begriffe)])
         if not videos:
             return None
@@ -140,7 +193,7 @@ def waehle(post: dict, farbwelt: str) -> dict | None:
         if not datei:
             return None
         return {"id": v["id"], "quelle": v.get("url") or "", "link": datei["link"], "hoehe": datei.get("height"),
-                "thema": THEMA.get(farbwelt, "Nachthimmel")}
+                "thema": f"{THEMA.get(farbwelt, 'Nachthimmel')} · {SAISON_NAME[jz]}", "begriff": begriffe[seed % len(begriffe)]}
     except Exception as e:  # noqa: BLE001
         print(f"[Stock] kein echtes Video: {type(e).__name__}: {str(e)[:120]}", flush=True)
         return None
