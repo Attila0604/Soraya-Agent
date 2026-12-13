@@ -92,5 +92,8 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   (Titkos képesség) · Fr stopp · Sa kapcsolat (Beziehungen) · So App-Reel; feste Anlässe aus `inhalte/themen.json` (`themen.anlass`)
   ersetzen an ihrem Tag das Format (`reel2_format` → "anlass"). Themen-Idee nur fürs 2. Reel, passend zum Format (`THEMEN_FORMATE`).
   Titel/Playlists in `reel.REEL2_TITEL` und `dashboard.html PLAYLIST` (`reel-37`).
+- Alle Reels mit echtem Video (13.12., Wunsch Attila): `STOCK_ANTEIL` Standard jetzt 1 (Railway-Variable überschreibt), Suchbegriffe
+  je Jahreszeit und Farbwelt (`stock.SAISON_SUCHEN`, `stock.saison` nach Tag des Reels: Winter Dez–Feb …), `meta.hintergrund.video.thema`
+  z. B. „Galaxie · Winter“; `reel.PLAN_V = 3` (ältere Pläne neu bestimmt), `reel-38`.
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).

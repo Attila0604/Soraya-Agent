@@ -3623,3 +3623,20 @@ def test_nur_ein_reel_neu_schreiben(monkeypatch, frische_db):
     assert tagesplan.NEU_STAND[nachmittag["id"]] == {"status": "fertig"}
     assert db.lade_post(nachmittag["id"])["skript"]["hook"].startswith("Ikrek, Bak, Halak")
     assert db.lade_post(morgen["id"])["skript"]["hook"] == "Rák, te mindenkinek megérzed a szívét."   # bleibt
+
+
+def test_stock_video_jahreszeit_und_alle_reels(monkeypatch):
+    """13.12. (Wunsch Attila): alle Reels mit echtem Video, Suchbegriffe passend zur Jahreszeit."""
+    import stock
+    monkeypatch.setenv("PIXABAY_API_KEY", "x")
+    monkeypatch.delenv("STOCK_ANTEIL", raising=False)
+    gesucht = []
+    monkeypatch.setattr(stock, "suche", lambda b, timeout=15: gesucht.append(b) or [
+        {"id": 7, "url": "u", "video_files": [{"link": "a_medium.mp4", "width": 1920, "height": 1080}]}])
+    for nr in (1, 2):
+        w = stock.waehle({"id": 4, "geplant_fuer": "2026-12-14", "meta": {"reel_nr": nr}}, "amethyst")
+        assert w and "Winter" in w["thema"]
+    assert all(b in stock.SAISON_SUCHEN["winter"]["amethyst"] for b in gesucht)
+    assert "Sommer" in stock.waehle({"id": 4, "geplant_fuer": "2027-07-01"}, "erde")["thema"]
+    assert gesucht[-1] in stock.SAISON_SUCHEN["sommer"]["erde"]
+    assert stock.saison({"geplant_fuer": "2027-04-02"}) == "fruehling" and stock.saison({"geplant_fuer": "2026-10-02"}) == "herbst"
