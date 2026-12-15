@@ -3375,12 +3375,12 @@ def test_hintergrund_link(monkeypatch, frische_db):
                              "skript": {"hook": "Kos, ma valami új vár rád", "einblendungen": [], "szenen": [], "schluss": ""}}],
                            quelle="tagesplan", geplant_fuer=HEUTE)[0]
     aufrufe = []
-    monkeypatch.setattr(stock, "waehle", lambda post, fw: aufrufe.append(1) or {"id": "pb9", "quelle": "https://pixabay.com/videos/x-9/",
+    monkeypatch.setattr(stock, "waehle", lambda post, fw, *a, **k: aufrufe.append(1) or {"id": "pb9", "quelle": "https://pixabay.com/videos/x-9/",
                                                                               "link": "L", "hoehe": 1080, "thema": "Glut/Kerze"})
     r = client.get(f"/medien/{p['id']}/hintergrund", headers=AUTH).json()
     assert r["hintergrund"]["quelle"].startswith("https://pixabay.com") and r["plan"]["art"] == "video"
     # festgehalten: zweiter Aufruf sucht nicht neu, und der Plan steht im Post
-    monkeypatch.setattr(stock, "waehle", lambda post, fw: None)
+    monkeypatch.setattr(stock, "waehle", lambda post, fw, *a, **k: None)
     r2 = client.get(f"/medien/{p['id']}/hintergrund", headers=AUTH).json()
     assert r2["plan"] == r["plan"] and len(aufrufe) == 1
     assert db.lade_post(p["id"])["meta"]["hintergrund"]["video"]["id"] == "pb9"
@@ -3640,3 +3640,26 @@ def test_stock_video_jahreszeit_und_alle_reels(monkeypatch):
     assert "Sommer" in stock.waehle({"id": 4, "geplant_fuer": "2027-07-01"}, "erde")["thema"]
     assert gesucht[-1] in stock.SAISON_SUCHEN["sommer"]["erde"]
     assert stock.saison({"geplant_fuer": "2027-04-02"}) == "fruehling" and stock.saison({"geplant_fuer": "2026-10-02"}) == "herbst"
+
+
+def test_anderes_video_und_keine_doppelten(monkeypatch, frische_db):
+    """15.12. (Wunsch Attila): zwei Reels hatten dasselbe Video; im Content Studio ein anderes Video wählen können."""
+    import stock
+    monkeypatch.setenv("PIXABAY_API_KEY", "x")
+    monkeypatch.delenv("STOCK_ANTEIL", raising=False)
+    treffer = [{"id": i, "url": f"https://pixabay.com/videos/{i}", "video_files": [{"link": f"v{i}_medium.mp4", "width": 1920, "height": 1080}]}
+               for i in (101, 102, 103)]
+    monkeypatch.setattr(stock, "suche", lambda b, timeout=15: list(treffer))
+    tag = HEUTE + timedelta(days=1)
+    a, b = db.speichere_posts([{"art": "reel", "titel": "Kos", "text": "Kos, ma.", "sprache": "hu",
+                                "skript": {"hook": "Kos, ma", "einblendungen": ["a"]}}] * 2, quelle="himmel", geplant_fuer=tag)
+    pa = reel.hintergrund_merken(db.lade_post(a["id"]))
+    pb = reel.hintergrund_merken(db.lade_post(b["id"]))
+    assert pa["art"] == pb["art"] == "video" and pa["video"]["id"] != pb["video"]["id"]          # nie dasselbe Video
+    db.speichere_medium(a["id"], "reel", "fp", "video/mp4", b"alt")
+    r = client.post(f"/medien/{a['id']}/anderes-video", headers=AUTH).json()["plan"]
+    assert r["video"]["id"] not in (pa["video"]["id"], pb["video"]["id"])                       # das dritte Video
+    assert db.lade_post(a["id"])["meta"]["hintergrund"]["video"]["id"] == r["video"]["id"]
+    assert db.lade_medium(a["id"], "reel", "fp") is None                                          # wird neu erstellt
+    # alle schon benutzt -> verständliche Meldung statt Fehler
+    assert client.post(f"/medien/{a['id']}/anderes-video", headers=AUTH).status_code == 503

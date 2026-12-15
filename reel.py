@@ -768,11 +768,12 @@ def _wellen_malen(bild: Image.Image, t: float, cx: float, cy: float, farbe) -> N
             d.ellipse([cx - r - dr, cy - r - dr, cx + r + dr, cy + r + dr], outline=farbe + (int(a * f),), width=3)
 
 
-def hintergrund_plan(post: dict) -> dict:
+def hintergrund_plan(post: dict, versatz: int = 0, ausschliessen: set[str] | None = None,
+                     erzwingen: bool = False) -> dict:
     """Der Hintergrund eines Reels, einmal festgelegt und in meta.hintergrund gemerkt (Wunsch Attila 24.11.: "fixieren",
     im Content Studio sehen): {"art": "video"|"gezeichnet", "welt", "szene", "effekt", ["video": {id, quelle, link, ...}]}."""
     fest = (post.get("meta") or {}).get("hintergrund")
-    if isinstance(fest, dict) and fest.get("art") in ("video", "gezeichnet") and fest.get("v") == PLAN_V:
+    if not erzwingen and isinstance(fest, dict) and fest.get("art") in ("video", "gezeichnet") and fest.get("v") == PLAN_V:
         return fest
     st = medien.stil(post)
     farbwelt, szene = welt(post, st, drei_zeichen(post))
@@ -780,11 +781,17 @@ def hintergrund_plan(post: dict) -> dict:
     wahl = None
     try:
         import stock
-        wahl = stock.waehle(post, farbwelt)
+        if ausschliessen is None:              # kein Video, das ein anderes Reel der letzten Wochen schon hat
+            try:
+                import db
+                ausschliessen = db.benutzte_video_ids(21, post.get("id"))
+            except Exception:  # noqa: BLE001
+                ausschliessen = set()
+        wahl = stock.waehle(post, farbwelt, ausschliessen, versatz, erzwingen)
     except Exception:  # noqa: BLE001
         wahl = None
     if wahl:
-        return {"art": "video", "welt": farbwelt, "szene": "", "video": wahl, "v": PLAN_V,
+        return {"art": "video", "welt": farbwelt, "szene": "", "video": wahl, "v": PLAN_V, "versatz": versatz,
                 "effekt": "funken" if effekt in ("strahlen", "wellen") else effekt}
     try:
         import stock
@@ -814,6 +821,24 @@ def hintergrund_merken(post: dict) -> dict:
             post["meta"] = {**meta, "hintergrund": plan}
         except Exception as e:  # noqa: BLE001
             print(f"[Reel] Hintergrund nicht gemerkt: {e}", flush=True)
+    return plan
+
+
+def anderes_video(post: dict) -> dict:
+    """„Anderes Video“ im Content Studio (Wunsch Attila 15.12.): naechstes passendes Video, nicht das bisherige und keins
+    eines anderen Reels; der Hintergrund wird gemerkt und das fertige Video verworfen (wird neu erstellt)."""
+    import db
+    alt = (post.get("meta") or {}).get("hintergrund") or {}
+    bisher = {str((alt.get("video") or {}).get("id"))} if alt.get("art") == "video" else set()
+    benutzt = db.benutzte_video_ids(21, post.get("id")) | bisher | {str(x) for x in alt.get("frueher") or []}
+    versatz = int(alt.get("versatz") or 0) + 1
+    plan = hintergrund_plan(post, versatz, benutzt, erzwingen=True)
+    if plan.get("art") != "video":
+        raise RuntimeError("Gerade kein anderes passendes Video gefunden – bitte gleich noch einmal versuchen.")
+    plan["frueher"] = sorted(benutzt & (bisher | {str(x) for x in alt.get("frueher") or []}))[-10:]
+    db.setze_meta(int(post["id"]), "hintergrund", plan)
+    db.loesche_medien(int(post["id"]), ("reel", "reel-tiktok"))
+    post["meta"] = {**(post.get("meta") or {}), "hintergrund": plan}
     return plan
 
 

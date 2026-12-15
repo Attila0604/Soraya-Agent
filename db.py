@@ -472,6 +472,24 @@ def lade_medium(post_id: int, art: str, fingerabdruck: str) -> bytes | None:
     return bytes(zeile["daten"]) if zeile else None
 
 
+def loesche_medien(post_id: int, arten: tuple[str, ...]) -> None:
+    """Zwischengespeicherte Medien eines Posts verwerfen (z. B. nach „Anderes Video“ -- der Hintergrund zaehlt nicht
+    zum Fingerabdruck)."""
+    with _verbindung() as conn, conn.cursor() as cur:
+        cur.execute("delete from soraya_medien where post_id = %s and art = any(%s);", (post_id, list(arten)))
+        conn.commit()
+
+
+def benutzte_video_ids(tage: int = 21, ohne_post: int | None = None) -> set[str]:
+    """IDs der echten Hintergrund-Videos der Reels der letzten Tage (damit kein Video doppelt kommt)."""
+    with _verbindung() as conn, conn.cursor() as cur:
+        cur.execute(
+            "select meta->'hintergrund'->'video'->>'id' as vid from soraya_posts where art = 'reel' "
+            "and coalesce(geplant_fuer, created_at::date) >= current_date - %s and id <> %s "
+            "and meta->'hintergrund'->'video'->>'id' is not null;", (tage, ohne_post or -1))
+        return {str(z["vid"]) for z in cur.fetchall()}
+
+
 def speichere_medium(post_id: int, art: str, fingerabdruck: str, mime: str, daten: bytes) -> None:
     with _verbindung() as conn, conn.cursor() as cur:
         cur.execute(
