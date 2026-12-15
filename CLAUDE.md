@@ -95,5 +95,8 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
 - Alle Reels mit echtem Video (13.12., Wunsch Attila): `STOCK_ANTEIL` Standard jetzt 1 (Railway-Variable überschreibt), Suchbegriffe
   je Jahreszeit und Farbwelt (`stock.SAISON_SUCHEN`, `stock.saison` nach Tag des Reels: Winter Dez–Feb …), `meta.hintergrund.video.thema`
   z. B. „Galaxie · Winter“; `reel.PLAN_V = 3` (ältere Pläne neu bestimmt), `reel-38`.
+- „🔄 Anderes Video“ im Video-Dialog (15.12., Wunsch Attila): `POST /medien/{id}/anderes-video` → `reel.anderes_video` (nächster Treffer,
+  nicht das bisherige, `meta.hintergrund.versatz`/`frueher`), verwirft das fertige Video (`db.loesche_medien`). Keine doppelten Videos:
+  `db.benutzte_video_ids` (21 Tage) wird bei jeder Auswahl ausgeschlossen (`stock.waehle(..., ausschliessen, versatz)`).
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).

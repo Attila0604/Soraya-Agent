@@ -2029,6 +2029,7 @@ function videoDialog(p){
     <div class="row"><a class="knopf hide" id="vLaden" download>Herunterladen</a>
       <a class="knopf ghost hide" id="vStumm" download>Ohne Musik herunterladen</a>
       <button class="ghost hide" id="vTeilen">Teilen …</button>
+      ${p.status !== 'gepostet' ? '<button class="ghost hide" id="vAnders" title="Ein anderes passendes echtes Video als Hintergrund – das Video wird neu erstellt">🔄 Anderes Video</button>' : ''}
       <button class="ghost" id="vZu">Schließen</button></div>
     ${playlistVon(p) ? `<p class="note">Playlist beim Hochladen: <b>${esc(playlistVon(p))}</b></p>` : ''}
     <p class="note">15–30 Sekunden mit lizenzfreier Musik. „Ohne Musik“: gleiches Video mit stiller Tonspur – zum selbst Hochladen mit eigenem Sound.<span class="rest" hidden> 1080×1920. In Instagram/TikTok kannst du sie beim Posten durch einen Trend-Sound ersetzen.</span></p>`;
@@ -2045,6 +2046,12 @@ function videoDialog(p){
         $('vBox').insertAdjacentHTML('afterend', `<p class="note">Hintergrund: echtes Video – <a href="${esc(h.quelle)}" target="_blank" rel="noopener">auf ${/pexels/.test(h.quelle) ? 'Pexels' : 'Pixabay'} ansehen ↗</a></p>`);
     }).catch(() => {});
     $('vLaden').classList.remove('hide'); $('vStumm').classList.remove('hide'); $('vTeilen').classList.remove('hide');
+    if($('vAnders')){ $('vAnders').classList.remove('hide');
+      $('vAnders').onclick = async () => { const b = $('vAnders'); busy(b, true, 'Sucht ein anderes Video …');
+        try{ const r = await api(`/medien/${p.id}/anderes-video`, {method: 'POST'});
+          p.meta = {...(p.meta || {}), hintergrund: r.plan}; POSTS.set(String(p.id), p);
+          melde('Neues Video gewählt – wird jetzt erstellt'); videoDialog(p); neuLaden(); }
+        catch(e){ busy(b, false); melde('Fehler: ' + e.message); } }; }
     $('vTeilen').onclick = () => teilen(`/medien/${p.id}/video`, dateiName(p, 'mp4'), 'video/mp4', p);
   };
   const zeige = (st) => {

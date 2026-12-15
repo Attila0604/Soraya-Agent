@@ -177,18 +177,27 @@ THEMA = {"mitternacht": "Mond", "wasser": "Meer", "feuer": "Glut/Kerze", "erde":
          "gold": "Kerzenlicht", "rose": "Abendwolken", "amethyst": "Galaxie"}
 
 
-def waehle(post: dict, farbwelt: str) -> dict | None:
-    """Ein passendes echtes Video aussuchen (ohne Download): {"id", "quelle", "link", "hoehe", "thema"} oder None."""
-    seed = int(post.get("id") or 0)
-    if not soll_echt(post):
+def waehle(post: dict, farbwelt: str, ausschliessen: set[str] | None = None, versatz: int = 0,
+           erzwingen: bool = False) -> dict | None:
+    """Ein passendes echtes Video aussuchen (ohne Download): {"id", "quelle", "link", "hoehe", "thema"} oder None.
+    ausschliessen: Video-IDs, die schon andere Reels haben (15.12.: zwei Reels mit demselben Video); versatz: fuer
+    „Anderes Video“ im Content Studio (naechster Treffer bzw. der andere Suchbegriff)."""
+    seed = int(post.get("id") or 0) + int(versatz)
+    if not erzwingen and not soll_echt(post):
         return None
+    ausschliessen = {str(x) for x in (ausschliessen or set())}
     try:
         jz = saison(post)
         begriffe = SAISON_SUCHEN[jz].get(farbwelt, STANDARD)
-        videos = suche(begriffe[seed % len(begriffe)])
+        videos = []
+        for k in range(len(begriffe)):                     # erst der Begriff dieses Reels, dann die anderen
+            treffer = [v for v in suche(begriffe[(seed + k) % len(begriffe)]) if str(v.get("id")) not in ausschliessen]
+            if treffer:
+                videos = treffer
+                break
         if not videos:
             return None
-        v = videos[seed % len(videos)]
+        v = videos[(seed // len(begriffe)) % len(videos)]
         datei = beste_datei(v)
         if not datei:
             return None

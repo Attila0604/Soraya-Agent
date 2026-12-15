@@ -393,6 +393,21 @@ def medien_hintergrund(post_id: int):
     return {"hintergrund": {"quelle": v.get("quelle"), "id": v.get("id")} if plan["art"] == "video" else None, "plan": plan}
 
 
+@app.post("/medien/{post_id}/anderes-video")
+def medien_anderes_video(post_id: int):
+    """Anderer echter Hintergrund für dieses Reel; danach wird das Video neu erstellt."""
+    post = _post_oder_404(post_id)
+    if post.get("art") != "reel":
+        raise HTTPException(status_code=400, detail="Nur für Reels.")
+    if post.get("status") == "gepostet":
+        raise HTTPException(status_code=400, detail="Schon gepostet – wird nicht mehr geändert.")
+    try:
+        plan = reel.anderes_video(post)
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    return {"plan": plan}
+
+
 @app.get("/medien/{post_id}/video")
 def medien_video(post_id: int, download: bool = False, stumm: bool = False):
     post = _post_oder_404(post_id)
