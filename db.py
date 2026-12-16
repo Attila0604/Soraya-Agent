@@ -472,6 +472,13 @@ def lade_medium(post_id: int, art: str, fingerabdruck: str) -> bytes | None:
     return bytes(zeile["daten"]) if zeile else None
 
 
+def lade_abo_posts(limit: int = 20) -> list[dict]:
+    """Die letzten Beitraege nur fuer Abonnenten (abo.py), neueste zuerst."""
+    with _verbindung() as conn, conn.cursor() as cur:
+        cur.execute("select * from soraya_posts where quelle = 'abo' order by created_at desc, id desc limit %s;", (limit,))
+        return cur.fetchall()
+
+
 def loesche_medien(post_id: int, arten: tuple[str, ...]) -> None:
     """Zwischengespeicherte Medien eines Posts verwerfen (z. B. nach „Anderes Video“ -- der Hintergrund zaehlt nicht
     zum Fingerabdruck)."""
@@ -510,6 +517,7 @@ def lade_posts(limit: int = 50, *, von: date | None = None, bis: date | None = N
     bedingungen, werte = [], []
     if himmel is not None:
         bedingungen.append("quelle = 'himmel'" if himmel else "quelle <> 'himmel'")
+    bedingungen.append("quelle <> 'abo'")          # Abo-Beitraege (abo.py) haben einen eigenen Bereich, nie im Plan
     if von and bis:
         # Posts im Zeitraum plus alle ohne Datum (die gehoeren noch eingeplant)
         bedingungen.append("(geplant_fuer between %s and %s or geplant_fuer is null)")

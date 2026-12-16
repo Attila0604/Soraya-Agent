@@ -754,6 +754,33 @@ def post_neu_stand(post_id: int):
     return tagesplan.NEU_STAND.get(post_id) or {"status": "keiner"}
 
 
+class AboAnfrage(BaseModel):
+    format: str
+    eingabe: str = ""
+
+
+@app.get("/abo")
+def abo_ansehen():
+    """Bereich „Abo“: fällige Beiträge, fertige Texte, die letzten Abo-Beiträge (Wunsch Attila 16.12.)."""
+    import abo
+    return abo.uebersicht()
+
+
+@app.post("/abo")
+def abo_erstellen(anfrage: AboAnfrage):
+    import abo
+    try:
+        return abo.starten(anfrage.format, eingabe=anfrage.eingabe)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/abo/stand")
+def abo_stand():
+    import abo
+    return abo.STAND
+
+
 class ProbeAnfrage(BaseModel):
     tage: int = 1
     sprache: str = "hu"

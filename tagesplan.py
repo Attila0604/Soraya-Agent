@@ -1063,6 +1063,8 @@ def neu_schreiben(post_id: int) -> dict:
         raise ValueError("Post nicht gefunden.")
     if row.get("status") == "gepostet":
         raise ValueError("Schon gepostet – wird nicht mehr geändert.")
+    if row.get("quelle") == "abo":
+        raise ValueError("Abo-Beiträge im Bereich „Abo“ neu schreiben.")
     sprache = row.get("sprache") or "hu"
     tag = row.get("geplant_fuer") or himmel.heute()
     info = himmel.aufbereiten(himmel.hole_himmel(tag), tag, sprache)

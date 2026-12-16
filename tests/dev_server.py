@@ -245,4 +245,12 @@ for bereich, land, wer in (("Liebe & Beziehung", "at", "Frauen 28-45 in Österre
     db.speichere_zielgruppe(bereich, {"wer_sind_sie": wer, "beschaeftigt_sie": ["Trennung", "Neuanfang"], "wuensche": ["Klarheit"],
                                       "sprache": ["Bauchgefühl", "Energie"], "content_ideen": ["Mond-Rituale"], "worauf_achten": ["keine Angst machen"],
                                       "_quellen": ["websuche"]}, land=land)
+# Abo-Bereich (abo.py): Attrappe + ein Beispiel-Beitrag
+import abo  # noqa: E402
+abo.frage_json = lambda s, f, sc, **k: {"titel": "Heti horoszkóp előfizetőknek", "untertitel": "December 21–27.",
+    "text": "Ezen a héten a Nap belép a Bakba, és vele visszatér a fény.\n\n♈ Kos – Egy régi terv új lendületet kap. Szerda a legjobb napod.\n\n♉ Bika – Egy terített asztal körül dől el valami fontos …\n\nKöszönöm, hogy itt vagy velem! Te mire vársz a legjobban ezen a héten?",
+    "hashtags": ["#horoszkop", "#heti"]}
+abo.lektorat.frage_json = lambda *a, **k: {"korrekturen": []}
+if not db.lade_abo_posts(1):
+    abo.schreiben("woche")
 uvicorn.run(main.app, host="127.0.0.1", port=int(os.environ.get("PORT", "8790")), log_level="warning")

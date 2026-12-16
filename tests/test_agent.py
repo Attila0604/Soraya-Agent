@@ -3663,3 +3663,44 @@ def test_anderes_video_und_keine_doppelten(monkeypatch, frische_db):
     assert db.lade_medium(a["id"], "reel", "fp") is None                                          # wird neu erstellt
     # alle schon benutzt -> verständliche Meldung statt Fehler
     assert client.post(f"/medien/{a['id']}/anderes-video", headers=AUTH).status_code == 503
+
+
+def test_abo_numerologie_und_faellig(monkeypatch):
+    """16.12. (Wunsch Attila): Abo-Beiträge – Zahlen fest im Code, fällige Formate je Tag."""
+    import abo
+    assert abo.jahreszahl(2027) == 11 and abo.jahreszahl(2026) == 1
+    assert abo.monatszahl(2027, 1) == 3 and abo.monatszahl(2027, 9) == 11 and abo.monatszahl(2027, 8) == 1
+    assert abo.reduziere(29) == 11 and abo.reduziere(29, meister=False) == 2
+    monkeypatch.setattr(abo, "_phase_heute", lambda tag: None)
+    assert [f["format"] for f in abo.faellig(date(2026, 12, 20))] == ["woche"]          # Sonntag
+    assert [f["format"] for f in abo.faellig(date(2027, 1, 1))] == ["monat"]
+    assert abo.faellig(date(2026, 12, 16)) == []
+    monkeypatch.setattr(abo, "_phase_heute", lambda tag: "full_moon")
+    assert abo.faellig(date(2026, 12, 16))[0]["grund"] == "Heute ist Telihold"
+
+
+
+def test_abo_schreiben_nicht_im_plan_und_nie_gepostet(monkeypatch, frische_db):
+    import abo
+    gefragt = []
+    monkeypatch.setattr(abo, "frage_json", lambda system, frage, schema, **k: gefragt.append(frage) or {
+        "titel": "Heti horoszkóp", "untertitel": "Csak nektek", "text": "Kos – szép hét.\n\nKöszönöm!",
+        "hashtags": ["#horoszkop", "#heti"]})
+    monkeypatch.setattr(abo.lektorat, "frage_json", lambda *a, **k: {"korrekturen": []})
+    p = abo.schreiben("monat", date(2027, 1, 1))
+    assert p["quelle"] == "abo" and p["geplant_fuer"] is None
+    assert p["meta"]["etikett"] == "Csak előfizetőknek" and p["meta"]["abo_format"] == "monat"
+    assert "#soraya" in p["hashtags"]
+    assert "universelle Zahl dieses Monats ist 3" in gefragt[0] and "Meisterzahl" in gefragt[0]
+    # nicht im Plan, nicht in /content, aber im Abo-Bereich
+    alle = client.get("/content", headers=AUTH).json()["posts"]
+    assert p["id"] not in [x["id"] for x in alle]
+    d = client.get("/abo", headers=AUTH).json()
+    assert [x["id"] for x in d["beitraege"]] == [p["id"]] and "vorteile" in d["texte"]
+    # Eingabe Pflicht bei Traum/Frage
+    r = client.post("/abo", json={"format": "traum", "eingabe": "kurz"}, headers=AUTH)
+    assert r.status_code == 400
+    # Bild mit Etikett lässt sich erstellen
+    assert client.get(f"/medien/{p['id']}/bild?format=feed", headers=AUTH).status_code == 200
+    with pytest.raises(ValueError):
+        tagesplan.neu_schreiben(p["id"])
