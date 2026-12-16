@@ -168,7 +168,8 @@ def video_stand(post: dict) -> dict:
     if hole_video(post):
         return {"status": "fertig"}
     job = _VIDEOS.get(post["id"])
-    if job and job.get("fingerabdruck") == _fingerabdruck(post, "reel"):
+    # „fertig“ ohne gespeichertes Video = verworfen (z. B. „Anderes Video“, 16.12.): neu erstellen statt 404 beim Download
+    if job and job.get("status") != "fertig" and job.get("fingerabdruck") == _fingerabdruck(post, "reel"):
         return {k: v for k, v in job.items() if k != "fingerabdruck"} | {
             "vergangen_sekunden": int(time.time() - job["start"])}
     return {"status": "keiner"}
