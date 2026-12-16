@@ -98,6 +98,9 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
 - „🔄 Anderes Video“ im Video-Dialog (15.12., Wunsch Attila): `POST /medien/{id}/anderes-video` → `reel.anderes_video` (nächster Treffer,
   nicht das bisherige, `meta.hintergrund.versatz`/`frueher`), verwirft das fertige Video (`db.loesche_medien`). Keine doppelten Videos:
   `db.benutzte_video_ids` (21 Tage) wird bei jeder Auswahl ausgeschlossen (`stock.waehle(..., ausschliessen, versatz)`).
+- Keine KI-Videos (16.12.: Facebook schränkte ein Reel ein, „realistische KI-Inhalte ohne Label“): `stock.ist_ki_treffer` sortiert
+  Pixabay-Treffer mit KI-Stichwörtern aus, `reel.PLAN_V = 4`; ältere ungepostete Video-Pläne werden per `stock.ist_ki` (Pixabay `id=`)
+  geprüft – echte Videos bleiben, KI-Videos werden neu gewählt und das fertige Reel verworfen (`hintergrund_merken`).
 - Abo-Bereich (16.12., Facebook-Abos ab 5.000 Followern): `abo.py`, „Heute“ → „Abo – nur für Abonnenten“, `/abo` (GET/POST),
   `/abo/stand`. Formate woche/monat (+ Numerologie „A hónap száma“, Zahlen im Code)/ritual/traum/frage (Eingabe aus Kommentaren),
   nur auf Knopfdruck (~0,15 $). Gespeichert mit `quelle='abo'` ohne Datum: nie im Plan (`db.lade_posts`), nie automatisch gepostet

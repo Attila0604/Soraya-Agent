@@ -775,6 +775,16 @@ def hintergrund_plan(post: dict, versatz: int = 0, ausschliessen: set[str] | Non
     fest = (post.get("meta") or {}).get("hintergrund")
     if not erzwingen and isinstance(fest, dict) and fest.get("art") in ("video", "gezeichnet") and fest.get("v") == PLAN_V:
         return fest
+    if (not erzwingen and isinstance(fest, dict) and fest.get("art") == "video" and fest.get("v") == 3
+            and post.get("status") != "gepostet"):
+        try:                                   # Plan von vor dem KI-Filter: echtes Video behalten, KI-Video neu wählen
+            import stock
+            if not stock.ist_ki((fest.get("video") or {}).get("id")):
+                return {**fest, "v": PLAN_V}
+        except Exception:  # noqa: BLE001
+            return {**fest, "v": PLAN_V}
+    elif not erzwingen and isinstance(fest, dict) and fest.get("v") == 3:
+        return fest                            # schon gepostet: nichts mehr ändern
     st = medien.stil(post)
     farbwelt, szene = welt(post, st, drei_zeichen(post))
     effekt = akzent_fuer(post, szene)
@@ -803,7 +813,7 @@ def hintergrund_plan(post: dict, versatz: int = 0, ausschliessen: set[str] | Non
 
 
 ERSATZ: dict = {}  # {"video_fehlt": True}, wenn das geplante echte Video beim letzten Rendern fehlte
-PLAN_V = 3      # 3 (13.12.): alle Reels mit echtem Video, passend zur Jahreszeit
+PLAN_V = 4      # 4 (16.12.): keine KI-erzeugten Stock-Videos; 3 (13.12.): alle Reels mit echtem Video, passend zur Jahreszeit
 _PLAN_V_ALT = 2     # 2 (24.11.): gleichmaessige Verteilung; aeltere Plaene werden neu bestimmt
 
 
@@ -818,6 +828,9 @@ def hintergrund_merken(post: dict) -> dict:
         try:
             import db
             db.setze_meta(int(post["id"]), "hintergrund", plan)
+            alt = meta.get("hintergrund") or {}
+            if alt.get("art") == "video" and (alt.get("video") or {}).get("id") != (plan.get("video") or {}).get("id"):
+                db.loesche_medien(int(post["id"]), ("reel", "reel-tiktok"))   # z. B. KI-Video ersetzt: neu erstellen
             post["meta"] = {**meta, "hintergrund": plan}
         except Exception as e:  # noqa: BLE001
             print(f"[Reel] Hintergrund nicht gemerkt: {e}", flush=True)

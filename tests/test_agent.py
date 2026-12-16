@@ -3704,3 +3704,27 @@ def test_abo_schreiben_nicht_im_plan_und_nie_gepostet(monkeypatch, frische_db):
     assert client.get(f"/medien/{p['id']}/bild?format=feed", headers=AUTH).status_code == 200
     with pytest.raises(ValueError):
         tagesplan.neu_schreiben(p["id"])
+
+
+def test_keine_ki_videos(monkeypatch):
+    """16.12.: Facebook stufte ein Reel als „realistische KI-Inhalte ohne Label“ ein – KI-Videos von Pixabay aussortieren."""
+    import stock, reel
+    assert stock.ist_ki_treffer({"tags": "galaxy, ai generated, space"})
+    assert stock.ist_ki_treffer({"tags": "AI, stars"})
+    assert not stock.ist_ki_treffer({"tags": "snow, forest, winter, rain"})
+    class Antwort:
+        def __init__(self, d): self.d = d
+        def raise_for_status(self): pass
+        def json(self): return self.d
+    monkeypatch.setattr(stock, "pixabay_schluessel", lambda: "k")
+    monkeypatch.setattr(stock, "schluessel", lambda: "")
+    monkeypatch.setattr(stock.requests, "get", lambda url, params=None, timeout=None: Antwort({"hits": [
+        {"id": 1, "duration": 12, "tags": "galaxy, ai generated", "pageURL": "u1", "videos": {"medium": {"url": "a", "width": 1920, "height": 1080}}},
+        {"id": 2, "duration": 12, "tags": "snow, forest", "pageURL": "u2", "videos": {"medium": {"url": "b", "width": 1920, "height": 1080}}}]}))
+    assert [v["id"] for v in stock.suche("snow")] == ["pb2"]
+    # alter Plan (v3): echtes Video bleibt, KI-Video wird neu gewählt
+    alt = {"art": "video", "v": 3, "welt": "wasser", "video": {"id": "pb2"}}
+    monkeypatch.setattr(stock, "ist_ki", lambda vid, **k: vid == "pb1")
+    assert reel.hintergrund_plan({"id": 5, "art": "reel", "meta": {"hintergrund": alt}})["video"]["id"] == "pb2"
+    p = reel.hintergrund_plan({"id": 5, "art": "reel", "meta": {"hintergrund": {**alt, "video": {"id": "pb1"}}}})
+    assert p["v"] == reel.PLAN_V and (p.get("video") or {}).get("id") != "pb1"
