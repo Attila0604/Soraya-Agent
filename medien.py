@@ -896,6 +896,8 @@ def stil(post: dict) -> dict:
         symbol = None
     sprache = (post.get("sprache") or "de")[:2]
     label = (BESCHRIFTUNG.get(layout) or {}).get(sprache) if layout in BESCHRIFTUNG else None
+    if meta.get("etikett"):                 # z. B. „Csak előfizetőknek“ (abo.py)
+        label = str(meta["etikett"])
     if label and meta.get("folge") and layout != "ereignis":     # Serie: "Ritual · Folge 12"
         label = f"{label} · {FOLGE.get(sprache, FOLGE['en']).format(n=int(meta['folge']))}"
     # Rahmen ums Symbol wechselt je Post (Siegel, Umlaufbahn, Strahlenkranz, Mondphasen) -- mehr Abwechslung im Feed
@@ -1382,6 +1384,8 @@ def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
         _merken_zeichen(d, W, m, akzent, post.get("sprache") or "de")
     # Karussell: das Titelbild laedt zum Wischen ein (die Einladung in die App kommt auf der Schlussfolie)
     knopf = "wischen" if not story and folien_von(post) and not video else "link"   # im Video: kein "Wischen"
+    if (post.get("meta") or {}).get("abo_format"):          # Abo-Beitrag: Dankeschön, keine Werbung (abo.py)
+        knopf = ""
     marke(leinwand, W, H, story, post.get("sprache") or "de", m, knopf)
     return leinwand.resize((W, H), Image.LANCZOS)
 

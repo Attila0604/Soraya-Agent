@@ -132,6 +132,14 @@
   button.freigeben{padding:7px 14px;font-size:13px}
   details.pz summary .zeit{font-size:12px;color:var(--champagne);flex:none;font-variant-numeric:tabular-nums}
   .kommentar-panel>summary{cursor:pointer;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;color:var(--champagne);list-style:none}
+  .abo-h{font-size:15px;margin:18px 0 8px;color:var(--champagne)}
+  .abo-format{border:1px solid rgba(212,175,106,.25);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .abo-format textarea{width:100%;min-height:80px;margin:8px 0;box-sizing:border-box}
+  .abo-faellig{background:rgba(212,175,106,.12);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .abo-post{border-top:1px solid rgba(212,175,106,.2);padding:12px 0;display:flex;gap:12px;align-items:flex-start}
+  .abo-post img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none}
+  .abo-post .abo-txt{white-space:pre-wrap;max-height:4.5em;overflow:hidden;font-size:13px;opacity:.85}
+  .abo-text{white-space:pre-wrap;font-size:13px;border:1px solid rgba(212,175,106,.2);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
   .kommentar-panel>summary .meta{margin-left:10px;font-family:Inter,sans-serif;font-size:13px}
   .km-erklaerung{margin:8px 0 10px}
   .km{border-top:1px solid var(--line-soft);padding:14px 0}
@@ -1212,6 +1220,18 @@
       <div id="kommentarListe"><div class="empty">Wird geladen …</div></div>
     </details>
 
+    <details class="panel kommentar-panel" id="aboBox">
+      <summary>Abo – nur für Abonnenten<span class="meta" id="aboZahl"></span></summary>
+      <p class="meta km-erklaerung">Soraya schreibt Text und Bild. Du postest selbst auf Facebook und wählst dort als Zielgruppe „Nur für Abonnenten“.</p>
+      <div id="aboFaellig"></div>
+      <div class="abo-formate" id="aboFormate"></div>
+      <div class="fehlerbox hide" id="aboFehler" role="alert"></div>
+      <h3 class="abo-h">Deine Abo-Beiträge</h3>
+      <div id="aboListe"><div class="empty">Wird geladen …</div></div>
+      <h3 class="abo-h">Fertige Texte</h3>
+      <div id="aboTexte"></div>
+    </details>
+
     <div class="panel tagesplan-panel">
       <div class="himmel">
         <canvas id="mondKlein" width="152" height="152" aria-hidden="true"></canvas>
@@ -1841,7 +1861,7 @@ function bearbeitenDialog(p){
     <div class="row" style="margin-top:16px"><button id="eSpeichern">Speichern</button>
       <button class="ghost" id="eAbbrechen">Abbrechen</button>
       ${p.art === 'reel' ? '<button class="ghost" id="eVideo">Video herunterladen (mit / ohne Musik)</button>' : ''}
-      ${p.status !== 'gepostet' ? '<button class="ghost" id="eNeu" title="Nur dieser Eintrag – die anderen Posts bleiben (ca. 0,10 $)">✨ Nur diesen neu schreiben</button>' : ''}
+      ${p.status !== 'gepostet' && p.quelle !== 'abo' ? '<button class="ghost" id="eNeu" title="Nur dieser Eintrag – die anderen Posts bleiben (ca. 0,10 $)">✨ Nur diesen neu schreiben</button>' : ''}
       <button class="ghost gefahr" id="eLoeschen" style="margin-left:auto">Post löschen</button></div>`;
   d.showModal();
   $('eAbbrechen').onclick = () => d.close();
@@ -2355,6 +2375,50 @@ async function kommentarVorschlaege(ids, knopf){
     zeigeKommentare();
   }catch(e){ melde('Fehler: ' + e.message); if(knopf){ knopf.disabled = false; knopf.textContent = 'Antwort vorschlagen'; } }
 }
+/* ---------- Abo: Beiträge nur für Abonnenten (abo.py) ---------- */
+let ABO = null, aboTimer = null;
+const ABO_TEXTE = {vorteile: 'Vorteile (für das Abo-Formular bei Facebook)', ankuendigung: 'Ankündigung (Beitrag)',
+  reel: 'Ankündigung (Reel-Texte)', willkommen: 'Willkommens-Nachricht für neue Abonnenten'};
+const ABO_INFO = {woche: 'sonntags', monat: 'am 1. des Monats', ritual: 'bei Neu- und Vollmond', traum: 'einmal im Monat', frage: 'einmal im Monat'};
+async function ladeAbo(){
+  try{ ABO = await api('/abo'); zeigeAbo(); }
+  catch(e){ $('aboListe').innerHTML = `<div class="empty">Abo-Bereich nicht verfügbar.<span>${esc(e.message)}</span></div>`; }
+}
+function zeigeAbo(){
+  const d = ABO, laeuft = d.stand && d.stand.status === 'laeuft';
+  $('aboZahl').textContent = d.faellig.length ? `${d.faellig.length} fällig heute` : '';
+  $('aboFaellig').innerHTML = d.faellig.map(f => `<div class="abo-faellig">📌 <b>Heute fällig:</b> ${esc(f.name)} <span class="meta">(${esc(f.grund)})</span></div>`).join('');
+  $('aboFormate').innerHTML = Object.entries(d.formate).map(([k, n]) => `<div class="abo-format">
+      <b>${esc(n)}</b> <span class="meta">· ${esc(ABO_INFO[k] || '')}</span>
+      ${d.mit_eingabe.includes(k) ? `<textarea id="aboEin_${k}" placeholder="${k === 'traum' ? 'Träume aus den Kommentaren hier einfügen (2–3 Stück) …' : 'Fragen aus den Kommentaren hier einfügen (2–4 Stück) …'}"></textarea>` : ''}
+      <div><button class="ghost klein" data-abo="${k}" ${laeuft ? 'disabled' : ''}>${laeuft && d.stand.format === k ? 'Soraya schreibt … (ca. 1 Min.)' : '✨ Jetzt schreiben (~0,15 $)'}</button></div></div>`).join('');
+  const fe = $('aboFehler');
+  if(d.stand && d.stand.status === 'fehler'){ fe.textContent = 'Fehler: ' + (d.stand.fehler || ''); fe.classList.remove('hide'); } else fe.classList.add('hide');
+  $('aboListe').innerHTML = d.beitraege.length ? d.beitraege.map(p => `<div class="abo-post">
+      <img src="/medien/${p.id}/bild?format=feed" alt="" loading="lazy">
+      <div><b>${esc(p.titel || '')}</b> <span class="meta">· ${esc((d.formate[(p.meta || {}).abo_format]) || '')} · ${esc((p.meta || {}).abo_tag || '')}</span>
+        <div class="abo-txt">${esc(p.text || '')}</div>
+        <div class="row knopfzeile"><button class="ghost klein" data-abo-kopie="${p.id}">Text kopieren</button>
+          <a class="textlink" href="/medien/${p.id}/bild?format=feed" download="soraya-abo-${p.id}.png">Bild herunterladen</a>
+          <button class="textlink" data-abo-bearb="${p.id}">Bearbeiten</button></div></div></div>`).join('')
+    : '<div class="empty">Noch keine Abo-Beiträge.</div>';
+  $('aboTexte').innerHTML = Object.entries(ABO_TEXTE).map(([k, n]) => `<div><b>${esc(n)}</b> <button class="ghost klein" data-abo-text="${k}">Kopieren</button>
+      <div class="abo-text">${esc(d.texte[k] || '')}</div></div>`).join('');
+  clearTimeout(aboTimer);
+  if(laeuft) aboTimer = setTimeout(ladeAbo, 4000);
+}
+$('aboBox').addEventListener('toggle', () => { if($('aboBox').open) ladeAbo(); });
+$('aboBox').addEventListener('click', async (ev) => {
+  const t = ev.target.closest('button'); if(!t || !ABO) return;
+  if(t.dataset.abo){ const k = t.dataset.abo, ein = $('aboEin_' + k);
+    try{ ABO.stand = await api('/abo', {method: 'POST', body: JSON.stringify({format: k, eingabe: ein ? ein.value : ''})}); zeigeAbo(); }
+    catch(e){ melde('Fehler: ' + e.message); } }
+  else if(t.dataset.aboKopie){ const p = ABO.beitraege.find(x => String(x.id) === t.dataset.aboKopie);
+    if(p) kopiere(t, (p.text || '') + (p.hashtags ? '\n\n' + p.hashtags : '')); }
+  else if(t.dataset.aboText) kopiere(t, ABO.texte[t.dataset.aboText] || '');
+  else if(t.dataset.aboBearb){ const p = ABO.beitraege.find(x => String(x.id) === t.dataset.aboBearb);
+    if(p) bearbeitenDialog(p); }
+});
 $('kommentarBox').addEventListener('toggle', () => { if($('kommentarBox').open) ladeKommentare(); });
 $('kmNeu').onclick = () => ladeKommentare(true);
 $('kmAlle').onclick = async () => { const b = $('kmAlle');

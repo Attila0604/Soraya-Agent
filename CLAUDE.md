@@ -98,5 +98,9 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
 - „🔄 Anderes Video“ im Video-Dialog (15.12., Wunsch Attila): `POST /medien/{id}/anderes-video` → `reel.anderes_video` (nächster Treffer,
   nicht das bisherige, `meta.hintergrund.versatz`/`frueher`), verwirft das fertige Video (`db.loesche_medien`). Keine doppelten Videos:
   `db.benutzte_video_ids` (21 Tage) wird bei jeder Auswahl ausgeschlossen (`stock.waehle(..., ausschliessen, versatz)`).
+- Abo-Bereich (16.12., Facebook-Abos ab 5.000 Followern): `abo.py`, „Heute“ → „Abo – nur für Abonnenten“, `/abo` (GET/POST),
+  `/abo/stand`. Formate woche/monat (+ Numerologie „A hónap száma“, Zahlen im Code)/ritual/traum/frage (Eingabe aus Kommentaren),
+  nur auf Knopfdruck (~0,15 $). Gespeichert mit `quelle='abo'` ohne Datum: nie im Plan (`db.lade_posts`), nie automatisch gepostet
+  (`posten.planen`), Bild mit Etikett „Csak előfizetőknek“ ohne Werbe-Knopf. Attila postet selbst mit „Nur für Abonnenten“.
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).

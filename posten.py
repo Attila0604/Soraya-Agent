@@ -298,7 +298,7 @@ def planen(e: dict | None = None, jetzt: datetime | None = None) -> int:
     for post in db.lade_posts_zeitraum(heute, heute + timedelta(days=1), sprachen=benoetigte_sprachen(e, tage)):
         wo = platz(post)
         zeit = e["zeiten"].get(wo)
-        if not zeit or post.get("status") == "gestoppt":
+        if not zeit or post.get("status") == "gestoppt" or post.get("quelle") == "abo":   # Abo-Beitraege nie automatisch
             continue
         for p in plattformen:
             if post.get("sprache") != sprache_fuer(post["geplant_fuer"], wo, e, p):
