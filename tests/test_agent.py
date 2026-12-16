@@ -3728,3 +3728,18 @@ def test_keine_ki_videos(monkeypatch):
     assert reel.hintergrund_plan({"id": 5, "art": "reel", "meta": {"hintergrund": alt}})["video"]["id"] == "pb2"
     p = reel.hintergrund_plan({"id": 5, "art": "reel", "meta": {"hintergrund": {**alt, "video": {"id": "pb1"}}}})
     assert p["v"] == reel.PLAN_V and (p.get("video") or {}).get("id") != "pb1"
+
+
+def test_video_nach_anderes_video_wird_neu_erstellt(monkeypatch):
+    """16.12.: nach „Anderes Video“ meldete der Dialog „fertig“, das Video war aber verworfen → Download lieferte video.json (404)."""
+    post = {"id": 4711, "art": "reel", "titel": "T", "meta": {}}
+    monkeypatch.setattr(paket, "hole_video", lambda p: None)
+    paket._VIDEOS[4711] = {"status": "fertig", "start": 0, "fingerabdruck": paket._fingerabdruck(post, "reel")}
+    assert paket.video_stand(post)["status"] == "keiner"
+    gestartet = []
+    monkeypatch.setattr(paket, "_rendere_video", lambda p: gestartet.append(p["id"]))
+    paket.video_anfordern(post)
+    import time as _t
+    _t.sleep(0.3)
+    assert gestartet == [4711]                 # wird neu erstellt
+    paket._VIDEOS.pop(4711, None)
