@@ -143,6 +143,30 @@ def beste_datei(video: dict) -> dict | None:
     return min(quer, key=lambda f: abs(min(f["height"], f["width"]) - 1080)) if quer else None
 
 
+# KI-erzeugte Videos (Pixabay markiert sie in den Stichwörtern): Facebook stufte am 15.12. ein Reel als „realistische
+# KI-Inhalte ohne Label“ ein und zeigte es niemandem Neuen mehr -- darum nur echte Aufnahmen (Wunsch Attila 16.12.)
+KI_WOERTER = ("ai generated", "ai-generated", "generated", "artificial intelligence", "midjourney", "stable diffusion",
+              "dall-e", "sora", "runway", "kling", "ai art", "ai video", "neural")
+
+
+def ist_ki_treffer(h: dict) -> bool:
+    tags = [t.strip().lower() for t in str(h.get("tags") or "").split(",")]
+    return any(t == "ai" or any(w in t for w in KI_WOERTER) for t in tags) or bool(h.get("isAiGenerated"))
+
+
+def ist_ki(video_id: str, timeout: float = 15) -> bool:
+    """Prüft ein schon gewähltes Pixabay-Video (id „pb123“) nachträglich. Fehler → False (nicht blockieren)."""
+    vid = str(video_id or "")
+    if not vid.startswith("pb") or not pixabay_schluessel():
+        return False
+    try:
+        r = requests.get(PIXABAY_API, params={"key": pixabay_schluessel(), "id": vid[2:]}, timeout=timeout)
+        r.raise_for_status()
+        return any(ist_ki_treffer(h) for h in (r.json() or {}).get("hits") or [])
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def suche_pixabay(begriff: str, timeout: float = 15) -> list[dict]:
     """Pixabay-Treffer im selben Aufbau wie Pexels ({"id", "duration", "url", "video_files": [...]})."""
     r = requests.get(PIXABAY_API, params={"key": pixabay_schluessel(), "q": begriff, "video_type": "film",
@@ -150,7 +174,7 @@ def suche_pixabay(begriff: str, timeout: float = 15) -> list[dict]:
     r.raise_for_status()
     out = []
     for h in (r.json() or {}).get("hits") or []:
-        if (h.get("duration") or 0) < 8:
+        if (h.get("duration") or 0) < 8 or ist_ki_treffer(h):
             continue
         dateien = [{"link": v.get("url"), "width": v.get("width"), "height": v.get("height")}
                    for v in (h.get("videos") or {}).values() if v and v.get("url")]
