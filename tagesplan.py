@@ -25,6 +25,9 @@ from datetime import date, timedelta
 import db
 import himmel
 import astro_pruefung
+import ephemeris
+import format_pruefung
+import hagyomany
 import stil_pruefung
 import themen
 import lektorat
@@ -116,6 +119,8 @@ FÜR JEDEN EINTRAG
   zuerst, immer mit #soraya – keine erfundenen Wortketten, keine Plattform-Tags (#tiktok…), #holdfázis nur, wenn es
   um eine Mondphase geht.
 - "motiv": ein Symbol aus der Liste im Auftrag, jeder Eintrag ein anderes.
+- "fb_beschreibung": Facebook-Text, HÖCHSTENS 200 Zeichen inkl. 3–5 Hashtags mit #soraya. "musik_tipp": Suchbegriff
+  für die Facebook-Musik („winter tale“). Story: beide "".
 - Zielgruppen-Profil und gut angekommene Beispiele im Auftrag: Thema und Ton aufgreifen, nicht wörtlich zitieren
   und nicht kopieren.
 - Bei "post" und "story" bleibt "skript" leer (hook "", szenen [], einblendungen [], schluss ""). Bei "reel" und
@@ -158,9 +163,11 @@ SCHEMA = {
                         "properties": {"titel": {"type": "string"}, "text": {"type": "string"}},
                         "required": ["titel", "text"], "additionalProperties": False}},
                     "motiv": {"type": "string", "enum": list(symbole.MOTIVE)},
+                    "fb_beschreibung": {"type": "string"},
+                    "musik_tipp": {"type": "string"},
                 },
                 "required": ["art", "platform", "titel", "untertitel", "text", "hashtags", "bild_punkte", "skript",
-                             "folien", "motiv"],
+                             "folien", "motiv", "fb_beschreibung", "musik_tipp"],
                 "additionalProperties": False,
             },
         },
@@ -618,8 +625,7 @@ def stil_befunde(post: dict, sprache: str) -> list[str]:
 # Di Rätsel, Mi Mythos & Wissen, Do Titkos képesség, Sa Beziehungen; Mo Woche, Fr Stopp, So App-Reel bleiben.
 # Feste Anlaesse aus inhalte/themen.json (Mikulás, „A fény visszatér“, Napforduló …) ersetzen an ihrem Tag das Format.
 REEL2_FORMATE = {0: "woche", 1: "raetsel", 2: "wissen", 3: "titok", 4: "stopp", 5: "kapcsolat", 6: "dreier"}
-THEMEN_FORMATE = {"raetsel", "wissen", "titok", "kapcsolat", "anlass"}       # bekommen eine Idee aus dem Themen-Pool
-DREI_IM_HOOK = {"dreier", "glueck", "ritual", "element"}        # Hook "Name, Name, Name: Aussage"
+THEMEN_FORMATE = {"raetsel", "wissen", "titok", "kapcsolat", "anlass"}       # bekommen eine Idee aus dem Themen-Pool DREI_IM_HOOK = {"dreier", "glueck", "ritual", "element"}        # Hook "Name, Name, Name: Aussage"
 REEL2_NAMEN = {"woche": "Deine Woche in einem Wort", "dreier": "Drei-Zeichen-Check", "glueck": "3 Glückspilze", "ritual": "Ritual für 3 Zeichen",
                "element": "Elemente-Check", "stopp": "Stopp bei deinem Zeichen", "karte": "Wähl eine Karte",
                "raetsel": "Rätsel „Egyet kivéve“", "wissen": "Mythos & Wissen", "titok": "Titkos képesség",
@@ -633,8 +639,8 @@ REEL2_TEXTE = {
                 "mit einem hoffnungsvollen Satz. \"titel\": der Name des Zeichens. Bildunterschrift: Hook, 1–2 kurze Absätze, "
                 "die die Auflösung NICHT verraten („Hogy kit, a videó végén kiderül. 👇“), dann eine echte Frage."),
     "wissen": ("„Mythos & Wissen“ – ein echtes, sicher stimmendes Stück Astrologie-Geschichte oder Himmelskunde (Ideen: "
-               "THEMEN-IDEE). Hook = die Frage (höchstens 10 Wörter, z. B. „Miért pont 12 csillagjegy van?“). Genau 3 "
-               "Einblendungen (je höchstens 60 Zeichen), die es Schritt für Schritt erklären; die letzte bringt den "
+               "THEMEN-IDEE). Hook = die Frage (höchstens 10 Wörter, z. B. „Bak, tudtad, miért pont 12 csillagjegy van?“). Genau 3 "
+               "Einblendungen (je höchstens 60 Zeichen), die es Schritt für Schritt erklären – der Hook beginnt mit einem Sternzeichen („Rák, tudtad, hogy egyetlen alma hazavezethet?“); die letzte bringt den "
                "überraschenden Kern. Nur Fakten, die sicher stimmen – im Zweifel weglassen. \"titel\": die Frage kurz. "
                "Bildunterschrift: Hook, 2–3 kurze Absätze mit etwas mehr Hintergrund, dann eine echte Frage."),
     "titok": ("„Titkos képesség“: EIN Sternzeichen (wie beim Rätsel ausgewählt) und eine überraschende, positive Stärke, über "
@@ -643,12 +649,12 @@ REEL2_TEXTE = {
               "in Alltagsworten), 3. die Fähigkeit selbst als Auflösung. \"titel\": der Name des Zeichens. Bildunterschrift "
               "verrät die Fähigkeit nicht und endet mit einer echten Frage."),
     "kapcsolat": ("„Beziehungen“ mit Augenzwinkern (Ideen: THEMEN-IDEE, z. B. „Mit árul el rólad, hogyan veszekszel?“ – dann "
-                  "genau 4 Einblendungen „Tűz: …“, „Föld: …“, „Levegő: …“, „Víz: …“ in der Zielsprache; sonst genau 3). "
+                  "genau 3 Einblendungen, die die Geschichte allein erzählen; der Hook nennt ein Sternzeichen). "
                   "Liebevoll und spielerisch, nie verletzend, nichts Privates. Eine Aussage über die Venus nur, wenn die "
                   "HIMMELSDATEN einen echten Venus-Winkel nennen. \"titel\": kurz. Bildunterschrift: Hook, 2 kurze Absätze, "
                   "dann eine Frage, die man mit dem eigenen Zeichen oder Element beantwortet."),
     "anlass": ("Heute ist ein besonderer Tag – das zweite Reel gehört ganz diesem Anlass (siehe THEMEN-IDEE): Hook nach der "
-               "Idee (höchstens 12 Wörter, Sternzeichen nur, wenn es passt), genau 3 Einblendungen (je höchstens 60 Zeichen), "
+               "Idee (höchstens 12 Wörter, beginnt mit einem Sternzeichen), genau 3 Einblendungen (je höchstens 60 Zeichen), "
                "warm und hoffnungsvoll, Daten und Uhrzeiten nur aus den HIMMELSDATEN. Bildunterschrift: Hook, 2 kurze "
                "Absätze, eine echte Frage."),
     "woche": ("„Deine Woche in einem Wort“ (Montag, Wochenstart): der Hook ist GENAU „Deine Woche in einem Wort“ in der "
@@ -656,9 +662,9 @@ REEL2_TEXTE = {
               "weitere Wörter. Dann GENAU 12 Einblendungen in der Reihenfolge Widder, Stier, Zwillinge, Krebs, Löwe, Jungfrau, "
               "Waage, Skorpion, Schütze, Steinbock, Wassermann, Fische – jede „Name: Wort“ mit EINEM Wort (höchstens zwei) nach "
               "dem Doppelpunkt, positiv und konkret für diese Woche (z. B. „Kos: Bátorság“, „Bika: Nyugalom“), alle verschieden, "
-              "passend zum Himmel der Woche. Das Video dreht ein Sternzeichen-Rad, jedes Zeichen gut eine Sekunde. \"titel\": der "
+              "passend zum Himmel der Woche. Das Video dreht ein Sternzeichen-Rad, jedes Zeichen knapp zwei Sekunden. \"titel\": der "
               "Hook. Bildunterschrift: Hook, dann die 12 Zeilen als kurze Liste, je Zeile „Name: Wort – ein kurzer Satz, warum“ "
-              "(in Alltagsworten), dann die Kommentar-Frage, spielerisch: „Passt dein Wort? Schreib dein Zeichen und ✨ oder 🤔“."),
+              "(in Alltagsworten), dann eine echte, offene Frage (z. B. „Melyik szó illik a legjobban a hetedhez?“) – kein Emoji-Abstimmen. Nach den 12 Zeichen kommt EINE 13. Abschlusszeile ohne Sternzeichen (z. B. „Melyik üzenet talált a szívedbe? ✨“), damit die Fische nicht abgeschnitten werden."),
     "glueck": ("„Die 3 Glückspilze von heute“ – ein kleines Spiel mit Rangliste: die drei Sternzeichen, die heute am "
                "meisten Rückenwind haben (aus den Himmelsdaten begründet). Hook GENAU: die drei Namen mit Komma, Doppelpunkt, "
                "dann die Aussage (höchstens 8 Wörter, z. B. „Waage, Stier, Fische: ihr habt heute Glück“). Reihenfolge im Hook "
@@ -666,36 +672,36 @@ REEL2_TEXTE = {
                "Genau 3 Einblendungen, jede „Name: ein konkreter Glücksmoment heute“ (höchstens 8 Wörter), die letzte "
                "(Platz 1) ist die schönste. \"titel\": „3 Glückspilze“ in der Zielsprache. Bildunterschrift: Hook, je Zeichen "
                "ein kurzer Absatz „Platz 3 – Name: …“, „Platz 2 – …“, „Platz 1 – …“, dann die Kommentar-Frage, spielerisch: "
-               "„Bist du dabei? Schreib 🍀 und dein Zeichen“ (freundlich umformuliert erlaubt, nie privat)."),
+               "eine echte, offene Frage (z. B. „Neked mi volt ma a legszebb pillanatod?“) – kein Emoji-Kommando."),
     "ritual": ("„Kleines Ritual für 3 Zeichen“: drei Sternzeichen (passend zum Himmel), für jedes ein Mini-Ritual für heute, "
                "das in einer Minute geht (eine Kerze, drei Atemzüge, ein Satz ans Fenster, ein Glas Wasser mit einem Wunsch …) – "
                "warm, ruhig, nicht übertrieben esoterisch. Hook GENAU: die drei Namen mit Komma, Doppelpunkt, dann z. B. „euer "
                "Ritual für heute“ (höchstens 8 Wörter, passend zur Uhrzeit des Reels). Genau 3 Einblendungen „Name: das Ritual“ "
                "(höchstens 8 Wörter). \"titel\": die drei Namen. Bildunterschrift: Hook, je Zeichen ein kurzer Absatz mit dem "
-               "Ritual und warum es heute passt, dann die Kommentar-Frage, spielerisch: „Machst du mit? Schreib 🕯️, wenn du es "
-               "heute ausprobierst“."),
+               "Ritual und warum es heute passt, dann eine echte, offene Frage (z. B. „Nálatok "
+               "melyik téli szokás a legkedvesebb?“) – kein Emoji-Kommando."),
     "element": ("„Elemente-Check“: heute steht EIN Element im Mittelpunkt – Feuer, Erde, Luft oder Wasser –, passend zum "
                 "Himmel (z. B. Element des Mondzeichens) und möglichst eines, dessen Zeichen zuletzt nicht dran waren. Die drei "
                 "Zeichen sind genau die drei dieses Elements (Feuer: Widder, Löwe, Schütze · Erde: Stier, Jungfrau, Steinbock · "
                 "Luft: Zwillinge, Waage, Wassermann · Wasser: Krebs, Skorpion, Fische). Hook GENAU: die drei Namen mit Komma, "
                 "Doppelpunkt, dann die Aussage über das Element heute (höchstens 8 Wörter). Genau 3 Einblendungen „Name: …“, je "
                 "Zeichen anders. \"titel\": der Name des Elements (z. B. „Feuer“). Bildunterschrift: Hook, je Zeichen ein "
-                "kurzer Absatz, dann die Kommentar-Frage, spielerisch: „Welches Element bist du? Antworte mit 🔥, 🌍, 💨 oder 💧“."),
+                "kurzer Absatz, dann eine echte, offene Frage – kein Abstimmen per Emoji."),
     "stopp": ("„Stopp bei deinem Zeichen“ – ein Spiel zum Anhalten: der Hook ist GENAU der Satz „Stopp bei deinem Zeichen“ in der "
               "Zielsprache (en „Stop at your sign“, hu „Állj meg a csillagjegyednél“, it „Fermati al tuo segno“), ohne weitere "
               "Wörter. Dann GENAU 12 Einblendungen in der Reihenfolge Widder, Stier, Zwillinge, Krebs, Löwe, Jungfrau, Waage, "
               "Skorpion, Schütze, Steinbock, Wassermann, Fische – jede „Name: Botschaft“ mit höchstens 5 Wörtern nach dem "
-              "Doppelpunkt (das Video zeigt jede nur gut eine Sekunde): eine kleine, positive, konkrete Botschaft für heute, "
+              "Doppelpunkt (das Video zeigt jede nur knapp zwei Sekunden): eine kleine, positive, konkrete Botschaft für heute, "
               "alle verschieden. \"titel\": der Hook. Bildunterschrift: Hook, dann die 12 Zeilen als kurze Liste (je Zeile "
-              "„Name: Botschaft“), dann die Kommentar-Frage, spielerisch: „Hat es gestimmt? Schreib dein Zeichen und ✅ oder ❌“."),
+              "„Name: Botschaft“), dann eine echte, offene Frage (z. B. „Neked melyik mondat jött ma a legjobbkor?“) – kein ✅/❌-Abstimmen. Nach den 12 Zeichen kommt EINE 13. Abschlusszeile ohne Sternzeichen (z. B. „Melyik üzenet talált a szívedbe? ✨“). Keine zwei Zeichen mit demselben Verb oder Satzanfang."),
     "karte": ("„Wähl eine Karte“ – ein kleines Spiel: der Hook ist GENAU „Wähl eine Karte: 1, 2 oder 3“ in der Zielsprache (en "
               "„Pick a card: 1, 2 or 3“, hu „Válassz egy kártyát: 1, 2 vagy 3“, it „Scegli una carta: 1, 2 o 3“). Das Video "
               "zeigt erst drei verdeckte Karten (Zeit zum Wählen) und deckt sie dann nacheinander auf. Genau 3 Einblendungen "
               "„Karte 1: Botschaft“, „Karte 2: …“, „Karte 3: …“ (das Wort „Karte“ in der Zielsprache, höchstens 8 Wörter nach "
               "dem Doppelpunkt): drei verschiedene, warme Botschaften für heute zum Lebensthema – keine Sternzeichen nötig, "
               "jede passt für jeden. \"titel\": „Wähl eine Karte“ in der Zielsprache. Bildunterschrift: Hook, ein Satz „Nimm "
-              "dir einen Moment und wähl eine Zahl …“, dann je Karte ein kurzer Absatz, dann die Kommentar-Frage, spielerisch: "
-              "„Welche Karte hast du gewählt? Schreib 1, 2 oder 3“."),
+              "dir einen Moment und wähl eine Zahl …“, dann je Karte ein kurzer Absatz, dann eine echte, offene Frage "
+              "(z. B. „Melyik üzenetre volt ma a legnagyobb szükséged?“)."),
 }
 
 
@@ -757,7 +763,8 @@ def zeichen_befunde(post: dict, fmt: str = "dreier") -> list[str]:
     n = len(zeichen_im_text(hook))
     if post.get("_reel_nr") == 2:
         if fmt in ("stopp", "woche"):
-            if len(ein) != 12 or sum(1 for e in ein if zeichen_im_text(e.split(":")[0])) < 12:
+            ein = [e for e in ein if zeichen_im_text(e.split(":")[0])]     # v2: + eine Abschlusszeile erlaubt
+            if len(ein) != 12:
                 return [f"{ZEICHEN_FEHLT}: „{REEL2_NAMEN[fmt]}“ braucht genau 12 Einblendungen „Name: …“, "
                         "Widder bis Fische"]
             if fmt == "woche" and any(len((e.split(":", 1) + [""])[1].split()) > 2 for e in ein):
@@ -949,14 +956,61 @@ def _aufbereiten(daten: dict, sprache: str, thema_name: str = "", reels: bool = 
     return posts
 
 
+V2_REGELN_HU = """CONTENT STUDIO v2 – REGELN FÜR UNGARISCH (Facebook „Soraya Luxury Astrology“, Leserinnen und Leser 40–70).
+Was die Zahlen zeigen: ~98 % der Aufrufe kommen von Nicht-Followern. Facebook verteilt nur weiter, wenn die ersten
+Sekunden halten und echte Kommentare kommen. Hits: „Halak, holnap hajnalban égi vendég érkezik hozzád…“ (31.326 Aufrufe,
+179 Kommentare), „Nyilas, van egy régi magyar mondás, amelyet ma neked kellene meghallanod…“, „Rák, egyet kivéve…“,
+„Ikrek, azt az egyet mégsem…“, „Vízöntő, az éjszaka valamit üzent neked…“. Flops: Einstiege ohne Sternzeichen
+(„Van egy barátnőd…?“ 157 Aufrufe, Absprung nach 2–4 Sekunden).
+
+1. HOOK-FORMEL (jeder Feed-Post und jedes Reel, erste Zeile): „[Sternzeichen], + [Geheimnis / alte Weisheit / was heute
+   am Himmel passiert] …“ – höchstens ca. 60 Zeichen, endet oft mit „…“ oder „?“, verrät die Auflösung NICHT (die kommt
+   in Zeile 2 oder 3 des Videos). Auch allgemeine Themen (Freundschaft, Geschichte, Sonnenwende, Liebe) hängen an einem
+   Zeichen: statt „Van egy terved…?“ → „Kos, Oroszlán, Nyilas – ma nektek kedvez az ég egy új kezdethez…“. Bewährte
+   Muster: Rätsel („Egyet kivéve…“, „Azt az egyet mégsem…“, „Hárman vagytok – de csak egyikőtöknek…“), Ankündigung
+   („holnap hajnalban valaki hozzád érkezik…“, „az éjszaka valamit üzent neked…“), Weisheit („van egy régi magyar
+   mondás, amelyet ma neked kellene meghallanod…“), Wissen („tudtad, hogy egyetlen alma hazavezethet?“). Jedes Zeichen
+   ist heute höchstens EINMAL Hauptzeichen.
+2. REEL-ZEILEN: genau 3 Einblendungen, die die Geschichte ALLEIN erzählen (die Zuschauer sehen den Post-Text nicht –
+   keine Zeile setzt Wissen daraus voraus; schlecht: „Kopernikusz megfejtette.“ – was?). Zeile 1 = Fakt/Bild, Zeile 2 =
+   Bedeutung, Zeile 3 = positive persönliche Botschaft (oft mit ✨). Kurze, klare Sätze, keine Fachwörter, nicht jede
+   Zeile mit „ma“, kein Wort in zwei Zeilen hintereinander. Beispiel: „Régen karácsonykor egy almát annyi szeletre
+   vágtak, ahányan a családban voltak“ → „Aki evett belőle, úgy hitték, bárhol jár, mindig hazatalál“ → „Rák, ma a Hold
+   is veled van – a szíved is hazatalál ✨“. 12-Zeichen-Reel: 12 Zeilen (Kos bis Halak) + eine 13. Abschlusszeile.
+3. KEIN ENGAGEMENT-KÖDER (Facebook stuft die Seite sonst herab): kein Abstimmen per Emoji/Reaktion („Írd meg: ✅ vagy
+   ❌“, „❤️ ha igen“), kein Markieren („jelöld meg…“), kein Teilen-Fordern („oszd meg“, „küldd tovább/el“), keine
+   Kommentar-Kommandos („írd, hogy IGEN“, „írd meg kommentben a jegyed“), kein „lájkold“. Erlaubt: EINE echte, offene
+   Frage am Ende, auf die man gern persönlich antwortet („Te mit tennél le ma a legszívesebben?“, „Nálatok melyik
+   családi szokás a legkedvesebb?“, „Neked ki az, aki mellett mindig önmagad lehetsz?“). Keine Links, nie „Link a bióban“.
+4. ASTROLOGIE: nur, was im STERNSTAND ZUR VERÖFFENTLICHUNG steht – zur Uhrzeit DIESES Eintrags (bis 16 Uhr kann der Mond
+   schon das Zeichen gewechselt haben). Zeitform passend: „ma reggel találkozott“ (vorbei) vs. „délután …“ (kommt noch).
+   „összeér / találkozik“ nur bei Konjunktion; „harmonikus fényszög“ = Trigon/Sextil; „feszültség / derékszög“ = Quadrat –
+   und Spannung immer positiv auflösen („próbára tesz – és ez jót tesz neked“). Der Mond ist kein „bolygó“ („a Hold“,
+   „égitest“, beim Rák „uralkodód, a Hold“). „a Napod / a Vénuszod“ meint das Geburtshoroskop, nicht den Himmel heute. Was
+   jeden Monat passiert (Mond trifft Saturn, Halbmond), ist nie „ritka“. Fachwörter übersetzen: statt „uralkodó“,
+   „tűzjegy“, „elem“, „retrográd“ → „az Oroszlán saját csillaga“, „bátor és tüzes, mint te“, „lelassított“.
+5. TRADITION: jeder Eintrag verbindet den Himmel mit dem zugeteilten Brauch oder Sprichwort (siehe UNGARISCHE TRADITION).
+6. STIL: klug, weise, ein wenig geheimnisvoll, neugierig machend – aber positiv und für jeden verständlich, nie
+   bedrückend oder bedrohlich. Bilder aus dem Alltag (Küchenfenster, Suppe, Adventskerze, Schnee auf dem Weg, Kaffee am
+   Morgen) statt rätselhafter Metaphern. „barátnő“ meiden (Männer lesen mit) → „barát“.
+7. FELDER: "titel" = Bild-Überschrift, "untertitel" = Unterzeile, "hashtags" = genau 4–5 mit #soraya (bei einem Brauch
+   zusätzlich #hagyomány), "fb_beschreibung" höchstens 200 Zeichen inkl. 3–5 Hashtags mit #soraya, erster Satz mit
+   Sternzeichen, "musik_tipp" ein Suchbegriff. Beispiel fb_beschreibung (128 Zeichen): „Rák, egy régi karácsonyi
+   szokás szerint egyetlen alma is hazavezethet. Tudod, hogyan? 🍎 #soraya #rák #hagyomány #karácsony“."""
+
+
 def cta_heute(tag: date) -> bool:
-    """App-Hinweis im Feed-Post nur jeden zweiten Tag (Auftrag Attila 09.12.: „höchstens in jedem 2.–3. Post“)."""
-    return tag.toordinal() % 2 == 0
+    """App-Hinweis im Feed-Post nur jeden dritten Tag (Content Studio v2, 18.12.: „höchstens in jedem 3. Post“)."""
+    return tag.toordinal() % 3 == 0
 
 
 def cta_regel(sprache: str, tag: date) -> str:
     if not cta_heute(tag):
         return ". HEUTE OHNE App-Hinweis und ohne Handlungsaufforderung."
+    if norm(sprache) == "hu":
+        return (", zum Schluss ein App-Hinweis mit Nutzen davor, genau in dieser Form: „[Nutzen, z. B.: Hogy a te jegyed mit "
+                f"árul el…], azt a Soraya appban megnézheted. {APP_HINWEIS['hu']}“ – nie „Link a bióban“, und nicht bei "
+                "traurigen Themen (Trauer, Krankheit, Einsamkeit); dann ohne Hinweis.")
     return (f", zum Schluss ein App-Hinweis als Hilfe formuliert, wörtlich: „{APP_HINWEIS[sprache]}“ – aber nicht bei "
             "traurigen Themen (Trauer, Krankheit, Einsamkeit); dann ohne Hinweis.")
 
@@ -988,11 +1042,46 @@ def _auftrag(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | 
     if not mit_reels:
         frage += "\n\n" + OHNE_REELS_TEXT
     zeiten = _posten_zeiten()
-    pruefe = lambda p: redaktion.pruefe_post(p, sprache) + tageszeit_befunde(p, zeiten) + stil_befunde(p, sprache) \
-        + zeichen_befunde(p, reel2_format(tag)) + wiederholung_befunde(p, sprache, tag) \
-        + astro_pruefung.befunde(p, info, sprache) + stil_pruefung.befunde(p, sprache) + themen.befunde(p, frueher)  # noqa: E731
+    zeitpunkte = veroeffentlichung(tag, zeiten, mit_reels)
+    sternstand = ""
+    if norm(sprache) == "hu":
+        system += "\n\n" + V2_REGELN_HU
+        try:
+            sternstand = ephemeris.text(zeitpunkte, "hu")
+        except Exception as ex:  # noqa: BLE001 -- ohne Nachrechnung bleiben die Himmelsdaten der Engine
+            print(f"[Tagesplan] Sternstand: {ex}", flush=True)
+        frage += "\n\n" + hagyomany.text(tag) + ("\n\n" + sternstand if sternstand else "")
+    fmt_heute = reel2_format(tag)
+
+    def pruefe(p):
+        dt = zeitpunkte.get(platz_von(p))
+        try:
+            astro_neu = ephemeris.befunde(p, dt, sprache)
+        except Exception:  # noqa: BLE001
+            astro_neu = []
+        return (redaktion.pruefe_post(p, sprache) + tageszeit_befunde(p, zeiten) + stil_befunde(p, sprache)
+                + zeichen_befunde(p, fmt_heute) + wiederholung_befunde(p, sprache, tag)
+                + astro_pruefung.befunde(p, info, sprache) + astro_neu + stil_pruefung.befunde(p, sprache)
+                + themen.befunde(p, frueher) + hagyomany.befunde(p, sprache)
+                + format_pruefung.befunde(p, sprache, fmt_heute, cta_heute(tag)))
     return {"tag": tag, "thema": thema, "system": system, "frage": frage, "frueher": frueher, "themen_idee": themen_idee,
-            "mit_reels": mit_reels, "pruefe": pruefe}
+            "mit_reels": mit_reels, "pruefe": pruefe, "sternstand": sternstand, "reel_format": fmt_heute}
+
+
+def veroeffentlichung(tag: date, zeiten: dict, mit_reels: bool = True) -> dict:
+    """Platz -> Zeitpunkt (Budapest/Wien) der Veroeffentlichung, aus den Posten-Einstellungen."""
+    plaetze = ("story", "post", "reel", "reel2") if mit_reels else ("story", "post")
+    return {k: ephemeris.lokal(tag, zeiten.get(k)) for k in plaetze if zeiten.get(k)}
+
+
+def pruefe_alle(posts: list[dict], pruefe, sprache: str, reel_format: str | None) -> dict[int, list[str]]:
+    """Befunde je Eintrag + Tages-Pruefung (gleiche Schlussfrage, gleiches Hauptzeichen, gleiches Sprichwort …)."""
+    for p in posts:
+        format_pruefung.fb_reparieren(p)
+    out = {i: pruefe(p) for i, p in enumerate(posts)}
+    for i, b in format_pruefung.tages_befunde(posts, sprache, reel_format).items():
+        out[i] = out.get(i, []) + b
+    return out
 
 
 def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | None = None,
@@ -1006,7 +1095,8 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
                                                                 a["themen_idee"], a["mit_reels"], a["pruefe"])
     # vier ausfuehrliche Eintraege + Denken: grosszuegiges Limit, damit nichts abgeschnitten wird
     posts = _aufbereiten(frage_json(system, frage, SCHEMA, effort="high", max_tokens=48000), sprache, thema["name"], mit_reels)
-    befunde = {i: pruefe(p) for i, p in enumerate(posts)}
+    alle = lambda ps: pruefe_alle(ps, pruefe, sprache, a["reel_format"])      # noqa: E731
+    befunde = alle(posts)
     anzahl = lambda bf: sum(1 for b in bf.values() if hart(b))      # noqa: E731
     if anzahl(befunde):
         hinweis = "\n".join(f"- {posts[i].get('art')}: {'; '.join(b)}" for i, b in befunde.items() if b)
@@ -1014,7 +1104,7 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
             system, frage + "\n\nDein erster Entwurf hatte diese Probleme, vermeide sie:\n" + hinweis,
             SCHEMA, effort="high", max_tokens=48000), sprache, thema["name"], mit_reels)
         if korrigiert:
-            neu = {i: pruefe(p) for i, p in enumerate(korrigiert)}
+            neu = alle(korrigiert)
             if anzahl(neu) <= anzahl(befunde):          # nur nehmen, wenn es nicht schlechter geworden ist
                 posts, befunde = korrigiert, neu
     if not posts:
@@ -1031,25 +1121,37 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
                 print(f"[Tagesplan] Nachbessern {sprache} {posts[i].get('art')}: {ex}", flush=True)
                 break
             if neu:
-                posts[i], befunde[i] = neu, pruefe(neu)
+                posts[i] = neu
+                befunde = alle(posts)
     # Muttersprachliches Lektorat (Standard: Ungarisch) -- danach Pruefung neu; bringt es einen harten Fehler
     # zurueck (z. B. die drei Zeichen aus dem Hook entfernt), gilt fuer diesen Eintrag die Fassung davor
     vorher = copy.deepcopy(posts)
-    if lektorat.pruefen(posts, sprache, himmel.als_text(info)):
-        for i, p in enumerate(posts):
-            b = pruefe(p)
-            if hart(b) and not hart(befunde[i]):
+    fakten = himmel.als_text(info) + ("\n\n" + a["sternstand"] if a.get("sternstand") else "")
+    if lektorat.pruefen(posts, sprache, fakten):
+        nachher = alle(posts)
+        for i in range(len(posts)):
+            if hart(nachher.get(i, [])) and not hart(befunde.get(i, [])):
                 posts[i] = vorher[i]
-            else:
-                befunde[i] = b
+        befunde = alle(posts)
     for p in posts:
         stil_pruefung.feinschliff(p, sprache)     # Gedankenstrich, „…”, Monate klein, passzol (sicher, ohne KI)
         fester_hook(p, sprache, tag)
+        format_pruefung.fb_reparieren(p)
+    befunde = alle(posts)                         # was im Content Studio steht, ist der Stand nach allen Schritten
     for i, p in enumerate(posts):
         p["_pruefung"] = befunde.get(i) or []
         p["_thema"] = thema["name"]
         p["_themen_idee"] = (themen_idee or {}).get("key")
     return posts
+
+
+def _aus_zeile(row: dict) -> dict:
+    """Gespeicherter Post -> Form, die die Pruefungen erwarten."""
+    meta = row.get("meta") or {}
+    return {"art": row.get("art"), "titel": row.get("titel") or "", "untertitel": row.get("untertitel") or "",
+            "text": row.get("text") or "", "hashtags": (row.get("hashtags") or "").split(),
+            "skript": row.get("skript") or {}, "_reel_nr": meta.get("reel_nr"), "_folien": meta.get("folien") or [],
+            "fb_beschreibung": meta.get("fb_beschreibung") or "", "musik_tipp": meta.get("musik_tipp") or ""}
 
 
 NEU_STAND: dict = {}           # post_id -> {"status": "laeuft"|"fertig"|"fehler", "fehler": ...}
@@ -1074,7 +1176,19 @@ def neu_schreiben(post_id: int) -> dict:
             "untertitel": row.get("untertitel") or "", "text": row.get("text") or "",
             "hashtags": (row.get("hashtags") or "").split(), "skript": row.get("skript") or {},
             "_reel_nr": meta.get("reel_nr"), "_bild_punkte": meta.get("bild_punkte") or [],
-            "_folien": meta.get("folien") or [], "_motiv": meta.get("motiv") or ""}
+            "_folien": meta.get("folien") or [], "_motiv": meta.get("motiv") or "",
+            "fb_beschreibung": meta.get("fb_beschreibung") or "", "musik_tipp": meta.get("musik_tipp") or ""}
+    # Tages-Pruefung gegen die anderen Eintraege dieses Tages (gleiches Sprichwort, gleiches Hauptzeichen …)
+    try:
+        andere = [_aus_zeile(q) for q in db.lade_posts(von=tag, bis=tag)
+                  if q.get("id") != post_id and q.get("sprache") == sprache and q.get("quelle") == "himmel"]
+    except Exception:  # noqa: BLE001
+        andere = []
+    pruefe_einzeln = a["pruefe"]
+
+    def mit_tag(p):
+        return pruefe_alle(andere + [p], pruefe_einzeln, sprache, a["reel_format"]).get(len(andere), [])
+    a = {**a, "pruefe": mit_tag}
     auftrag = ["Schreib diesen Eintrag KOMPLETT NEU mit neuem Inhalt und neuem Hook – gleiches Format und gleicher Platz, "
                "nach den Regeln WAS WIRKT und nur mit Ereignissen aus den HIMMELSDATEN (der bisherige Text gefiel nicht)."]
     neu = nachbessern(a["system"], a["frage"], post, auftrag, sprache, a["thema"]["name"])
@@ -1086,15 +1200,20 @@ def neu_schreiben(post_id: int) -> dict:
         if besser:
             neu, befunde = besser, a["pruefe"](besser)
     vorher = copy.deepcopy(neu)
-    if lektorat.pruefen([neu], sprache, himmel.als_text(info)) and hart(a["pruefe"](neu)) and not hart(befunde):
+    fakten = himmel.als_text(info) + ("\n\n" + a["sternstand"] if a.get("sternstand") else "")
+    if lektorat.pruefen([neu], sprache, fakten) and hart(a["pruefe"](neu)) and not hart(befunde):
         neu = vorher
     stil_pruefung.feinschliff(neu, sprache)
     fester_hook(neu, sprache, tag)
+    format_pruefung.fb_reparieren(neu)
     felder = {"titel": neu.get("titel") or row.get("titel"), "untertitel": neu.get("untertitel") or "",
               "text": neu.get("text") or "", "hashtags": " ".join(neu.get("hashtags") or []) if isinstance(neu.get("hashtags"), list)
               else (neu.get("hashtags") or ""), "skript": neu.get("skript") or row.get("skript") or {}}
     gespeichert = db.aendere_post(post_id, felder)
     db.setze_meta(post_id, "pruefung", a["pruefe"](neu))
+    for feld in ("fb_beschreibung", "musik_tipp"):
+        if str(neu.get(feld) or "").strip():
+            db.setze_meta(post_id, feld, str(neu[feld]).strip())
     if neu.get("_lektorat"):
         db.setze_meta(post_id, "lektorat", neu["_lektorat"])
     return gespeichert
@@ -1122,7 +1241,8 @@ NACHBESSERN_MAX = 2
 def hart(befunde: list[str]) -> bool:
     """Befunde, die einen neuen Versuch rechtfertigen (ohne das Posten zu blockieren, ausser redaktion.schwer)."""
     return redaktion.schwer(befunde) or redaktion.leer(befunde) or any(
-        x.startswith((TAGESZEIT, STIL, ZEICHEN_FEHLT, ZEICHEN_WIEDERHOLT, astro_pruefung.ASTRO)) for x in befunde)
+        x.startswith((TAGESZEIT, STIL, ZEICHEN_FEHLT, ZEICHEN_WIEDERHOLT, astro_pruefung.ASTRO, format_pruefung.FORMAT))
+        for x in befunde)
 
 
 def nachbessern(system: str, frage: str, post: dict, befunde: list[str], sprache: str, thema_name: str) -> dict | None:
@@ -1213,6 +1333,10 @@ def erstelle(sprache: str, *, tag: date | None = None, erzwingen: bool = False, 
             punkte = p.pop("_bild_punkte", [])
             if punkte:
                 meta["bild_punkte"] = punkte
+            for feld in ("fb_beschreibung", "musik_tipp"):       # Content Studio v2: eigene Felder im Editor
+                wert = str(p.pop(feld, "") or "").strip()
+                if wert:
+                    meta[feld] = wert
             folien = p.pop("_folien", [])
             if folien:
                 meta["folien"] = folien

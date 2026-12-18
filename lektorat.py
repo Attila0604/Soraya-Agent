@@ -165,6 +165,17 @@ _NEU_HINWEISE = {
         "only if the following lines also use ti, otherwise \"ma este meghitt lesz az otthonod\").\n"
         "- Hashtags: only real Hungarian words people actually search, correctly spelled compounds with accents "
         "(\"#estihangulat\" not \"#esthangulat\", \"#horoszkóp\", \"#csillagjegyek\", \"#asztrológia\"); keep the count.\n"
+        "Native final check (Content Studio v2, apply to every field incl. fb_beschreibung):\n"
+        "- After nouns use \"amely/amelyet\" (not \"ami/amit\"): \"a mondás, amelyet ma hallanod kell\".\n"
+        "- Appositions get a comma on BOTH sides: \"a Vénusz, a szerelem bolygója, most…\".\n"
+        "- Correct definite/indefinite conjugation; natural possessives (\"az első negyedet\", not \"az első negyedét\").\n"
+        "- Fixed idioms exactly (\"többet mond ezer szónál\", not \"ér\"); proverbs word for word.\n"
+        "- Logic: \"nem X miatt, hanem azért, mert…\"; one tense throughout; never \"talán\" with an imperative; "
+        "the turn comes AFTER the darkest day (solstice), not before.\n"
+        "- Plurals \"Szüzek/Szüzeknek\" (never \"Szűzök\"); compounds written together (\"középutat\", \"bankkártyaadat\").\n"
+        "- Month names lowercase mid-sentence; dash \"–\"; quotes „…”; no word repeated in two consecutive lines.\n"
+        "- The Moon is never a \"bolygó\" (\"a Hold\", \"égitest\"); \"barátnő\" only if clearly women only – else \"barát\".\n"
+        "- Keep the zodiac sign at the very start of the hook and keep fb_beschreibung within 200 characters including hashtags.\n"
         "Return every post with all fields, in the same order."
     ),
 }
@@ -183,9 +194,10 @@ _NEU_SCHEMA = {
                 "type": "object", "properties": {"titel": {"type": "string"}, "text": {"type": "string"}},
                 "required": ["titel", "text"], "additionalProperties": False}},
             "hashtags": {"type": "array", "items": {"type": "string"}},
+            "fb_beschreibung": {"type": "string"},
         },
         "required": ["titel", "untertitel", "text", "hook", "schluss", "einblendungen", "szenen", "bild_punkte", "folien",
-                     "hashtags"],
+                     "hashtags", "fb_beschreibung"],
         "additionalProperties": False}}},
     "required": ["posts"],
     "additionalProperties": False,
@@ -211,7 +223,7 @@ def _eingabe(p: dict) -> dict:
             "einblendungen": list(sk.get("einblendungen") or []), "szenen": list(sk.get("szenen") or []),
             "bild_punkte": list(p.get("_bild_punkte") or []),
             "folien": [{"titel": f.get("titel") or "", "text": f.get("text") or ""} for f in (p.get("_folien") or [])],
-            "hashtags": _hashtags(p)}
+            "hashtags": _hashtags(p), "fb_beschreibung": p.get("fb_beschreibung") or ""}
 
 
 def _kurz(t) -> str:
@@ -237,7 +249,7 @@ def _setze(p: dict, n: dict) -> list[str]:
             return None
         return w
 
-    for feld in ("titel", "untertitel", "text"):
+    for feld in ("titel", "untertitel", "text", "fb_beschreibung"):
         w = neu_wert(feld)
         if w is not None:
             geaendert.append(f"{_kurz(p[feld])} → {_kurz(w)}")
