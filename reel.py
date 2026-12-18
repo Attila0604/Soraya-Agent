@@ -67,7 +67,10 @@ def texte(post: dict) -> tuple[list[str], str]:
         # Rad/Raster: Hook + genau die 12 Zeichen-Zeilen. Zusaetzliche Zeilen (z. B. eine Frage oder der Titel als
         # Einblendung) drueckten frueher die Fische hinten aus dem Video (30.11.: "A heted egy szóban" ohne Halak)
         zeichen = [t for t in zeilen[1:] if medien.zeichen_aus_text(t) is not None][:12]
-        return zeilen[:1] + zeichen, (sk.get("schluss") or "").strip()
+        # v2 (18.12.): nach den 12 Zeichen darf EINE Abschlusszeile kommen („Melyik üzenet talált a szívedbe? ✨“)
+        letzte = max((i for i, t in enumerate(zeilen) if i and medien.zeichen_aus_text(t) is not None), default=0)
+        abschluss = [t for t in zeilen[letzte + 1:] if medien.zeichen_aus_text(t) is None][:1] if len(zeichen) == 12 else []
+        return zeilen[:1] + zeichen + abschluss, (sk.get("schluss") or "").strip()
     return zeilen[:5], (sk.get("schluss") or "").strip()
 
 

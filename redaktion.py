@@ -150,35 +150,35 @@ KOMMENTAR_FRAGEN = {
     # Echte Fragen statt „Schreib ein ❤️“ (Facebook bestraft solche Koeder, Auftrag Attila 09.12.); die mit
     # Sternzeichen-Frage (Index 0 und 1) nur bei Posts fuer mehrere Zeichen
     "de": ["Welches Zeichen bist du – und erkennst du dich wieder? 👇",
-           "Welchem Zeichen würdest du das heute schicken?",
+           "Was davon passt heute am besten zu dir?",
            "Was würdest du heute anfangen, wenn es nicht perfekt sein müsste?",
            "Was gibst du zu billig her – Zeit, Kraft oder Geduld?",
            "Was hilft dir, wenn ein Tag schwer wird?",
            "Was möchtest du dir heute erlauben?"],
     "en": ["Which sign are you – and does this sound like you? 👇",
-           "Which sign would you send this to today?",
+           "Which part of this fits you best today?",
            "What would you start today if it didn't have to be perfect?",
            "What do you give away too cheaply – time, energy or patience?",
            "What helps you when a day gets heavy?",
            "What would you like to allow yourself today?"],
     "hu": ["Te melyik jegy vagy – és ráismersz magadra? 👇",
-           "Melyik jegynek küldenéd el ezt ma?",
+           "Neked mi ebből a legismerősebb?",
            "Mibe kezdenél bele ma, ha nem kellene tökéletesnek lennie?",
            "Te mit adsz túl olcsón – az idődet, az erődet vagy a türelmedet?",
            "Neked mi segít, amikor nehéz egy nap?",
            "Mit engednél meg ma magadnak?"],
     "it": ["Di che segno sei – e ti ci ritrovi? 👇",
-           "A quale segno lo manderesti oggi?",
+           "Quale parte ti somiglia di più oggi?",
            "Cosa inizieresti oggi, se non dovesse essere perfetto?",
            "Cosa regali troppo a buon mercato – tempo, energia o pazienza?",
            "Cosa ti aiuta quando una giornata pesa?",
            "Cosa vorresti concederti oggi?"],
 }
 # beim Format "Mitmachen" mit Antwortmoeglichkeiten im Bild (Umfrage A/B/C)
-KOMMENTAR_UMFRAGE = {"de": ("{abc}? Schreib deinen Buchstaben in die Kommentare 👇", "oder"),
-                     "en": ("{abc}? Tell me your letter below 👇", "or"),
-                     "hu": ("{abc}? Írd meg a betűdet kommentben 👇", "vagy"),
-                     "it": ("{abc}? Scrivi la tua lettera nei commenti 👇", "o")}
+KOMMENTAR_UMFRAGE = {"de": ("Was passt eher zu dir – {abc}?", "oder"),
+                     "en": ("Which is more you – {abc}?", "or"),
+                     "hu": ("Neked melyik áll közelebb – {abc}?", "vagy"),
+                     "it": ("Quale ti somiglia di più – {abc}?", "o")}
 BIO = re.compile(r"\bbio\b|bióban|Regisztráció|Google Play", re.IGNORECASE)
 # Woran man eine Aufforderung zum Kommentieren erkennt (in allen vier Sprachen)
 _KOMMENTAR = re.compile(
@@ -283,7 +283,7 @@ def pruefe_post(post: dict, sprache: str) -> list[str]:
             befunde.append(f"{LEERER_HOOK} im Video („{sk.get('hook')}“): kündigt nur an – sag konkret, was die Zeichen "
                            "heute fühlen oder erleben")
         ein = list(sk.get("einblendungen") or [])
-        if not 2 <= len(ein) <= 4:
+        if not 2 <= len(ein) <= 4 and not 12 <= len(ein) <= 13:     # 12-Zeichen-Reel: 12 Zeichen (+ Abschlusszeile)
             befunde.append("Reel braucht 2 bis 4 Einblendungen")
         if any(_woerter(e) > 10 for e in ein):
             befunde.append("Einblendung zu lang (max. 10 Wörter)")

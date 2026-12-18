@@ -1857,6 +1857,8 @@ function bearbeitenDialog(p){
     <div class="feld"><label for="eTags">Hashtags</label><input id="eTags" value="${esc(p.hashtags || '')}"></div>
     ${p.art === 'reel' ? `<div class="feld"><label for="eHook">Reel: erste Zeile (Hook)</label><input id="eHook" value="${esc((p.skript || {}).hook || '')}"></div>
     <div class="feld"><label for="eZeilen">Reel: Texte im Video (eine Zeile je Einblendung)</label><textarea id="eZeilen" rows="5">${esc(((p.skript || {}).einblendungen || []).join('\n'))}</textarea></div>` : ''}
+    ${p.art !== 'story' ? `<div class="feld"><label for="eFb">FB-Beschreibung (höchstens 200 Zeichen inkl. Hashtags) · <span id="eFbZahl"></span></label><textarea id="eFb" rows="3">${esc((p.meta || {}).fb_beschreibung || '')}</textarea></div>
+    <div class="feld"><label for="eMusik">Musik-Tipp (Suchbegriff für die Facebook-Musikbibliothek)</label><input id="eMusik" value="${esc((p.meta || {}).musik_tipp || '')}"></div>` : ''}
     <div class="fehlerbox hide" id="eFehler" role="alert"></div>
     <div class="row" style="margin-top:16px"><button id="eSpeichern">Speichern</button>
       <button class="ghost" id="eAbbrechen">Abbrechen</button>
@@ -1865,6 +1867,11 @@ function bearbeitenDialog(p){
       <button class="ghost gefahr" id="eLoeschen" style="margin-left:auto">Post löschen</button></div>`;
   d.showModal();
   $('eAbbrechen').onclick = () => d.close();
+  if($('eFb')){                       // Zeichen zaehlen wie der Server (len inkl. Hashtags)
+    const zaehle = () => { const n = [...$('eFb').value.trim()].length; $('eFbZahl').textContent = n + ' / 200';
+                           $('eFbZahl').style.color = n > 200 ? 'var(--rot, #c0392b)' : ''; };
+    $('eFb').addEventListener('input', zaehle); zaehle();
+  }
   if($('eVideo')) $('eVideo').onclick = () => { d.close(); videoDialog(p); };
   if($('eNeu')) $('eNeu').onclick = async () => {
     if(!confirm('Nur diesen Eintrag mit den neuen Regeln komplett neu schreiben? Die anderen Posts bleiben. (ca. 0,10 $)')) return;
@@ -1889,6 +1896,12 @@ function bearbeitenDialog(p){
     try{
       const neu = {titel: $('eTitel').value.trim(), untertitel: $('eUnter').value.trim(),
                    text: $('eText').value, hashtags: $('eTags').value.trim()};
+      if($('eFb')){
+        const fb = $('eFb').value.trim(), musik = $('eMusik').value.trim(), m = p.meta || {};
+        if([...fb].length > 200) throw new Error('Die FB-Beschreibung hat ' + [...fb].length + ' Zeichen – höchstens 200.');
+        if(fb !== (m.fb_beschreibung || '')) neu.fb_beschreibung = fb;
+        if(musik !== (m.musik_tipp || '')) neu.musik_tipp = musik;
+      }
       if($('eZeilen')){            // Reel-Texte nur speichern, wenn sie wirklich geaendert wurden
         const alt = p.skript || {}, hook = $('eHook').value.trim(),
               zeilen = $('eZeilen').value.split('\n').map(z => z.trim()).filter(Boolean);
@@ -2052,10 +2065,15 @@ function videoDialog(p){
       ${p.status !== 'gepostet' ? '<button class="ghost hide" id="vAnders" title="Ein anderes passendes echtes Video als Hintergrund – das Video wird neu erstellt">🔄 Anderes Video</button>' : ''}
       <button class="ghost" id="vZu">Schließen</button></div>
     ${playlistVon(p) ? `<p class="note">Playlist beim Hochladen: <b>${esc(playlistVon(p))}</b></p>` : ''}
+    ${(p.meta || {}).fb_beschreibung ? `<div class="feld"><label>FB-Beschreibung (${[...p.meta.fb_beschreibung].length} Zeichen)</label>
+      <p class="note" style="white-space:pre-line">${esc(p.meta.fb_beschreibung)}</p>
+      <button class="ghost" id="vFbKopie">Beschreibung kopieren</button></div>` : ''}
+    ${(p.meta || {}).musik_tipp ? `<p class="note">Musik-Tipp (in der Facebook-Musikbibliothek suchen): <b>${esc(p.meta.musik_tipp)}</b></p>` : ''}
     <p class="note">15–30 Sekunden mit lizenzfreier Musik. „Ohne Musik“: gleiches Video mit stiller Tonspur – zum selbst Hochladen mit eigenem Sound.<span class="rest" hidden> 1080×1920. In Instagram/TikTok kannst du sie beim Posten durch einen Trend-Sound ersetzen.</span></p>`;
   d.showModal();
   d.addEventListener('close', () => clearTimeout(videoTimer), {once: true});
   $('vZu').onclick = () => d.close();
+  if($('vFbKopie')) $('vFbKopie').onclick = () => kopiere($('vFbKopie'), p.meta.fb_beschreibung);
   const fertig = () => {
     $('vBox').innerHTML = `<video id="vVideo" controls playsinline src="/medien/${p.id}/video?t=${Date.now()}"></video>`;
     $('vLaden').href = `/medien/${p.id}/video?download=1`;

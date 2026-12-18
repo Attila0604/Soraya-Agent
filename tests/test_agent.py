@@ -53,6 +53,14 @@ EN_TEXT = ("Feeling everything a little louder today? The Moon moves through Sco
 
 
 def tagesplan_antwort(sprache="de"):
+    a = _tagesplan_antwort(sprache)
+    for p in a["posts"]:          # Content Studio v2: FB-Beschreibung und Musik-Tipp (Story leer)
+        p.setdefault("fb_beschreibung", "" if p["art"] == "story" else "Skorpion, heute trifft alles tiefer. #soraya #astrologie #horoskop")
+        p.setdefault("musik_tipp", "" if p["art"] == "story" else "calm piano")
+    return a
+
+
+def _tagesplan_antwort(sprache="de"):
     return {"thema": "Vollmond naht", "posts": [
         {"art": "post", "platform": "instagram", "titel": f"Vollmond {sprache}", "untertitel": "U",
          "text": EN_TEXT if sprache == "en" else FEED_TEXT,
@@ -1851,8 +1859,11 @@ def _vier_eintraege(sprache="en"):
                        "text": "Scorpio, Cancer, Pisces: today hits different.", "hashtags": TAGS[:4], "bild_punkte": [],
                        "folien": [],
                        "skript": {"hook": "Scorpio, Cancer, Pisces: it hits first", "szenen": ["S1", "S2"],
-                                  "einblendungen": ["Scorpio: says it out loud", "Pisces: finally rests"],
-                                  "schluss": "Which one are you?"}})
+                                  "einblendungen": ["Scorpio: says it out loud", "Cancer: calls home",
+                                                    "Pisces: finally rests"],
+                                  "schluss": "Which one are you?"},
+                       "fb_beschreibung": "Scorpio, Cancer, Pisces: it hits first. #soraya #astrology #horoscope",
+                       "musik_tipp": "dreamy ambient"})
     return d
 
 
@@ -1922,8 +1933,8 @@ def test_kommentar_frage_vier_sprachen():
     assert redaktion.mit_kommentar_frage("Hook. Welches Zeichen bist du?", "de") == "Hook. Welches Zeichen bist du?"
     assert redaktion.mit_kommentar_frage("Bist du müde?", "de", "z") != "Bist du müde?"
     # Mitmachen mit A/B/C im Bild: nach dem Buchstaben fragen
-    assert redaktion.kommentar_frage("hu", antworten=3) == "A, B vagy C? Írd meg a betűdet kommentben 👇"
-    assert redaktion.kommentar_frage("it", antworten=2).startswith("A o B?")
+    assert redaktion.kommentar_frage("hu", antworten=3) == "Neked melyik áll közelebb – A, B vagy C?"   # v2: kein Kommando
+    assert redaktion.kommentar_frage("it", antworten=2).endswith("A o B?")
     # Qualitaetspruefung: Hinweis, kein schwerer Befund
     b = redaktion.pruefe_post({"art": "reel", "titel": "T", "text": "Only one line here.", "hashtags": TAGS,
                                "skript": {"hook": "H", "einblendungen": ["a", "b"]}}, "en")
@@ -1941,11 +1952,11 @@ def test_kommentar_frage_beim_posten(monkeypatch):
     # Hook, Text, die Frage, Speichern, Hashtags -- ohne Link-Hinweis
     assert teile[0].startswith("La Luna è in Scorpione.") and "link in bio" not in ig.lower() and "@soraya" not in ig
     # nur noch Hook + Frage (+ Speichern), hoechstens 200 Zeichen ohne Hashtags
-    assert teile[1] == "A, B o C? Scrivi la tua lettera nei commenti 👇" and teile[2].startswith("🔖 Salvalo per dopo")
+    assert teile[1].rstrip(" 👇") == "Quale ti somiglia di più – A, B o C?" and teile[2].startswith("🔖 Salvalo per dopo")
     assert len("\n\n".join(teile[:-1])) <= 200
     assert teile[-1] == "#scorpione #soraya #astrologia #luna #oroscopo"     # Sternzeichen zuerst + Such-Hashtags
     fb = posten.text_fuer(p, "facebook")
-    assert fb.count("Scrivi la tua lettera") == 1 and "http" not in fb and "link in cima" not in fb
+    assert fb.count("Quale ti somiglia") == 1 and "http" not in fb and "link in cima" not in fb
     assert "link in bio" not in fb.lower() and "qui sotto" not in fb and fb.split("\n\n")[0].startswith("La Luna è in Scorpione.")
     story = {**p, "art": "story", "text": "Come dormi? Rispondi con 🌙", "meta": {}}
     assert "commenti" not in posten.text_fuer(story, "instagram")
@@ -3443,7 +3454,7 @@ def test_rad_reel_behaelt_alle_zwoelf_zeichen():
     p = {"meta": {"reel_nr": 2, "reel_format": "woche"},
          "skript": {"hook": "A heted egy szóban", "einblendungen": ["A heted egy szóban – 4. rész"] + z + ["Passzol? Írd meg"]}}
     zeilen, _ = reel.texte(p)
-    assert zeilen == ["A heted egy szóban"] + z
+    assert zeilen == ["A heted egy szóban"] + z + ["Passzol? Írd meg"]       # v2: eine Abschlusszeile nach den 12
 
 
 def test_stock_nimmt_mittlere_datei_und_lenkt_grosse_um(monkeypatch):
@@ -3577,7 +3588,7 @@ def test_hashtags_soraya_und_cta_jeden_zweiten_tag():
     assert "#soraya" in tags and 3 <= len(tags) <= 5 and not any("tiktok" in t or "holdfázis" in t for t in tags)
     assert "#holdfázis" in posten.seo_tags({**q, "text": "Ma telihold van.\n\nx"}, "facebook")
     tage = [date(2026, 12, d) for d in range(10, 16)]
-    assert sum(tagesplan.cta_heute(t) for t in tage) == 3
+    assert sum(tagesplan.cta_heute(t) for t in tage) == 2          # v2: nur jeden dritten Tag
     assert "Regisztráció" in tagesplan.cta_regel("hu", next(t for t in tage if tagesplan.cta_heute(t)))
     from redaktion import kommentar_frage
     assert all("jegy" not in kommentar_frage("hu", str(k), 0, ein_zeichen=True) for k in range(30))
@@ -3749,3 +3760,159 @@ def test_wochen_rad_jedes_zeichen_lesbar_lang():
     assert all(abs((b - a) - reel.WOCHE_JE_ZEICHEN) < 1e-6 for a, b in plan[1:])   # jedes Zeichen gleich lang
     schnell, _, _ = reel.zeitplan(zeilen, kurz=True)
     assert plan[-1][1] > schnell[-1][1]                                             # langsamer als das Stopp-Spiel
+
+
+# ---------------------------------------------------------------- Content Studio v2 (18.12.2026)
+def test_v2_sternstand_referenzdaten():
+    """Nachgerechnet mit Swiss Ephemeris (Moshier), Ortszeit Budapest -- die Daten aus dem Auftrag."""
+    import ephemeris
+    von = ephemeris.lokal(date(2026, 12, 8), "00:00")
+    e = ephemeris.ereignisse(von, von + timedelta(days=18))
+
+    def wann(pred):
+        return next(x["zeit"] for x in e if pred(x))
+    assert wann(lambda x: x["art"] == "phase" and x["text"] == "Neumond").strftime("%d.%m. %H") == "09.12. 01"
+    assert wann(lambda x: x["art"] == "station" and x["planet"] == "Neptune").strftime("%d.%m. %H") == "12.12. 23"
+    jup = next(x for x in e if x["art"] == "station" and x["planet"] == "Jupiter")
+    assert jup["zeit"].strftime("%d.%m. %H") == "13.12. 01" and jup["richtung"] == "rückläufig" and jup["zeichen"] == "Leo"
+    assert wann(lambda x: x["art"] == "phase" and "Erstes Viertel" in x["text"]).strftime("%d.%m. %H:%M") == "17.12. 06:42"
+    widder = wann(lambda x: x["art"] == "ingress" and x["planet"] == "Moon" and x["zeichen"] == "Ari")
+    assert widder.strftime("%d.%m.") == "17.12." and 15 <= widder.hour <= 16
+    assert wann(lambda x: x["art"] == "mond_konj" and x["planet"] == "Saturn").strftime("%d.%m. %H:%M") == "18.12. 06:20"
+    sonne = wann(lambda x: x["art"] == "ingress" and x["planet"] == "Sun")
+    assert sonne.strftime("%d.%m. %H") == "21.12. 21"
+    assert wann(lambda x: x["art"] == "phase" and x["text"] == "Vollmond").strftime("%d.%m.") == "24.12."
+    # Mondzeichen zur Uhrzeit: 17.12. morgens noch Fische, abends Widder
+    assert ephemeris.stand(ephemeris.lokal(date(2026, 12, 17), "09:00"))["Moon"]["zeichen"] == "Pis"
+    assert ephemeris.stand(ephemeris.lokal(date(2026, 12, 17), "19:00"))["Moon"]["zeichen"] == "Ari"
+    assert all(a["orb"] <= (8 if "Moon" in (a["a"], a["b"]) else 6) for a in ephemeris.aspekte(widder))
+    t = ephemeris.text({"reel": ephemeris.lokal(date(2026, 12, 21), "05:00")}, "hu")
+    assert "STERNSTAND ZUR VERÖFFENTLICHUNG" in t and "Mond in" in t and "Nap wechselt in Bak" in t
+
+
+def test_v2_sternstand_pruefung():
+    import ephemeris
+    dt = ephemeris.lokal(date(2026, 12, 22), "12:00")
+    mond = ephemeris._z(ephemeris.stand(dt)["Moon"]["zeichen"], "hu")
+    falsch = "Skorpió" if mond != "Skorpió" else "Kos"
+    p = {"art": "post", "text": f"Halak, a Hold ma a {falsch}ban jár."}
+    assert any("steht der Mond in" in b for b in ephemeris.befunde(p, dt, "hu"))
+    p = {"art": "post", "text": f"Halak, a Hold, a szíved csillaga, ma a {falsch}ban jár."}      # Einschub mit Kommas
+    assert any("steht der Mond in" in b for b in ephemeris.befunde(p, dt, "hu"))
+    p = {"art": "post", "text": "Halak, a Hold, a legközelebbi bolygó ma veled van."}
+    assert any("kein Planet" in b for b in ephemeris.befunde(p, dt, "hu"))
+    assert ephemeris.befunde({"art": "post", "text": "Halak, ma jó napod lesz."}, dt, "hu") == []
+    assert ephemeris.befunde(p, dt, "de") == []
+
+
+def test_v2_hagyomany():
+    import hagyomany
+    z = hagyomany.zuteilung(date(2026, 12, 21))
+    werte = [v["key"] for v in z.values()]
+    assert len(werte) == len(set(werte)) == 4                                # jedes nur einmal am Tag
+    assert "Szent Tamás" in hagyomany.text(date(2026, 12, 21)) or "Tamás" in str(z)
+    gut = {"art": "post", "text": "Bak, „Lassan járj, tovább érsz” – ma különösen igaz.", "hashtags": "#soraya #bak #horoszkóp #asztrológia"}
+    assert hagyomany.befunde(gut, "hu") == []
+    assert any("keine ungarische Tradition" in b for b in hagyomany.befunde({"art": "post", "text": "Bak, szép nap."}, "hu"))
+    assert any("zu wenig bekannt" in b for b in hagyomany.befunde({"art": "post", "text": "Bak, A jó szó fél egészség."}, "hu"))
+    assert any("kein Sprichwort aus der Liste" in b for b in hagyomany.befunde(
+        {"art": "post", "text": "Bak, van egy régi magyar mondás: „A hegy sosem siet”."}, "hu"))
+    brauch = {"art": "post", "text": "Bak, a Luca-napi búza már zöldell.", "hashtags": "#soraya #bak #luca #horoszkóp"}
+    assert any("#hagyomány" in b for b in hagyomany.befunde(brauch, "hu"))
+    assert hagyomany.tages_befunde([gut, dict(gut)]) == {1: [hagyomany.tages_befunde([gut, dict(gut)])[1][0]]}
+    assert hagyomany.befunde({"art": "story", "text": "x"}, "hu") == [] and hagyomany.befunde(gut, "de") == []
+
+
+def _v2_reel(**kw):
+    p = {"art": "reel", "titel": "Az alma, amely hazavezet", "untertitel": "Egy régi karácsonyi szokás",
+         "text": "Rák, tudtad, hogy egyetlen alma hazavezethet?\n\nRégen …\n\nNálatok melyik családi szokás a legkedvesebb?",
+         "hashtags": ["#soraya", "#rák", "#hagyomány", "#karácsony"],
+         "skript": {"hook": "Rák, tudtad, hogy egyetlen alma hazavezethet?",
+                    "einblendungen": ["Régen karácsonykor egy almát annyi szeletre vágtak, ahányan a családban voltak",
+                                      "Aki evett belőle, úgy hitték, bárhol jár, mindig hazatalál",
+                                      "Rák, ma a Hold is veled van – a szíved is hazatalál ✨"]},
+         "fb_beschreibung": "Rák, egy régi karácsonyi szokás szerint egyetlen alma is hazavezethet. Tudod, hogyan? 🍎 "
+                            "#soraya #rák #hagyomány #karácsony",
+         "musik_tipp": "christmas magic"}
+    p.update(kw)
+    return p
+
+
+def test_v2_format_beispiel_aus_dem_auftrag_ist_sauber():
+    import format_pruefung as fp
+    p = _v2_reel()
+    b = fp.befunde(p, "hu", None, False)
+    assert not tagesplan.hart(b) and len(p["fb_beschreibung"]) <= 200           # „hazatalál“-Echo nur als Hinweis
+    import hagyomany
+    assert hagyomany.befunde(p, "hu") == []
+
+
+def test_v2_format_befunde():
+    import format_pruefung as fp
+    b = lambda **kw: " | ".join(fp.befunde(_v2_reel(**kw), "hu", None, False))     # noqa: E731
+    assert "FB-Beschreibung hat 2" in b(fb_beschreibung="Rák, " + "x" * 200 + " #soraya #rák #hold")
+    assert "ohne #soraya" in b(fb_beschreibung="Rák, szép. #rák #hold #ég")
+    assert "Hashtags – genau 4 bis 5" in b(hashtags=["#soraya", "#rák"])
+    assert "nennt kein Sternzeichen" in b(skript={**_v2_reel()["skript"], "hook": "Van egy barátnőd, aki mindig ott van?"})
+    assert "barátnő" in b(text="Rák, a barátnőd ma hív.\n\nKi az?")
+    assert "Köder" in b(text="Rák, ez neked szól.\n\nJelöld meg a barátodat!")
+    assert "Köder" in b(text="Rák, igaz?\n\nÍrd meg: ✅ vagy ❌")
+    assert "Köder" in b(text="Rák, igaz?\n\nOszd meg, ha egyetértesz!")
+    assert "Einblendungen – genau 3" in b(skript={**_v2_reel()["skript"], "einblendungen": ["Rák: egy", "kettő"]})
+    assert "Musik-Tipp fehlt" in b(musik_tipp="")
+    assert "Link" in b(text="Rák, nézd meg: www.soraya.hu")
+    app = "Hogy a te jegyed mit árul el, azt a Soraya appban megnézheted. Ingyenes: regisztrálj …"
+    post = {**_v2_reel(text="Rák, egyet kivéve…\n\n" + app), "art": "post"}
+    assert any("App-Hinweis heute nicht" in x for x in fp.befunde(post, "hu", None, False))
+    assert not any("App-Hinweis" in x for x in fp.befunde(post, "hu", None, True))
+    # 12-Zeichen-Reel: 12 + Abschlusszeile, keine gleichen Satzanfaenge
+    zw = [f"{z}: {w} ma" for z, w in zip(fp.ZEICHEN_HU, ["Lépj", "Pihenj", "Kérdezz", "Ölelj", "Ragyogj", "Rendezz",
+                                                          "Válassz", "Mondd", "Indulj", "Építs", "Álmodj", "Érezz"])]
+    stopp = _v2_reel(skript={"hook": "Állj meg a csillagjegyednél", "einblendungen": zw}, _reel_nr=2)
+    assert any("13 Zeilen" in x for x in fp.befunde(stopp, "hu", "stopp", False))
+    stopp["skript"]["einblendungen"] = zw + ["Melyik üzenet talált a szívedbe? ✨"]
+    assert not any("13 Zeilen" in x or "Satzanfang" in x for x in fp.befunde(stopp, "hu", "stopp", False))
+    stopp["skript"]["einblendungen"] = [zw[0].replace("Lépj", "Pihenj")] + zw[1:] + ["Melyik üzenet talált a szívedbe? ✨"]
+    assert any("beginnen mehrere Zeichen gleich" in x for x in fp.befunde(stopp, "hu", "stopp", False))
+
+
+def test_v2_fb_reparieren():
+    import format_pruefung as fp
+    p = {"fb_beschreibung": "Rák, egy alma hazavezet. " + "x" * 120 + " #rák #hagyomány #karácsony #advent #tél #ünnep"}
+    assert fp.fb_reparieren(p)
+    assert len(p["fb_beschreibung"]) <= 200 and "#soraya" in p["fb_beschreibung"]
+    assert 3 <= len(fp._HASHTAG.findall(p["fb_beschreibung"])) <= 5
+
+
+def test_v2_tages_befunde():
+    import format_pruefung as fp
+    a = _v2_reel()
+    b = _v2_reel(text="Rák, az éjszaka valamit üzent neked…\n\nMás.\n\nNálatok melyik családi szokás a legkedvesebb?",
+                 skript={"hook": "Rák, az éjszaka valamit üzent neked…", "einblendungen": ["Egy", "Kettő", "Három"]})
+    out = fp.tages_befunde([a, b], "hu")
+    texte = " | ".join(out.get(1, []))
+    assert "Hauptzeichen" in texte and "Schlussfrage" in texte and 0 not in out
+    assert fp.zeichen_in("Kosok, Bikák és a Halaknak szóló üzenet; haladj tovább") == ["Kos", "Bika", "Halak"]
+
+
+def test_v2_schema_und_meta(frische_db):
+    item = tagesplan.SCHEMA["properties"]["posts"]["items"]
+    assert {"fb_beschreibung", "musik_tipp"} <= set(item["required"])
+    tagesplan.erstelle("de")
+    reel_ = next(p for p in db.lade_posts(von=HEUTE, bis=HEUTE) if p["art"] == "reel")
+    assert reel_["meta"]["musik_tipp"] == "calm piano" and "#soraya" in reel_["meta"]["fb_beschreibung"]
+    r = client.patch(f"/content/{reel_['id']}", json={"fb_beschreibung": "Neu #soraya #a #b", "musik_tipp": "winter tale"},
+                     headers=AUTH).json()["post"]
+    assert r["meta"]["fb_beschreibung"] == "Neu #soraya #a #b" and r["meta"]["musik_tipp"] == "winter tale"
+    assert tagesplan.hart(["Format: FB-Beschreibung fehlt"])
+
+
+def test_v2_ungarischer_auftrag_hat_sternstand_und_tradition(monkeypatch):
+    monkeypatch.setattr(tagesplan, "_posten_zeiten", lambda: {"story": "09:00", "post": "12:00", "reel": "05:00", "reel2": "16:00"})
+    info = himmel.aufbereiten(SKY, date(2026, 12, 21), "hu")
+    a = tagesplan._auftrag(info, "hu", [])
+    assert "CONTENT STUDIO v2" in a["system"] and "HOOK-FORMEL" in a["system"]
+    assert "UNGARISCHE TRADITION" in a["frage"] and "STERNSTAND ZUR VERÖFFENTLICHUNG" in a["frage"]
+    assert "21.12. 05:00" in a["frage"]
+    de = tagesplan._auftrag(himmel.aufbereiten(SKY, date(2026, 12, 21), "de"), "de", [])
+    assert "CONTENT STUDIO v2" not in de["system"] and "UNGARISCHE TRADITION" not in de["frage"]

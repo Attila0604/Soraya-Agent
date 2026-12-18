@@ -123,6 +123,8 @@ class PostAenderung(BaseModel):
     platform: Optional[str] = None
     geplant_fuer: Optional[date] = None
     skript: Optional[dict] = None
+    fb_beschreibung: Optional[str] = None      # Content Studio v2: im meta gespeichert
+    musik_tipp: Optional[str] = None
 
 
 class TagesplanAnfrage(BaseModel):
@@ -288,12 +290,19 @@ def content_aendern(post_id: int, aenderung: PostAenderung):
     try:
         felder = aenderung.model_dump(exclude_unset=True)
         print(f"[Bearbeiten] Post {post_id}: {', '.join(sorted(felder))}", flush=True)
-        zeile = aendere_post(post_id, felder)
+        meta_felder = {k: (felder.pop(k) or "").strip() for k in ("fb_beschreibung", "musik_tipp") if k in felder}
+        if meta_felder and not lade_post(post_id):
+            raise HTTPException(status_code=404, detail="Post nicht gefunden.")
+        for k, v in meta_felder.items():
+            setze_meta(post_id, k, v)
+        zeile = aendere_post(post_id, felder) if felder or not meta_felder else lade_post(post_id)
         # nach dem Bearbeiten neu pruefen (Befunde sperren das automatische Posten bis zur Freigabe)
         if zeile and zeile.get("quelle") == "himmel" and (zeile.get("meta") or {}).get("pruefung") is not None:
             befunde = redaktion.pruefe_post(zeile, zeile.get("sprache") or "de")
             setze_meta(post_id, "pruefung", befunde)
             zeile["meta"] = {**(zeile.get("meta") or {}), "pruefung": befunde}
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
