@@ -140,6 +140,15 @@ def grund_text(g: str) -> str:
     return _GRUND.get(g, g)
 
 
+def mondtag(info: dict) -> str | None:
+    """"full_moon"/"new_moon", wenn der exakte Voll- bzw. Neumond auf diesen Tag fällt, sonst None."""
+    e = info.get("ereignisse") or {}
+    for x in e.get("phasen") or []:
+        if x.get("phase") in ("new_moon", "full_moon") and str(x.get("exakt") or "")[:10] == str(info.get("datum") or ""):
+            return x["phase"]
+    return None
+
+
 def _phase_genau(info: dict) -> str:
     """Mondphase ehrlich benannt: "Neumond" nur am Tag des exakten Neumonds (die Engine nennt auch den Tag danach
     noch "Neumond" -- daraus wurde im Text "ma újhold van")."""

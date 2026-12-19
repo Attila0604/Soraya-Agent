@@ -1015,6 +1015,24 @@ def cta_regel(sprache: str, tag: date) -> str:
             "traurigen Themen (Trauer, Krankheit, Einsamkeit); dann ohne Hinweis.")
 
 
+# Voll-/Neumond: sanfte Emoji-Einladung erlaubt (Wunsch Attila 19.12.: laut Meta-Seitenassistent brachte „Írj egy 🌕-t“
+# beim Telihold-Reel vom 24.11. 342 Kommentare). Nur an diesen Tagen, an allen anderen bleibt die echte Schlussfrage.
+MOND_EMOJI = {
+    "hu": {"full_moon": "Ha érzed a telihold erejét, írj egy 🌕-t", "new_moon": "Ha te is új kezdetre vágysz, írj egy 🌑-t"},
+    "de": {"full_moon": "Spürst du die Kraft des Vollmonds? Schreib ein 🌕", "new_moon": "Bereit für einen Neubeginn? Schreib ein 🌑"},
+    "en": {"full_moon": "Feel the full moon's pull? Drop a 🌕", "new_moon": "Ready for a fresh start? Drop a 🌑"},
+    "it": {"full_moon": "Senti la forza della luna piena? Scrivi un 🌕", "new_moon": "Pronta a ricominciare? Scrivi un 🌑"},
+}
+
+
+def mond_emoji_text(mond: str, sprache: str) -> str:
+    bsp = MOND_EMOJI.get(norm(sprache), MOND_EMOJI["en"])[mond]
+    name = "Vollmond" if mond == "full_moon" else "Neumond"
+    return (f"AUSNAHME HEUTE ({name}): Bei den Reels (Post-Text) und beim Feed-Post darf die Schlussfrage statt einer offenen "
+            f"Frage eine sanfte Einladung mit einem Mond-Emoji sein, die zum {name} passt, z. B. „{bsp}“. Nur dieses eine "
+            "Emoji, nur am Ende, kein „oszd meg“, kein Markieren. Die Story bleibt ohne.")
+
+
 def _auftrag(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | None = None,
              thema: dict | None = None, vorbilder: list[str] | None = None, erkenntnis: str = "",
              anfaenge: list[str] | None = None, zuletzt_motive: list[str] | None = None,
@@ -1038,6 +1056,9 @@ def _auftrag(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | 
                                                 fmt2 if fmt2 in THEMEN_FORMATE and not app_funktion(tag) else None)
     if themen_abschnitt:
         frage += "\n\n" + themen_abschnitt
+    mond = himmel.mondtag(info)
+    if mond:
+        frage += "\n\n" + mond_emoji_text(mond, sprache)
     mit_reels = reels_heute(sprache, tag)
     if not mit_reels:
         frage += "\n\n" + OHNE_REELS_TEXT
@@ -1061,7 +1082,7 @@ def _auftrag(info: dict, sprache: str, bisherige: list[str], zielgruppe: dict | 
             astro_neu = []
         return (redaktion.pruefe_post(p, sprache) + tageszeit_befunde(p, zeiten) + stil_befunde(p, sprache)
                 + zeichen_befunde(p, fmt_heute) + wiederholung_befunde(p, sprache, tag)
-                + astro_pruefung.befunde(p, info, sprache) + astro_neu + stil_pruefung.befunde(p, sprache)
+                + astro_pruefung.befunde(p, info, sprache) + astro_neu + stil_pruefung.befunde(p, sprache, mondtag=bool(mond))
                 + themen.befunde(p, frueher) + hagyomany.befunde(p, sprache)
                 + format_pruefung.befunde(p, sprache, fmt_heute, cta_heute(tag)))
     return {"tag": tag, "thema": thema, "system": system, "frage": frage, "frueher": frueher, "themen_idee": themen_idee,
