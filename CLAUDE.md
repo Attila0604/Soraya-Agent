@@ -101,6 +101,9 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
 - Keine KI-Videos (16.12.: Facebook schränkte ein Reel ein, „realistische KI-Inhalte ohne Label“): `stock.ist_ki_treffer` sortiert
   Pixabay-Treffer mit KI-Stichwörtern aus, `reel.PLAN_V = 4`; ältere ungepostete Video-Pläne werden per `stock.ist_ki` (Pixabay `id=`)
   geprüft – echte Videos bleiben, KI-Videos werden neu gewählt und das fertige Reel verworfen (`hintergrund_merken`).
+- Mond-Emoji (19.12., Wunsch Attila nach Meta-Seitenassistent: „Írj egy 🌕-t“ brachte 342 Kommentare): NUR am Tag des exakten
+  Voll-/Neumonds (`himmel.mondtag`) bekommt der Auftrag `tagesplan.mond_emoji_text` (Beispiele `MOND_EMOJI`) und
+  `stil_pruefung.befunde(..., mondtag=True)` lässt „írj egy 🌕/🌑“ durch. Andere Emojis/Tage bleiben Köder.
 - Abo-Bereich (16.12., Facebook-Abos ab 5.000 Followern): `abo.py`, „Heute“ → „Abo – nur für Abonnenten“, `/abo` (GET/POST),
   `/abo/stand`. Formate woche/monat (+ Numerologie „A hónap száma“, Zahlen im Code)/ritual/traum/frage (Eingabe aus Kommentaren),
   nur auf Knopfdruck (~0,15 $). Gespeichert mit `quelle='abo'` ohne Datum: nie im Plan (`db.lade_posts`), nie automatisch gepostet

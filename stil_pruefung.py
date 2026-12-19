@@ -54,12 +54,14 @@ def _alles(post: dict) -> str:
     return "\n".join(str(t) for t in teile if t)
 
 
-def befunde(post: dict, sprache: str, reel_format: str | None = None) -> list[str]:
+def befunde(post: dict, sprache: str, reel_format: str | None = None, mondtag: bool = False) -> list[str]:
     s = sprache if sprache in _FLOSKELN else "en"
     text = _alles(post)
     out = []
     for muster, was in ((_FLOSKELN[s], "Floskel"), (_MINI_RITUAL[s], "sinnloses Mini-Ritual"), (_KOEDER[s], "Köder/Link-Hinweis")):
         m = re.search(muster, text, re.IGNORECASE)
+        if m and mondtag and was.startswith("Köder") and re.search("[🌕🌑]", m.group(0)):
+            m = None                       # Voll-/Neumond: „írj egy 🌕-t“ ist erlaubt (Wunsch Attila 19.12.)
         if m:
             out.append(f"{STIL}: {was} „{m.group(0)}“ – durch ein konkretes Alltagsbild bzw. eine echte Frage ersetzen")
     if s == "hu":

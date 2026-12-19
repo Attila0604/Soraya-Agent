@@ -3916,3 +3916,18 @@ def test_v2_ungarischer_auftrag_hat_sternstand_und_tradition(monkeypatch):
     assert "21.12. 05:00" in a["frage"]
     de = tagesplan._auftrag(himmel.aufbereiten(SKY, date(2026, 12, 21), "de"), "de", [])
     assert "CONTENT STUDIO v2" not in de["system"] and "UNGARISCHE TRADITION" not in de["frage"]
+
+
+def test_mond_emoji_nur_bei_voll_und_neumond():
+    """19.12. (Wunsch Attila): „Írj egy 🌕-t“ nur am Tag des exakten Voll-/Neumonds erlaubt."""
+    import stil_pruefung
+    info = {"datum": "2026-12-24", "ereignisse": {"phasen": [{"phase": "full_moon", "exakt": "2026-12-24T02:28:00+01:00"}]}}
+    assert himmel.mondtag(info) == "full_moon"
+    assert himmel.mondtag({**info, "datum": "2026-12-23"}) is None
+    post = {"art": "reel", "text": "Valami szép.\n\nHa érzed a telihold erejét, írj egy 🌕-t", "skript": {}}
+    koeder = lambda b: [x for x in b if "Köder" in x]
+    assert koeder(stil_pruefung.befunde(post, "hu"))                       # normaler Tag: Köder
+    assert not koeder(stil_pruefung.befunde(post, "hu", mondtag=True))     # Vollmond: erlaubt
+    herz = {**post, "text": "Írj egy ❤️-t"}
+    assert koeder(stil_pruefung.befunde(herz, "hu", mondtag=True))         # andere Emojis bleiben verboten
+    assert "🌕" in tagesplan.mond_emoji_text("full_moon", "hu") and "🌑" in tagesplan.mond_emoji_text("new_moon", "hu")
