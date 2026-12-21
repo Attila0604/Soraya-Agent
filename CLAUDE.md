@@ -104,6 +104,10 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
 - Mond-Emoji (19.12., Wunsch Attila nach Meta-Seitenassistent: „Írj egy 🌕-t“ brachte 342 Kommentare): NUR am Tag des exakten
   Voll-/Neumonds (`himmel.mondtag`) bekommt der Auftrag `tagesplan.mond_emoji_text` (Beispiele `MOND_EMOJI`) und
   `stil_pruefung.befunde(..., mondtag=True)` lässt „írj egy 🌕/🌑“ durch. Andere Emojis/Tage bleiben Köder.
+- Sternsagen + Hook (21.12., Fiastyúk-Reel 88.000 Aufrufe/209 Shares): `hagyomany.STERNSAGEN` (Fiastyúk, Göncölszekér, Hadak útja,
+  Kaszás, Esthajnalcsillag, nur zur passenden Jahreszeit) – jeden 2. Tag fürs erste Reel (`sternsage_fuer`). `tagesplan.hook_wie_text`:
+  erste Videozeile = erster neugieriger Satz des Post-Texts (endet auf ?/…, nennt ein Zeichen, ≤110 Zeichen; feste Format-Hooks bleiben).
+  `stock.ist_mensch_treffer` sortiert Pixabay-Videos mit Menschen-Stichwörtern aus.
 - Abo-Bereich (16.12., Facebook-Abos ab 5.000 Followern): `abo.py`, „Heute“ → „Abo – nur für Abonnenten“, `/abo` (GET/POST),
   `/abo/stand`. Formate woche/monat (+ Numerologie „A hónap száma“, Zahlen im Code)/ritual/traum/frage (Eingabe aus Kommentaren),
   nur auf Knopfdruck (~0,15 $). Gespeichert mit `quelle='abo'` ohne Datum: nie im Plan (`db.lade_posts`), nie automatisch gepostet

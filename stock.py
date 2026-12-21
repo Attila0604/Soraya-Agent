@@ -149,6 +149,16 @@ KI_WOERTER = ("ai generated", "ai-generated", "generated", "artificial intellige
               "dall-e", "sora", "runway", "kling", "ai art", "ai video", "neural")
 
 
+# Menschen im Bild (21.12.: im Fiastyúk-Reel lief eine Person durch den Nebel) -- nur Natur und Himmel
+MENSCH_WOERTER = ("person", "people", "man", "woman", "girl", "boy", "child", "human", "silhouette", "walking", "walker",
+                  "hiker", "couple", "lady", "guy", "portrait", "face", "hand", "hands", "family", "crowd", "dancer")
+
+
+def ist_mensch_treffer(h: dict) -> bool:
+    tags = [t.strip().lower() for t in str(h.get("tags") or "").split(",")]
+    return any(w in t.split() for t in tags for w in MENSCH_WOERTER)
+
+
 def ist_ki_treffer(h: dict) -> bool:
     tags = [t.strip().lower() for t in str(h.get("tags") or "").split(",")]
     return any(t == "ai" or any(w in t for w in KI_WOERTER) for t in tags) or bool(h.get("isAiGenerated"))
@@ -174,7 +184,7 @@ def suche_pixabay(begriff: str, timeout: float = 15) -> list[dict]:
     r.raise_for_status()
     out = []
     for h in (r.json() or {}).get("hits") or []:
-        if (h.get("duration") or 0) < 8 or ist_ki_treffer(h):
+        if (h.get("duration") or 0) < 8 or ist_ki_treffer(h) or ist_mensch_treffer(h):
             continue
         dateien = [{"link": v.get("url"), "width": v.get("width"), "height": v.get("height")}
                    for v in (h.get("videos") or {}).values() if v and v.get("url")]

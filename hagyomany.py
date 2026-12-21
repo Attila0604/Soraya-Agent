@@ -60,6 +60,32 @@ BRAEUCHE = [
      r"Isten éltessen|előre (?:nem )?(?:köszönt|gratulál)|felköszönt"),
 ]
 
+# Ungarische Sternsagen (csillagmondák) -- echte Volksnamen des Himmels mit wahrem Himmelsbezug (Wunsch Attila 21.12.:
+# „Bika, tudtad, hogy a te csillagképed hátán egy tyúk ül a csibéivel?“ – 88.000 Aufrufe, 209-mal geteilt in 17 Stunden).
+# (Schluessel, Zeitraum, Beschreibung, Erkennungswoerter) wie BRAEUCHE; das erste Reel bekommt jeden 2. Tag eine davon.
+STERNSAGEN = [
+    ("fiastyuk", ((10, 1), (4, 15)),
+     "Fiastyúk: a Bika csillagképben ragyogó apró csillagcsoport (Plejádok). Nagyanyáink kotlós tyúknak látták, "
+     "amely a csibéit vezeti az égen. Téli estéken szabad szemmel is látszik – hat-hét kis csillag egy csokorban.",
+     r"fiastyúk|kotlós|tyúk\w* .{0,30}csib|plejád"),
+    ("goncol", ((1, 1), (12, 31)),
+     "Göncölszekér: a Nagy Medve hét fényes csillaga, amelyet a régiek szekérnek láttak. A monda szerint Göncöl, a "
+     "bölcs táltos szekere, aki gyógyító füvekkel járta a világot. Egész évben látszik az északi égen.",
+     r"göncöl"),
+    ("hadak_utja", ((1, 1), (12, 31)),
+     "Hadak útja: a Tejút régi magyar neve. A székely monda szerint ezen az égi úton vágtat vissza Csaba királyfi "
+     "seregével, ha a székelyek bajban vannak. A Tejút az Ikrek és a Nyilas csillagképén is átvonul.",
+     r"hadak útj|csaba királyfi|tejút"),
+    ("kaszas", ((11, 1), (3, 31)),
+     "Kaszás csillagai: az Orion övének három fényes csillaga egy sorban – a régiek három kaszásnak látták, akik az "
+     "égi réten kaszálnak. Téli estéken a déli égen ragyog, a Bika és az Ikrek csillagkép szomszédságában.",
+     r"kaszás"),
+    ("esthajnal", ((1, 1), (12, 31)),
+     "Esthajnalcsillag: a Vénusz régi magyar neve – hol este, napnyugta után, hol hajnalban ragyog a legfényesebben. "
+     "Ő a Bika és a Mérleg uralkodó bolygója, a szerelem és a szépség csillaga.",
+     r"esthajnal|hajnalcsillag"),
+]
+
 _TAGS_TRADITION = "#hagyomány"
 # Braeuche mit festem Tag: an diesem Tag gehoeren sie dem ersten Reel (groesste Reichweite)
 EXAKT = {"luca": (12, 13), "tamas": (12, 21)}
@@ -73,6 +99,14 @@ def _norm(s: str) -> str:
 def _im_zeitraum(tag: date, von: tuple, bis: tuple) -> bool:
     t = (tag.month, tag.day)
     return von <= t <= bis if von <= bis else (t >= von or t <= bis)
+
+
+def sternsage_fuer(tag: date) -> tuple | None:
+    """Jeden 2. Tag eine Sternsage fürs erste Reel (rotierend, nur solche, die zur Jahreszeit am Himmel stehen)."""
+    if tag.toordinal() % 2:
+        return None
+    passend = [s for s in STERNSAGEN if _im_zeitraum(tag, *s[1])]
+    return passend[(tag.toordinal() // 2) % len(passend)] if passend else None
 
 
 def braeuche_fuer(tag: date) -> list[tuple]:
@@ -92,7 +126,12 @@ def zuteilung(tag: date) -> dict[str, dict]:
     sprichwoerter = SPRICHWOERTER[:]
     rnd.shuffle(sprichwoerter)
     out: dict[str, dict] = {}
+    sage = sternsage_fuer(tag)
+    if sage and not any(EXAKT.get(b[0]) == (tag.month, tag.day) for b in braeuche):
+        out["reel"] = {"art": "brauch", "key": sage[0], "text": "Sternsage – " + sage[2]}
     for platz in ("reel", "post", "story", "reel2"):
+        if platz in out:
+            continue
         if braeuche and platz in ("post", "reel", "reel2") and (platz != "reel2" or len(braeuche) > 2):
             b = braeuche.pop(0)
             out[platz] = {"art": "brauch", "key": b[0], "text": b[2]}
@@ -118,7 +157,7 @@ def text(tag: date) -> str:
 def finde(t: str) -> dict[str, list[str]]:
     n = _norm(t)
     sw = [s for s in SPRICHWOERTER if _norm(s).strip() in n]
-    br = [b[0] for b in BRAEUCHE if re.search(b[3], t or "", re.IGNORECASE)]
+    br = [b[0] for b in BRAEUCHE + STERNSAGEN if re.search(b[3], t or "", re.IGNORECASE)]
     return {"sprichwort": sw, "brauch": br}
 
 
