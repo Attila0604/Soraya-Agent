@@ -3931,3 +3931,23 @@ def test_mond_emoji_nur_bei_voll_und_neumond():
     herz = {**post, "text": "Írj egy ❤️-t"}
     assert koeder(stil_pruefung.befunde(herz, "hu", mondtag=True))         # andere Emojis bleiben verboten
     assert "🌕" in tagesplan.mond_emoji_text("full_moon", "hu") and "🌑" in tagesplan.mond_emoji_text("new_moon", "hu")
+
+
+def test_hook_wie_text_und_sternsagen():
+    """21.12.: erste Zeile im Video = spannender erster Satz des Post-Texts; Sternsagen jeden 2. Tag; keine Menschen-Videos."""
+    import hagyomany, stock
+    p = {"art": "reel", "text": "Bika, tudtad, hogy a te csillagképed hátán egy tyúk ül a csibéivel? Nagyanyáink még "
+         "ismerték a nevét… 🌟 #soraya #bika", "skript": {"hook": "A Bika csillagkép hátán egy apró csillagcsokor ragyog:"}}
+    tagesplan.hook_wie_text(p)
+    assert p["skript"]["hook"] == "Bika, tudtad, hogy a te csillagképed hátán egy tyúk ül a csibéivel?"
+    ohne = {"art": "reel", "text": "Ma szép napod lesz.", "skript": {"hook": "Rák, egyet kivéve."}}
+    tagesplan.hook_wie_text(ohne)
+    assert ohne["skript"]["hook"] == "Rák, egyet kivéve."                    # kein neugieriger Satz: bleibt
+    fest = {"art": "reel", "_reel_nr": 2, "text": "Kos, tudtad, hogy…?", "skript": {"hook": tagesplan.FESTE_HOOKS["stopp"]["hu"]}}
+    tagesplan.hook_wie_text(fest)
+    assert fest["skript"]["hook"] == tagesplan.FESTE_HOOKS["stopp"]["hu"]    # fester Format-Hook bleibt
+    sagen = [hagyomany.zuteilung(date(2026, 12, d))["reel"]["key"] for d in range(20, 28, 2)]
+    assert all(k in {s[0] for s in hagyomany.STERNSAGEN} for k in sagen) and len(set(sagen)) > 1
+    assert "fiastyuk" in hagyomany.finde("Ismered a Fiastyúkot?")["brauch"]
+    assert hagyomany.sternsage_fuer(date(2026, 7, 2)) is None or hagyomany.sternsage_fuer(date(2026, 7, 2))[0] != "fiastyuk"
+    assert stock.ist_mensch_treffer({"tags": "fog, forest, man, walking"}) and not stock.ist_mensch_treffer({"tags": "fog, forest, winter"})

@@ -736,6 +736,36 @@ def fester_hook(post: dict, sprache: str, tag: date) -> None:
         post["text"] = soll + ("\n" + rest if rest else "")
 
 
+_HOOK_MAX = 110
+
+
+def hook_wie_text(post: dict) -> None:
+    """Die erste Zeile im Video = die spannende erste Zeile des Post-Texts (21.12.: Text „Bika, tudtad, hogy … egy tyúk
+    ül a csibéivel?“, im Video nur „A Bika csillagkép hátán egy apró csillagcsokor ragyog:“ – bei 0:02 brachen die meisten
+    ab). Nur beim ersten Reel und bei Reels ohne festen Hook, wenn die erste Zeile ein Sternzeichen nennt, neugierig endet
+    (? oder …) und kurz genug ist."""
+    sk = post.get("skript")
+    if post.get("art") != "reel" or not isinstance(sk, dict):
+        return
+    if (post.get("_reel_nr") == 2 or (post.get("meta") or {}).get("reel_nr") == 2) and reel2_fest(post):
+        return
+    zeile = (post.get("text") or "").strip().split("\n")[0].strip()
+    m = re.match(r"(.{10,%d}?(?:\?|…|\.\.\.))(?=\s|$)" % _HOOK_MAX, zeile)   # erster Satz, der neugierig endet
+    erste = m.group(1).strip() if m else ""
+    if not erste or erste == (sk.get("hook") or "").strip():
+        return
+    import medien
+    if medien.zeichen_aus_text(erste) is None:
+        return
+    post["skript"] = {**sk, "hook": erste}
+
+
+def reel2_fest(post: dict) -> bool:
+    """Hat das Reel einen festen Format-Hook („A heted egy szóban“, „Állj meg a csillagjegyednél“ …)?"""
+    hook = ((post.get("skript") or {}).get("hook") or "").strip()
+    return any(hook == v for d in FESTE_HOOKS.values() for v in d.values())
+
+
 def reel2_format(tag: date) -> str:
     if themen.anlass(tag):                  # Mikulás, „A fény visszatér“, Napforduló, Szenteste, Silvester
         return "anlass"
@@ -1157,6 +1187,7 @@ def schreibe_posts(info: dict, sprache: str, bisherige: list[str], zielgruppe: d
     for p in posts:
         stil_pruefung.feinschliff(p, sprache)     # Gedankenstrich, „…”, Monate klein, passzol (sicher, ohne KI)
         fester_hook(p, sprache, tag)
+        hook_wie_text(p)
         format_pruefung.fb_reparieren(p)
     befunde = alle(posts)                         # was im Content Studio steht, ist der Stand nach allen Schritten
     for i, p in enumerate(posts):
@@ -1226,6 +1257,7 @@ def neu_schreiben(post_id: int) -> dict:
         neu = vorher
     stil_pruefung.feinschliff(neu, sprache)
     fester_hook(neu, sprache, tag)
+    hook_wie_text(neu)
     format_pruefung.fb_reparieren(neu)
     felder = {"titel": neu.get("titel") or row.get("titel"), "untertitel": neu.get("untertitel") or "",
               "text": neu.get("text") or "", "hashtags": " ".join(neu.get("hashtags") or []) if isinstance(neu.get("hashtags"), list)
