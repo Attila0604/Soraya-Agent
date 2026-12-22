@@ -117,6 +117,16 @@ def benoetigte_sprachen(e: dict, tage: list[date]) -> list[str]:
     if e.get("sprache") != "alle":
         return sorted({e["sprache"]} | eigene, key=ROTATION.index)
     return sorted({sprache_fuer(t, a, e) for t in tage for a in ARTEN} | eigene, key=ROTATION.index)
+
+
+def aktive_sprachen(e: dict, tage: list[date]) -> list[str]:
+    """Benoetigte Sprachen, die im Tagesplan auch angehakt sind. Abgewaehlt = wird nicht erstellt und nicht gepostet
+    (22.12.: eine Plattform auf Englisch schaltete die abgewaehlte Sprache vorher immer wieder ein)."""
+    import tagesplan
+    an = tagesplan.sprachen()
+    return [s for s in benoetigte_sprachen(e, tage) if s in an]
+
+
 MAX_VERSUCHE = 3
 _SPERRE = threading.Lock()
 
@@ -295,7 +305,7 @@ def planen(e: dict | None = None, jetzt: datetime | None = None) -> int:
     neu = 0
     plattformen = _aktive_plattformen(e)
     tage = [heute, heute + timedelta(days=1)]
-    for post in db.lade_posts_zeitraum(heute, heute + timedelta(days=1), sprachen=benoetigte_sprachen(e, tage)):
+    for post in db.lade_posts_zeitraum(heute, heute + timedelta(days=1), sprachen=aktive_sprachen(e, tage) or ["-"]):
         wo = platz(post)
         zeit = e["zeiten"].get(wo)
         if not zeit or post.get("status") == "gestoppt" or post.get("quelle") == "abo":   # Abo-Beitraege nie automatisch
