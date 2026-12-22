@@ -7,7 +7,7 @@ geschrieben, bis alles stimmt (hoechstens zweimal), erst dann kommt das Lektorat
 Je Eintrag (befunde):
 - FB-Beschreibung: hoechstens 200 Zeichen inkl. Hashtags (len()), 3–5 Hashtags, immer #soraya
 - Musik-Tipp bei Reels und Feed-Posts vorhanden
-- Hashtags (Ungarisch): 4–5, immer #soraya
+- Hashtags (Ungarisch): 3–5 (wie redaktion und FB-Beschreibung), immer #soraya
 - Reel: genau 3 Einblendungen (12-Zeichen-Format: 12 Zeichen + 1 Abschlusszeile = 13), Hook nennt ein Sternzeichen,
   Hook hoechstens ~60 Zeichen (hart ab 80)
 - Engagement-Koeder (Facebook stuft sonst herab): jelöld meg, oszd meg, küldd tovább/el, lájkold, ✅ … ❌, írd, hogy …
@@ -171,8 +171,8 @@ def befunde(post: dict, sprache: str, reel_format: str | None = None, app_tag: b
         out.append(f"{FORMAT}: Musik-Tipp fehlt (Suchbegriff für die Facebook-Musikbibliothek, z. B. „winter tale“)")
     if sprache == "hu":
         tags = _tags(post)
-        if not 4 <= len(tags) <= 5:
-            out.append(f"{FORMAT}: {len(tags)} Hashtags – genau 4 bis 5")
+        if not 3 <= len(tags) <= 5:
+            out.append(f"{FORMAT}: {len(tags)} Hashtags – 3 bis 5")
         if "#soraya" not in [t.lower() for t in tags]:
             out.append(f"{FORMAT}: Hashtags ohne #soraya")
 

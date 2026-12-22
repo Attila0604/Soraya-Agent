@@ -115,5 +115,9 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   `/abo/stand`. Formate woche/monat (+ Numerologie „A hónap száma“, Zahlen im Code)/ritual/traum/frage (Eingabe aus Kommentaren),
   nur auf Knopfdruck (~0,15 $). Gespeichert mit `quelle='abo'` ohne Datum: nie im Plan (`db.lade_posts`), nie automatisch gepostet
   (`posten.planen`), Bild mit Etikett „Csak előfizetőknek“ ohne Werbe-Knopf. Attila postet selbst mit „Nur für Abonnenten“.
+- „Heute“ aufgeräumt (22.12., Paket 3): oben „Deine Aufgaben“ (Heute/Morgen; Morgen-/Nachmittag-Reel, selbst hochgeladene Plätze, Kommentare,
+  fälliger Abo-Beitrag) zum Abhaken (`/aufgaben`, Einstellung `aufgaben`, 14 Tage; ändert keinen Post, gepostet = automatisch erledigt).
+  Zeitplan, Wochenbericht, TikTok-Text und Tagesplan zugeklappt in `#mehrHeute` (öffnet sich bei Posting-Fehler). Befunde in kurzen Worten
+  (`hinweisKurz`, Original hinter „Mehr“). Auswahllisten zeigen nur aktive Sprachen (`setzeSprachen`). Hashtags überall 3–5.
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).

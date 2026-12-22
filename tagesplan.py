@@ -1033,7 +1033,7 @@ Sekunden halten und echte Kommentare kommen. Hits: „Halak, holnap hajnalban é
 6. STIL: klug, weise, ein wenig geheimnisvoll, neugierig machend – aber positiv und für jeden verständlich, nie
    bedrückend oder bedrohlich. Bilder aus dem Alltag (Küchenfenster, Suppe, Adventskerze, Schnee auf dem Weg, Kaffee am
    Morgen) statt rätselhafter Metaphern. „barátnő“ meiden (Männer lesen mit) → „barát“.
-7. FELDER: "titel" = Bild-Überschrift, "untertitel" = Unterzeile, "hashtags" = genau 4–5 mit #soraya (bei einem Brauch
+7. FELDER: "titel" = Bild-Überschrift, "untertitel" = Unterzeile, "hashtags" = 3–5 mit #soraya (bei einem Brauch
    zusätzlich #hagyomány), "fb_beschreibung" höchstens 200 Zeichen inkl. 3–5 Hashtags mit #soraya, erster Satz mit
    Sternzeichen, "musik_tipp" ein Suchbegriff. Beispiel fb_beschreibung (128 Zeichen): „Rák, egy régi karácsonyi
    szokás szerint egyetlen alma is hazavezethet. Tudod, hogyan? 🍎 #soraya #rák #hagyomány #karácsony“."""

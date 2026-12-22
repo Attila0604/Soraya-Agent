@@ -15,13 +15,14 @@ import base64
 import binascii
 import os
 import secrets
+import threading
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from content_agent import erstelle_posts
 from research_agent import analysiere_zielgruppe
@@ -774,6 +775,33 @@ def post_neu_stand(post_id: int):
 class AboAnfrage(BaseModel):
     format: str
     eingabe: str = ""
+
+
+class AufgabeHaken(BaseModel):
+    datum: date
+    aufgabe: str = Field(min_length=1, max_length=40)
+    fertig: bool = True
+
+
+_AUFGABEN_SPERRE = threading.Lock()
+
+
+@app.get("/aufgaben")
+def aufgaben_ansehen():
+    """„Deine Aufgaben“: was Attila je Tag abgehakt hat (nur zum Merken, ändert keinen Post)."""
+    return {"fertig": db.lade_einstellung("aufgaben", {}) or {}}
+
+
+@app.put("/aufgaben")
+def aufgabe_haken(h: AufgabeHaken):
+    with _AUFGABEN_SPERRE:
+        alle = db.lade_einstellung("aufgaben", {}) or {}
+        tag = h.datum.isoformat()
+        liste = [x for x in alle.get(tag, []) if x != h.aufgabe] + ([h.aufgabe] if h.fertig else [])
+        alle[tag] = liste[-30:]
+        alle = {k: alle[k] for k in sorted(alle)[-14:]}          # zwei Wochen reichen
+        db.setze_einstellung("aufgaben", alle)
+    return {"fertig": alle}
 
 
 @app.get("/abo")
