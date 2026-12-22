@@ -214,6 +214,16 @@ def sprachen_setzen(liste: list[str]) -> list[str]:
     return sprachen()
 
 
+def nur_ungarisch_einmal() -> bool:
+    """Wunsch Attila 22.12.: nur noch Ungarisch (die anderen Sprachen bringen gerade nichts, kosten aber KI-Aufrufe).
+    Genau einmal setzen -- danach gilt wieder allein die Auswahl im Dashboard."""
+    if db.lade_einstellung("nur_ungarisch_2212", None):
+        return False
+    sprachen_setzen(["hu"])
+    db.setze_einstellung("nur_ungarisch_2212", {"gesetzt": himmel.heute().isoformat()})
+    return True
+
+
 def automatik_setzen(an: bool) -> bool:
     db.setze_einstellung("tagesplan_auto", bool(an))
     return automatisch()

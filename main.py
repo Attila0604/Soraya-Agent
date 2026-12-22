@@ -160,6 +160,11 @@ def beim_start():
             print("[Start] Posting-Zeiten einmalig gesetzt: 05:00 / 12:00 / 21:00", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"[Start] Posting-Zeiten nicht gesetzt: {e}", flush=True)
+    try:
+        if tagesplan.nur_ungarisch_einmal():
+            print("[Start] Tagesplan einmalig auf Ungarisch gestellt", flush=True)
+    except Exception as e:  # noqa: BLE001
+        print(f"[Start] Tagesplan-Sprache nicht gesetzt: {e}", flush=True)
     posten.zeitplan_starten()
     print(f"[Start] Automatisch posten ist {'AN' if posten.einstellungen()['an'] else 'AUS'}", flush=True)
     if tagesplan.gesperrt():
@@ -493,11 +498,14 @@ def posten_ansehen():
     try:
         jetzt = datetime.now(himmel.WIEN)
         termine = lade_veroeffentlichungen(jetzt - timedelta(days=2), jetzt + timedelta(days=2))
+        e, tage = posten.einstellungen(), [jetzt.date(), jetzt.date() + timedelta(days=1)]
+        # abgewaehlte Sprachen gelten nicht als "fehlend"; nur wenn sonst gar nichts gepostet wuerde, warnt das Dashboard
+        benoetigt = posten.aktive_sprachen(e, tage) or posten.benoetigte_sprachen(e, tage)
         return {"einstellungen": posten.einstellungen(), "verbindungen": posten.verbindungen(),
                 "termine": termine, "tagesplan_auto": tagesplan.automatisch(),
                 "tagesplan_sprachen": tagesplan.sprachen(), "jetzt": jetzt,
                 "sprachen_heute": {a: posten.sprache_fuer(jetzt.date(), a, posten.einstellungen()) for a in posten.ARTEN},
-                "benoetigt": posten.benoetigte_sprachen(posten.einstellungen(), [jetzt.date(), jetzt.date() + timedelta(days=1)])}
+                "benoetigt": benoetigt}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

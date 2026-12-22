@@ -3951,3 +3951,20 @@ def test_hook_wie_text_und_sternsagen():
     assert "fiastyuk" in hagyomany.finde("Ismered a Fiastyúkot?")["brauch"]
     assert hagyomany.sternsage_fuer(date(2026, 7, 2)) is None or hagyomany.sternsage_fuer(date(2026, 7, 2))[0] != "fiastyuk"
     assert stock.ist_mensch_treffer({"tags": "fog, forest, man, walking"}) and not stock.ist_mensch_treffer({"tags": "fog, forest, winter"})
+
+
+def test_nur_ungarisch_abgewaehlt_bleibt_abgewaehlt(frische_db):
+    """22.12.: Instagram auf Englisch schaltete EN im Tagesplan immer wieder ein."""
+    db.setze_einstellung("nur_ungarisch_2212", None)
+    assert tagesplan.nur_ungarisch_einmal() is True
+    assert tagesplan.sprachen() == ["hu"]
+    e = {"sprache": "en", "sprache_pl": {"facebook": "hu"}, "plattformen": {"facebook": True, "instagram": True}}
+    assert posten.benoetigte_sprachen(e, [HEUTE]) == ["en", "hu"]
+    assert posten.aktive_sprachen(e, [HEUTE]) == ["hu"]
+    d = client.get("/posten", headers=AUTH).json()
+    assert "en" not in d["benoetigt"] or d["benoetigt"] == ["en"]       # nur Warnung, wenn sonst gar nichts rausginge
+    tagesplan.sprachen_setzen(["hu", "en"])               # spätere eigene Auswahl bleibt
+    assert tagesplan.nur_ungarisch_einmal() is False
+    assert set(tagesplan.sprachen()) == {"en", "hu"}
+    seite = open("dashboard.html", encoding="utf-8").read()
+    assert "sprachen: [...jetzt, ...fehlt]" not in seite
