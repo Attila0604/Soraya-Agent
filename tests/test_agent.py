@@ -3852,7 +3852,7 @@ def test_v2_format_befunde():
     b = lambda **kw: " | ".join(fp.befunde(_v2_reel(**kw), "hu", None, False))     # noqa: E731
     assert "FB-Beschreibung hat 2" in b(fb_beschreibung="Rák, " + "x" * 200 + " #soraya #rák #hold")
     assert "ohne #soraya" in b(fb_beschreibung="Rák, szép. #rák #hold #ég")
-    assert "Hashtags – genau 4 bis 5" in b(hashtags=["#soraya", "#rák"])
+    assert "Hashtags – 3 bis 5" in b(hashtags=["#soraya", "#rák"])
     assert "nennt kein Sternzeichen" in b(skript={**_v2_reel()["skript"], "hook": "Van egy barátnőd, aki mindig ott van?"})
     assert "barátnő" in b(text="Rák, a barátnőd ma hív.\n\nKi az?")
     assert "Köder" in b(text="Rák, ez neked szól.\n\nJelöld meg a barátodat!")
@@ -3968,3 +3968,19 @@ def test_nur_ungarisch_abgewaehlt_bleibt_abgewaehlt(frische_db):
     assert set(tagesplan.sprachen()) == {"en", "hu"}
     seite = open("dashboard.html", encoding="utf-8").read()
     assert "sprachen: [...jetzt, ...fehlt]" not in seite
+
+
+def test_aufgaben_abhaken_und_hashtag_regel(frische_db):
+    """22.12. (Paket 3): Haken je Tag bleiben gemerkt, ändern aber keinen Post; überall gilt 3–5 Hashtags."""
+    import format_pruefung as fp
+    assert client.get("/aufgaben", headers=AUTH).json() == {"fertig": {}}
+    haken = lambda **k: client.put("/aufgaben", headers=AUTH, json=k)     # noqa: E731
+    haken(datum="2026-12-22", aufgabe="p1")
+    r = haken(datum="2026-12-22", aufgabe="kommentare").json()["fertig"]
+    assert r == {"2026-12-22": ["p1", "kommentare"]}
+    assert haken(datum="2026-12-22", aufgabe="p1", fertig=False).json()["fertig"]["2026-12-22"] == ["kommentare"]
+    assert client.get("/aufgaben", headers=AUTH).json()["fertig"]["2026-12-22"] == ["kommentare"]
+    assert haken(datum="quatsch", aufgabe="p1").status_code == 422
+    assert client.get("/aufgaben").status_code == 401
+    drei = " | ".join(fp.befunde(_v2_reel(hashtags=["#soraya", "#rák", "#hold"]), "hu", None, False))
+    assert "Hashtags –" not in drei

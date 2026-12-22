@@ -132,6 +132,31 @@
   button.freigeben{padding:7px 14px;font-size:13px}
   details.pz summary .zeit{font-size:12px;color:var(--champagne);flex:none;font-variant-numeric:tabular-nums}
   .kommentar-panel>summary{cursor:pointer;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;color:var(--champagne);list-style:none}
+  details.panel.kommentar-panel{padding-top:var(--s3);padding-bottom:var(--s3)}
+  details.panel.kommentar-panel>summary,details.heute-posts>summary{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:600;color:var(--champagne);margin:0}
+  details.panel.kommentar-panel[open]>summary{margin-bottom:var(--s3)}
+  details.heute-posts>summary .meta{font-family:Inter,sans-serif;font-size:13px;font-weight:400}
+  .pruefhinweis.leicht{border-radius:14px !important}
+  .kommentar-panel>summary{min-height:44px;display:flex;align-items:center;flex-wrap:wrap}
+  .kommentar-panel>summary::-webkit-details-marker{display:none}
+  .kommentar-panel>summary::after{content:"⌄";margin-left:auto;color:var(--mist-dim)}
+  .kommentar-panel[open]>summary::after{content:"⌃"}
+  .mehr-heute>.panel,.mehr-heute>.cockpit{margin-top:var(--s4)}
+  .aufg-liste{list-style:none;margin:0;padding:0}
+  .aufg{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:12px 0;border-top:1px solid var(--line-soft)}
+  .aufg:first-child{border-top:0}
+  .aufg .haken{width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+  .aufg .haken i{width:24px;height:24px;border:1.5px solid var(--champagne);border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:15px;color:transparent}
+  .aufg.fertig .haken i{background:var(--champagne);color:#1a1230}
+  .aufg .haken:disabled{cursor:default;opacity:1}
+  .aufg b{font-size:16px}
+  .aufg .was{overflow-wrap:anywhere;color:var(--mist);font-size:14px}
+  .aufg .was .meta{font-size:13px}
+  .aufg .aufg-warn{color:#FFE2A6;font-size:13.5px}
+  .aufg .tun{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .aufg.fertig .was{opacity:.6}
+  .aufg-fertig{margin:10px 0 0;color:var(--champagne);font-size:15px}
+  @media (max-width:560px){ .aufg{grid-template-columns:44px minmax(0,1fr)} .aufg .tun{grid-column:2;justify-content:flex-start} }
   .abo-h{font-size:15px;margin:18px 0 8px;color:var(--champagne)}
   .abo-format{border:1px solid rgba(212,175,106,.25);border-radius:10px;padding:10px 12px;margin:8px 0}
   .abo-format textarea{width:100%;min-height:80px;margin:8px 0;box-sizing:border-box}
@@ -140,7 +165,7 @@
   .abo-post img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none}
   .abo-post .abo-txt{white-space:pre-wrap;max-height:4.5em;overflow:hidden;font-size:13px;opacity:.85}
   .abo-text{white-space:pre-wrap;font-size:13px;border:1px solid rgba(212,175,106,.2);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
-  .kommentar-panel>summary .meta{margin-left:10px;font-family:Inter,sans-serif;font-size:13px}
+  .kommentar-panel>summary .meta{margin-left:10px;font-family:Inter,sans-serif;font-size:13px;font-weight:400}
   .km-erklaerung{margin:8px 0 10px}
   .km{border-top:1px solid var(--line-soft);padding:14px 0}
   .km.erledigt{opacity:.55}
@@ -1200,17 +1225,13 @@
 
   <!-- ============ HEUTE ============ -->
   <section id="view-heute">
-    <div class="cockpit" id="cockpit" aria-label="Überblick"></div>
-    <div class="gestern hide" id="gestern" aria-live="polite"></div>
-    <div id="wochenbericht"></div>
-
-    <div class="panel raus-panel" id="rausPanel">
-      <div class="panel-kopf"><h2>Heute geht raus<span data-hilfe="raus"></span></h2><span class="meta" id="rausZusammen"></span></div>
-      <div id="achtung"></div>
-      <ol class="raus" id="raus" aria-label="Zeitplan für heute"><li class="raus-leer"><span class="spin"></span>Wird geladen …</li></ol>
-      <div class="kurzwirkung hide" id="kurzWirkung"></div>
+    <div class="panel aufgaben" id="aufgaben">
+      <div class="panel-kopf"><h2>Deine Aufgaben</h2>
+        <div class="chips" id="aufgabenTag" role="group" aria-label="Tag"></div></div>
+      <ul class="aufg-liste" id="aufgabenListe"><li class="raus-leer"><span class="spin"></span>Wird geladen …</li></ul>
     </div>
-    <div id="tiktokTexte"></div>
+    <div id="achtung"></div>
+    <div class="gestern hide" id="gestern" aria-live="polite"></div>
 
     <details class="panel kommentar-panel" id="kommentarBox">
       <summary>Kommentare auf Facebook<span class="meta" id="kommentarZahl"></span></summary>
@@ -1232,6 +1253,27 @@
       <div id="aboTexte"></div>
     </details>
 
+    <details class="heute-posts" id="heutePostsBox">
+    <summary>Posts von heute<span class="meta" id="heutePostsZahl"></span></summary>
+    <div class="bar">
+      <h3>Posts von heute<span data-hilfe="karten"></span></h3>
+      <div class="chips" id="heuteSprachen" role="group" aria-label="Sprache"></div>
+    </div>
+    <div id="heuteListe"><div class="empty"><span class="spin"></span>Wird geladen …</div></div>
+    </details>
+
+    <details class="panel kommentar-panel mehr-heute" id="mehrHeute">
+      <summary>Zeitplan und Tagesplan<span class="meta" id="mehrHeuteZahl"></span></summary>
+    <div class="cockpit" id="cockpit" aria-label="Überblick"></div>
+    <div id="wochenbericht"></div>
+
+    <div class="panel raus-panel" id="rausPanel">
+      <div class="panel-kopf"><h2>Heute geht raus<span data-hilfe="raus"></span></h2><span class="meta" id="rausZusammen"></span></div>
+      <ol class="raus" id="raus" aria-label="Zeitplan für heute"><li class="raus-leer"><span class="spin"></span>Wird geladen …</li></ol>
+      <div class="kurzwirkung hide" id="kurzWirkung"></div>
+    </div>
+    <div id="tiktokTexte"></div>
+
     <div class="panel tagesplan-panel">
       <div class="himmel">
         <canvas id="mondKlein" width="152" height="152" aria-hidden="true"></canvas>
@@ -1251,14 +1293,6 @@
         <div class="chips" id="planSprachen" role="group" aria-label="Sprachen des Tagesplans"></div>
       </details>
     </div>
-
-    <details class="heute-posts" id="heutePostsBox">
-    <summary>Posts von heute ansehen und bearbeiten<span class="meta" id="heutePostsZahl"></span></summary>
-    <div class="bar">
-      <h3>Posts von heute<span data-hilfe="karten"></span></h3>
-      <div class="chips" id="heuteSprachen" role="group" aria-label="Sprache"></div>
-    </div>
-    <div id="heuteListe"><div class="empty"><span class="spin"></span>Wird geladen …</div></div>
     </details>
 
   </section>
@@ -1667,6 +1701,7 @@ const TERMINE = new Map();            // post_id -> Posting-Termine (Facebook/In
 let POSTEN_STAND = null;
 async function ladeTermine(){
   try{ POSTEN_STAND = await api('/posten'); }catch(e){ POSTEN_STAND = null; }
+  if(POSTEN_STAND) setzeSprachen(POSTEN_STAND.tagesplan_sprachen);
   TERMINE.clear();
   ((POSTEN_STAND && POSTEN_STAND.termine) || []).forEach(t => {
     tiktokStand(t);
@@ -1714,9 +1749,9 @@ function karte(p, {datum = true} = {}){
     ${p.titel ? `<p class="titel">${esc(p.titel)}</p>` : ''}
     ${p.untertitel ? `<p class="untertitel">${esc(p.untertitel)}</p>` : ''}
     ${(m.pruefung || []).length && p.status !== 'gepostet' ? (befundSchwer(m.pruefung)
-      ? `<div class="pruefhinweis" role="note"><b>Bitte prüfen und freigeben:</b> ${esc(m.pruefung.join(' · '))}
-      <span class="rest" hidden> Geht beim automatischen Posten erst raus, wenn du ihn freigibst (oder nach dem Bearbeiten nichts mehr auffällt).</span></div>`
-      : `<div class="pruefhinweis leicht" role="note"><b>${m.pruefung.length === 1 ? '1 Hinweis' : m.pruefung.length + ' Hinweise'}</b><span class="rest" hidden>${esc(m.pruefung.join(' · '))}
+      ? `<div class="pruefhinweis" role="note"><b>Bitte prüfen und freigeben:</b> ${esc(hinweisKurz(m.pruefung))}
+      <span class="rest" hidden> ${esc(m.pruefung.join(' · '))}. Geht beim automatischen Posten erst raus, wenn du ihn freigibst (oder nach dem Bearbeiten nichts mehr auffällt).</span></div>`
+      : `<div class="pruefhinweis leicht" role="note"><b>${esc(hinweisKurz(m.pruefung))}</b><span class="rest" hidden>${esc(m.pruefung.join(' · '))}
       – nur Kleinigkeiten, geht trotzdem automatisch raus.</span></div>`) : ''}
     ${(m.lektorat || []).length ? `<div class="pruefhinweis leicht" role="note"><b>✓ Sprache geprüft · ${m.lektorat.length === 1 ? '1 Korrektur' : m.lektorat.length + ' Korrekturen'}</b><span class="rest" hidden>${esc(m.lektorat.join(' · '))}</span></div>` : ''}
     ${hintergrundZeile(p)}
@@ -2117,7 +2152,7 @@ function paketDialog(){
   d.innerHTML = `<h3>Wochenpaket</h3>
     <p class="hint">${kurz(planStart)} bis ${kurz(plusTage(planStart, 6))}: Bilder, Videos und Texte, pro Tag ein Ordner.<span class="rest" hidden> Damit planst du die Woche z. B. in der Meta Business Suite.</span></p>
     <div class="paket-optionen">
-      <div class="chips" id="pSprachen" role="group" aria-label="Sprachen">${SPRACHEN.map(([c]) =>
+      <div class="chips" id="pSprachen" role="group" aria-label="Sprachen">${sprachenSicht().map(([c]) =>
         `<label class="imtp${!sprachWahl || sprachWahl === c ? ' on' : ''}"><input type="checkbox" value="${c}"${!sprachWahl || sprachWahl === c ? ' checked' : ''}> ${c.toUpperCase()}</label>`).join('')}</div>
       <label class="imtp on"><input type="checkbox" id="pFrei" checked> Nur freigegebene (und gepostete) Posts</label>
       <label class="imtp on"><input type="checkbox" id="pVideo" checked> Reels als Video (dauert pro Reel etwa 20 Sekunden)</label>
@@ -2160,8 +2195,22 @@ function paketDialog(){
 
 /* ---------- HEUTE ---------- */
 let heuteSprache = 'de', heuteTimer = null, heuteGewaehlt = false;
+// Nur die Sprachen anbieten, in denen Soraya schreibt (Heute → Tagesplan → Sprachen); null = noch nicht bekannt
+let AKTIVE_SPRACHEN = null;
+const sprachenSicht = () => SPRACHEN.filter(([c]) => !AKTIVE_SPRACHEN || AKTIVE_SPRACHEN.includes(c));
+function setzeSprachen(neu){
+  if(!neu || !neu.length || String(neu) === String(AKTIVE_SPRACHEN)) return;
+  AKTIVE_SPRACHEN = [...neu];
+  const eine = AKTIVE_SPRACHEN.length === 1, opt = sprachenSicht().map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
+  document.querySelectorAll('.sprachwahl').forEach(s => { const w = s.value; s.innerHTML = opt; if(AKTIVE_SPRACHEN.includes(w)) s.value = w; });
+  const ps = $('planSprache'), w = ps.value; ps.innerHTML = '<option value="">Alle</option>' + opt; ps.value = AKTIVE_SPRACHEN.includes(w) ? w : '';
+  ps.parentElement.classList.toggle('hide', eine);
+  document.querySelectorAll('#postSprache option, select[data-spl] option').forEach(o => {
+    o.hidden = !!o.value && !(o.value === 'alle' ? !eine : AKTIVE_SPRACHEN.includes(o.value)); });
+}
 function sprachChips(box, aktuell, beiKlick, mitAlle = false){
-  const liste = (mitAlle ? [['', 'Alle']] : []).concat(SPRACHEN.map(([c]) => [c, c.toUpperCase()]));
+  box.classList.toggle('hide', sprachenSicht().length < 2);
+  const liste = (mitAlle ? [['', 'Alle']] : []).concat(sprachenSicht().map(([c]) => [c, c.toUpperCase()]));
   box.innerHTML = liste.map(([c, n]) => `<button class="chip${c === aktuell ? ' on' : ''}" data-s="${c}" aria-pressed="${c === aktuell}">${n}</button>`).join('');
   box.querySelectorAll('button').forEach(b => b.onclick = () => beiKlick(b.dataset.s));
 }
@@ -2241,7 +2290,7 @@ function rausZustand(p, tt, wo, e, art, zeit){
   const schwer = befundSchwer(befunde);
   if(st !== 'freigegeben' && (schwer || e.modus === 'freigabe'))
     return {cls: 'achtung', text: schwer ? 'Wartet: bitte prüfen und freigeben' : 'Wartet auf deine Freigabe',
-            sub: schwer ? befunde.join(' · ') : 'Du hast „Nur freigegebene Posts“ eingestellt.', freigeben: true};
+            sub: schwer ? hinweisKurz(befunde) : 'Du hast „Nur freigegebene Posts“ eingestellt.', freigeben: true};
   if(tt.some(t => t.status === 'fertig')) return {cls: 'ok', text: 'Teilweise gepostet', sub: ''};
   if(tt.some(t => t.status === 'laeuft')) return {cls: 'plan', text: 'Wird gerade gepostet …', sub: ''};
   const termin = tt[0] && new Date(tt[0].geplant_um).getTime();
@@ -2319,7 +2368,10 @@ function zeigeRaus(d, ps, morgen){
   // ohne verbundene Plattform kann nichts rausgehen: einmal sagen, nicht "Nichts zu tun"
   if(zeilen.some(x => x.p && x.z.text === 'Keine Plattform verbunden'))
     offen.push({tag: 'Heute', z: {text: 'Keine Plattform verbunden', sub: 'Automatisch posten ist an, aber es kann nichts rausgehen.'}, ziel: 'Zu den Verbindungen'});
-  // was heute dich braucht, steht direkt in der Liste darunter (nicht doppelt)
+  // der Zeitplan ist zugeklappt: was heute auf Freigabe wartet, steht deshalb hier oben
+  zeilen.filter(x => x.z.freigeben && x.p).forEach(x => offen.push({tag: 'Heute', p: x.p, z: x.z}));
+  if(zeilen.some(x => x.z.cls === 'bad')) $('mehrHeute').open = true;
+  $('mehrHeuteZahl').textContent = $('rausZusammen').textContent;
   if(e.an && morgen && morgen.posts){
     const mTag = String(morgen.datum).slice(0, 10);
     ARTEN_POSTEN.forEach(art => {
@@ -2341,8 +2393,7 @@ function zeigeRaus(d, ps, morgen){
         <span class="warum">${esc(o.z.text)}${o.z.sub ? ' – ' + esc(o.z.sub) : ''}</span></div>
         <div class="gruppe">${o.z.freigeben ? '<button class="klein freigeben" data-schnell="freigegeben">✓ Freigeben</button><button class="ghost klein" data-aktion="bearbeiten">Ansehen &amp; bearbeiten</button>'
           : '<button class="ghost klein" data-ziel-tab="posten">Zu den Terminen</button>'}</div></div>`).join('')}</div>`
-    : zeilen.some(x => x.z.freigeben || x.z.cls === 'bad') ? ''
-    : '<p class="alles-gut">Nichts zu tun – alles Geplante geht von selbst raus.</p>';
+    : '';
 }
 // Klick auf den Titel: zur vollen Karte unten springen (Sprache wird umgestellt)
 function zeigeKarte(p){
@@ -2353,6 +2404,18 @@ function zeigeKarte(p){
 }
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-raus-plan]'); if(b){ starteTagesplan(false); $('btnPlanJetzt').scrollIntoView({behavior: 'smooth', block: 'center'}); } });
 // wie redaktion.schwer(): nur diese Befunde halten das automatische Posten an
+// Prüf-Befunde in einfachen, kurzen Worten – das Wichtigste zuerst; der genaue Text bleibt hinter „Mehr“
+const HINWEIS_KURZ = [
+  [/^Heikle/, 'Heikles Versprechen im Text'], [/^Deutsche Wörter/, 'Deutsche Wörter im Text'], [/^Enthält einen Link|externer Link/, 'Link im Text'],
+  [/^Reel ohne Hook/, 'Erste Zeile im Video fehlt'], [/^Überschrift fehlt/, 'Überschrift fehlt'], [/^Astrologie/, 'Himmelsangabe prüfen'],
+  [/Köder/, 'Aufforderung, die Facebook nicht mag'], [/doppeltes Suffix|unbestimmt konjugieren/, 'Ungarisch prüfen'], [/FB-Beschreibung/, 'Facebook-Text prüfen'],
+  [/Hashtag/, 'Hashtags prüfen'], [/Einblendung|13\. Zeile|12-Zeichen/, 'Zeilen im Video prüfen'], [/Hook|Erste Zeile/i, 'Erste Zeile prüfen'],
+  [/Musik-Tipp/, 'Musik-Tipp fehlt'], [/Überschrift|Unterzeile|Folien-Text|Text zu (kurz|lang)/, 'Textlänge prüfen'],
+  [/Frage|Schlussfrage/, 'Schlussfrage prüfen'], [/Sprichwort|Brauch|Tradition/, 'Brauch oder Sprichwort prüfen'], [/./, 'Kleinigkeit im Stil']];
+function hinweisKurz(liste){
+  const n = [...new Set((liste || []).map(x => HINWEIS_KURZ.findIndex(([r]) => r.test(x))).filter(i => i >= 0))].sort((a, b) => a - b);
+  return n.slice(0, 3).map(i => HINWEIS_KURZ[i][1]).join(' · ') + (n.length > 3 ? ` · +${n.length - 3}` : '');
+}
 const befundSchwer = (liste) => (liste || []).some(b => /^(Heikle|Deutsche Wörter|Enthält einen Link|Reel ohne Hook|Überschrift fehlt)/.test(b));
 /* ---------- Kommentare auf Facebook: Antwort-Vorschlaege zum Kopieren ---------- */
 let KOMMENTARE = [], kommentarStand = 0;
@@ -2364,7 +2427,7 @@ async function ladeKommentare(neu = false){
     if(!d.verbunden){ $('kommentarBox').classList.add('hide'); return; }
     $('kommentarBox').classList.remove('hide');
     KOMMENTARE = d.kommentare || [];
-    $('kommentarZahl').textContent = d.offen ? `${d.offen} neu` : 'alles beantwortet ✓';
+    $('kommentarZahl').textContent = d.offen ? `${d.offen} neu` : 'alles beantwortet ✓'; zeigeAufgaben();
     if(d.fehler && d.fehler.length && !KOMMENTARE.length)
       $('kommentarListe').innerHTML = `<div class="empty">Kommentare gerade nicht lesbar.<span>${esc(d.fehler[0])}</span></div>`;
     else zeigeKommentare();
@@ -2454,7 +2517,7 @@ $('kommentarListe').addEventListener('click', async (ev) => {
   if(erl){ const ja = erl.dataset.kmErledigt === '1';
     try{ await api(`/kommentare/${encodeURIComponent(k.id)}/erledigt?ja=${ja}`, {method: 'POST'}); k.status = ja ? 'erledigt' : 'offen';
       const offen = KOMMENTARE.filter(x => x.status === 'offen').length;
-      $('kommentarZahl').textContent = offen ? `${offen} neu` : 'alles beantwortet ✓'; zeigeKommentare(); }
+      $('kommentarZahl').textContent = offen ? `${offen} neu` : 'alles beantwortet ✓'; zeigeKommentare(); zeigeAufgaben(); }
     catch(e){ melde('Fehler: ' + e.message); } }
 });
 
@@ -2502,9 +2565,77 @@ function zeigeCockpit(d, ps){
 $('cockpit').addEventListener('click', (ev) => {
   const k = ev.target.closest('.kachel'); if(!k) return;
   if(k.dataset.ziel === 'posten' || k.dataset.ziel === 'wirkung') return zeige(k.dataset.ziel);
-  $('planAuto').closest('.panel').scrollIntoView({behavior: 'smooth', block: 'start'});
+  $('mehrHeute').open = true; $('planAuto').closest('.panel').scrollIntoView({behavior: 'smooth', block: 'start'});
 });
 let heuteNr = 0;
+/* ---------- „Deine Aufgaben“ (Paket 3, 22.12.): was Attila selbst tut, zum Abhaken ---------- */
+let AUFG = null, aufgTag = 'heute', aboGeladen = 0;
+const FB_TEXT = new Map();            // Text für Facebook, falls der Post keine eigene Beschreibung hat
+async function ladeAboFaellig(){
+  if(Date.now() - aboGeladen < 10 * 60 * 1000) return;
+  aboGeladen = Date.now(); await ladeAbo(); zeigeAufgaben();
+}
+function aufgabenFuer(tagName_){
+  const {d, ps, morgen, haken} = AUFG, plan = tagName_ === 'morgen' ? morgen : d;
+  const e = (ps && ps.einstellungen) || {}, tag = plan ? String(plan.datum).slice(0, 10) : iso(plusTage(new Date(), 1));
+  const ok = haken[tag] || [], sprachen = (plan && plan.sprachen) || d.sprachen, liste = [];
+  const laeuft = plan && (plan.laeufe || []).some(l => l.status === 'laeuft');
+  const sp = (e.sprache_pl || {}).facebook || e.sprache, sprache = sprachen.includes(sp) ? sp : sprachen.includes('hu') ? 'hu' : sprachen[0];
+  const posts = ((plan && plan.posts) || []).filter(p => p.sprache === sprache);
+  if(!posts.length) liste.push({id: 'plan', name: laeuft ? 'Soraya schreibt gerade …' : tagName_ === 'morgen' ? 'Der Plan für morgen ist noch nicht da' : 'Der Tagesplan fehlt noch',
+    was: laeuft ? 'Das dauert etwa 1–2 Minuten.' : tagName_ === 'morgen' ? '' : 'Ohne ihn gibt es heute keine neuen Reels.', ohneHaken: true,
+    knoepfe: laeuft || tagName_ === 'morgen' ? '' : '<button class="klein" data-aufg="plan">Tagesplan erstellen</button>'});
+  [['reel', 'Morgen-Reel'], ['reel2', 'Nachmittag-Reel'], ['post', 'Feed-Post'], ['story', 'Story']].forEach(([platz, name]) => {
+    const p = posts.find(x => platzVon(x) === platz); if(!p || p.status === 'gestoppt') return;
+    const selbst = ((e.selbst || {}).facebook || []).includes(platz);
+    if(!selbst && (platz === 'post' || platz === 'story')) return;
+    const auto = !selbst && e.an && (e.plattformen || {}).facebook, raus = p.status === 'gepostet';
+    const m = p.meta || {}, schwer = !raus && p.status === 'entwurf' && befundSchwer(m.pruefung);
+    POSTS.set(String(p.id), p);
+    if(platz !== 'story' && !m.fb_beschreibung && !FB_TEXT.has(p.id)){ FB_TEXT.set(p.id, p.text || '');
+      api(`/posten/text/${p.id}?plattform=facebook`).then(r => FB_TEXT.set(p.id, r.text)).catch(() => FB_TEXT.delete(p.id)); }
+    liste.push({id: 'p' + p.id, name, zeit: (e.zeiten || {})[platz], fertig: raus || ok.includes('p' + p.id), fest: raus,
+      was: esc((p.skript || {}).hook && p.art === 'reel' ? p.skript.hook : p.titel || '') + (auto && !raus ? ' <span class="meta">· geht von selbst raus</span>' : ''),
+      warn: schwer ? 'Bitte erst prüfen: ' + hinweisKurz(m.pruefung).split(' · ')[0] : '', post: p.id,
+      knoepfe: (schwer ? '<button class="ghost klein" data-aktion="bearbeiten">Prüfen</button>' : '')
+        + (p.art === 'reel' ? '<button class="ghost klein" data-aufg="video">Video</button>' : '<button class="ghost klein" data-aktion="bild">Bild</button>')
+        + (platz === 'story' ? '' : '<button class="ghost klein" data-aufg="text">Text kopieren</button>')});
+  });
+  if(tagName_ === 'heute'){
+    if(!$('kommentarBox').classList.contains('hide') && kommentarStand){ const n = KOMMENTARE.filter(k => k.status === 'offen').length;
+      liste.push({id: 'kommentare', name: 'Kommentare beantworten', fertig: !n || ok.includes('kommentare'), fest: !n,
+        was: n ? `${n} neu` : 'Alles beantwortet', knoepfe: n ? '<button class="ghost klein" data-aufg="kommentare">Ansehen</button>' : ''}); }
+    ((ABO && ABO.faellig) || []).forEach(f => liste.push({id: 'abo-' + f.format, name: 'Abo-Beitrag', fertig: ok.includes('abo-' + f.format),
+      was: `${esc(f.name)} <span class="meta">· nur für Abonnenten</span>`, knoepfe: '<button class="ghost klein" data-aufg="abo">Öffnen</button>'}));
+  }
+  return {tag, liste};
+}
+function zeigeAufgaben(){
+  if(!AUFG) return;
+  $('aufgabenTag').innerHTML = [['heute', 'Heute'], ['morgen', 'Morgen']].map(([k, n]) =>
+    `<button class="chip${k === aufgTag ? ' on' : ''}" data-aufgtag="${k}" aria-pressed="${k === aufgTag}">${n}</button>`).join('');
+  const {tag, liste} = aufgabenFuer(aufgTag);
+  $('aufgabenListe').dataset.tag = tag;
+  $('aufgabenListe').innerHTML = liste.map(a => `<li class="aufg${a.fertig ? ' fertig' : ''}" data-aid="${esc(a.id)}"${a.post ? ` data-id="${esc(a.post)}"` : ''}>
+      ${a.ohneHaken ? '<span></span>' : `<button class="haken" data-aufg="haken" role="checkbox" aria-checked="${!!a.fertig}" aria-label="${esc(a.name)} erledigt"${a.fest ? ' disabled' : ''}><i aria-hidden="true">✓</i></button>`}
+      <div class="was"><b>${esc(a.name)}</b>${a.zeit ? ` <span class="meta">${esc(a.zeit)} Uhr</span>` : ''}${a.was ? `<br>${a.was}` : ''}${a.warn && !a.fertig ? `<div class="aufg-warn">${esc(a.warn)}</div>` : ''}</div>
+      <div class="tun">${a.knoepfe || ''}</div></li>`).join('')
+    + (liste.length && liste.every(a => a.fertig) ? '<li class="aufg-fertig">Alles erledigt ✓</li>' : '');
+}
+$('aufgabenTag').addEventListener('click', (ev) => { const t = ev.target.closest('[data-aufgtag]'); if(t){ aufgTag = t.dataset.aufgtag; zeigeAufgaben(); } });
+$('aufgabenListe').addEventListener('click', async (ev) => {
+  const t = ev.target.closest('[data-aufg]'); if(!t) return;
+  const li = t.closest('.aufg'), p = POSTS.get(li.dataset.id || ''), oeffne = (id) => { $(id).open = true; $(id).scrollIntoView({behavior: 'smooth', block: 'start'}); };
+  if(t.dataset.aufg === 'plan'){ t.disabled = true; return starteTagesplan(false); }
+  if(t.dataset.aufg === 'video') return videoDialog(p);
+  if(t.dataset.aufg === 'text') return kopiere(t, (p.meta || {}).fb_beschreibung || FB_TEXT.get(p.id) || p.text || '');
+  if(t.dataset.aufg === 'kommentare') return oeffne('kommentarBox');
+  if(t.dataset.aufg === 'abo') return oeffne('aboBox');
+  const tag = $('aufgabenListe').dataset.tag, fertig = !li.classList.contains('fertig');
+  try{ AUFG.haken = (await api('/aufgaben', {method: 'PUT', body: JSON.stringify({datum: tag, aufgabe: li.dataset.aid, fertig})})).fertig; zeigeAufgaben();
+    const h = document.querySelector(`#aufgabenListe [data-aid="${li.dataset.aid}"] .haken`); if(h) h.focus(); }
+  catch(e){ melde('Fehler: ' + e.message); }
+});
 // TikTok-Entwuerfe: TikTok setzt keinen Text -- hier der fertige Text zum Kopieren und Einfuegen
 let TT_TEXTE = [];
 async function ladeTikTokTexte(){
@@ -2528,17 +2659,21 @@ async function ladeHeute(){
   clearTimeout(heuteTimer);
   const nr = ++heuteNr;
   let d, ps;
-  let morgen = null;
-  try{ [d, ps, morgen] = await Promise.all([api('/tagesplan'), ladeTermine(),
-         api('/tagesplan?datum=' + iso(plusTage(new Date(), 1))).catch(() => null)]);
+  let morgen = null, haken = null;
+  try{ [d, ps, morgen, haken] = await Promise.all([api('/tagesplan'), ladeTermine(),
+         api('/tagesplan?datum=' + iso(plusTage(new Date(), 1))).catch(() => null), api('/aufgaben').catch(() => null)]);
        if(nr !== heuteNr) return; }
   catch(e){ if(nr !== heuteNr) return;
     $('raus').innerHTML = ladeFehler('Der Stand für heute', e, 'li'); $('rausZusammen').textContent = ''; $('achtung').innerHTML = '';
+    $('aufgabenListe').innerHTML = ladeFehler('Deine Aufgaben', e, 'li');
     $('cockpit').innerHTML = ''; $('kurzWirkung').classList.add('hide');
     $('heuteListe').innerHTML = '<div class="empty">Posts nicht verfügbar.<span>Sobald die Verbindung wieder klappt, erscheinen sie hier.</span></div>';
     $('laeufe').innerHTML = ''; $('btnPlanJetzt').disabled = $('btnPlanNeu').disabled = true; return; }
   zeigeCockpit(d, ps);
+  setzeSprachen(d.sprachen);
   zeigeRaus(d, ps, morgen);
+  AUFG = {d, ps, morgen, haken: (haken && haken.fertig) || {}};
+  zeigeAufgaben(); ladeAboFaellig();
   ladeTikTokTexte();
   // Wird automatisch gepostet, zeigt "Heute" zuerst die Posting-Sprache
   if(!heuteGewaehlt && ps && ps.einstellungen.an && ps.einstellungen.sprache !== 'alle' && d.sprachen.includes(ps.einstellungen.sprache)) heuteSprache = ps.einstellungen.sprache;
@@ -2579,7 +2714,6 @@ async function ladeHeute(){
   liste($('heuteListe'), posts, 'Für diese Sprache gibt es heute noch keine Posts.<span>Erstelle den Tagesplan oben.</span>', {datum: false});
   const pruefen = alle.filter(p => befundSchwer((p.meta || {}).pruefung || []) && p.status === 'entwurf').length;
   $('heutePostsZahl').textContent = `${alle.length} Posts${pruefen ? ' · ' + pruefen + ' zum Prüfen' : ''}`;
-  if(pruefen) $('heutePostsBox').open = true;          // etwas muss geprueft werden -> gleich offen
   if(laeuft) heuteTimer = setTimeout(ladeHeute, 4000);
   else if($('status').textContent.startsWith('Tagesplan wird')) melde(fehler.length ? '' : 'Tagesplan fertig ✓');
 }
