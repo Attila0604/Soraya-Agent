@@ -22,6 +22,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import abo_bild
+
 SCHRIFTEN = Path(__file__).parent / "fonts"
 # Knopf unten im Bild: passt fuer Instagram (Link in Bio) und Facebook (Link unter dem Text)
 LINK_IN_BIO = {"de": "Dein Horoskop gratis", "en": "Your free horoscope", "hu": "Ingyenes horoszkópod", "it": "Oroscopo gratis"}
@@ -1249,6 +1251,8 @@ def _symbol_held(leinwand, d, name, cx, cy, r, m, akzent, rahmen="siegel"):
 
 def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
     """Das fertige Post-Bild als RGB (1080x1350 oder 1080x1920), Look je nach Wochenformat."""
+    if abo_bild.ist_abo(post):              # Beitraege nur fuer Abonnenten: eigene Bilder
+        return abo_bild.bild(post, format == "story")
     story = format == "story"
     W, H = 1080, (1920 if story else 1350)
     m = SS
@@ -1384,8 +1388,6 @@ def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
         _merken_zeichen(d, W, m, akzent, post.get("sprache") or "de")
     # Karussell: das Titelbild laedt zum Wischen ein (die Einladung in die App kommt auf der Schlussfolie)
     knopf = "wischen" if not story and folien_von(post) and not video else "link"   # im Video: kein "Wischen"
-    if (post.get("meta") or {}).get("abo_format"):          # Abo-Beitrag: Dankeschön, keine Werbung (abo.py)
-        knopf = ""
     marke(leinwand, W, H, story, post.get("sprache") or "de", m, knopf)
     return leinwand.resize((W, H), Image.LANCZOS)
 
@@ -1401,6 +1403,8 @@ def folien_von(post: dict) -> list[dict]:
 
 def anzahl_bilder(post: dict) -> int:
     """1 ohne Karussell, sonst Titelbild + Folien + Schlussfolie."""
+    if abo_bild.ist_abo(post):
+        return abo_bild.anzahl(post)
     f = folien_von(post)
     return len(f) + 2 if f else 1
 
@@ -1439,6 +1443,8 @@ def _seitenzahl(d, W, m, akzent, nr, gesamt):
 
 def folie(post: dict, nr: int, video: bool = False) -> Image.Image:
     """Bild nr (2 .. anzahl_bilder) des Karussells, 1080x1350. nr 1 ist das normale Titelbild."""
+    if abo_bild.ist_abo(post):
+        return abo_bild.folie(post, nr)
     folien = folien_von(post)
     gesamt = anzahl_bilder(post)
     if nr <= 1 or not folien or nr > gesamt:

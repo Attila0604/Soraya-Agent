@@ -154,6 +154,27 @@ def ereignisse(von: datetime, bis: datetime) -> list[dict]:
     return sorted(out, key=lambda e: e["zeit"])
 
 
+def mondphasen(von: datetime, bis: datetime) -> list[tuple[datetime, str]]:
+    """Exakte Neu- und Vollmonde: [(Zeit, 'new_moon'|'full_moon')] (fuer den Abo-Kalender)."""
+    out = []
+    for w, name in ((0, "new_moon"), (180, "full_moon")):
+        f = lambda t, w=w: _wrap((_lon(_jd(t), swe.MOON)[0] - _lon(_jd(t), swe.SUN)[0]) - w)   # noqa: E731
+        out += [(z, name) for z in _suche(f, von, bis, timedelta(hours=6))]
+    return sorted(out)
+
+
+def exakte_aspekte(von: datetime, bis: datetime) -> list[dict]:
+    """Exakte Winkel zwischen Planeten (ohne Mond) im Zeitraum -- fuer Wochen- und Monatstexte."""
+    planeten, out = [x for x in KOERPER if x[0] != "Moon"], []
+    for i, (a, na) in enumerate(planeten):
+        for b, nb in planeten[i + 1:]:
+            for art, w in ASPEKTE:
+                for ziel in {w, -w if w < 180 else w}:
+                    f = lambda t, na=na, nb=nb, ziel=ziel: _wrap(_lon(_jd(t), na)[0] - _lon(_jd(t), nb)[0] - ziel)   # noqa: E731
+                    out += [{"a": a, "b": b, "aspect": art, "zeit": z} for z in _suche(f, von, bis, timedelta(hours=24))]
+    return sorted(out, key=lambda x: x["zeit"])
+
+
 def _n(key: str, sprache: str) -> str:
     return NAMEN.get(sprache, NAMEN["de"]).get(key, key)
 

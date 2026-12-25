@@ -775,6 +775,11 @@ def post_neu_stand(post_id: int):
 class AboAnfrage(BaseModel):
     format: str
     eingabe: str = ""
+    datum: Optional[date] = None          # Termin aus dem Abo-Kalender (sonst heute)
+
+
+class AboHaken(BaseModel):
+    an: bool = True
 
 
 class AufgabeHaken(BaseModel):
@@ -815,9 +820,38 @@ def abo_ansehen():
 def abo_erstellen(anfrage: AboAnfrage):
     import abo
     try:
-        return abo.starten(anfrage.format, eingabe=anfrage.eingabe)
+        if anfrage.datum and not -7 <= (anfrage.datum - himmel.heute()).days <= 40:
+            raise ValueError("Das Datum liegt zu weit weg.")
+        return abo.starten(anfrage.format, anfrage.datum, anfrage.eingabe)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/abo/{post_id}/gepostet")
+def abo_gepostet(post_id: int, haken: AboHaken):
+    """Attila hat den Beitrag selbst auf Facebook gepostet (nur ein Merker)."""
+    import abo
+    try:
+        abo.setze_gepostet(post_id, haken.an)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    return abo.uebersicht()
+
+
+@app.put("/abo/start/{schritt}")
+def abo_start(schritt: str, haken: AboHaken):
+    import abo
+    try:
+        return {"start": abo.setze_start(schritt, haken.an)}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/abo/ankuendigung.jpg")
+def abo_ankuendigung(format: str = "feed", download: bool = False):
+    import abo
+    kopf = {"Content-Disposition": f'attachment; filename="soraya-abo-{format}.jpg"'} if download else {}
+    return Response(abo.ankuendigung_bild(format == "story"), media_type="image/jpeg", headers=kopf)
 
 
 @app.get("/abo/stand")

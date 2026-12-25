@@ -247,10 +247,17 @@ for bereich, land, wer in (("Liebe & Beziehung", "at", "Frauen 28-45 in Österre
                                       "_quellen": ["websuche"]}, land=land)
 # Abo-Bereich (abo.py): Attrappe + ein Beispiel-Beitrag
 import abo  # noqa: E402
-abo.frage_json = lambda s, f, sc, **k: {"titel": "Heti horoszkóp előfizetőknek", "untertitel": "December 21–27.",
-    "text": "Ezen a héten a Nap belép a Bakba, és vele visszatér a fény.\n\n♈ Kos – Egy régi terv új lendületet kap. Szerda a legjobb napod.\n\n♉ Bika – Egy terített asztal körül dől el valami fontos …\n\nKöszönöm, hogy itt vagy velem! Te mire vársz a legjobban ezen a héten?",
-    "hashtags": ["#horoszkop", "#heti"]}
+_Z = ["♈ Kos", "♉ Bika", "♊ Ikrek", "♋ Rák", "♌ Oroszlán", "♍ Szűz", "♎ Mérleg", "♏ Skorpió", "♐ Nyilas", "♑ Bak", "♒ Vízöntő", "♓ Halak"]
+_K = ["Egy régi terv új lendületet kap, szerdán kérj segítséget.", "Egy terített asztal körül dől el valami, amire régóta vársz.",
+      "Egy félbehagyott beszélgetés most jó véget érhet."] * 4
+abo.frage_json = lambda s, f, sc, **k: {"titel": "Heti horoszkóp", "untertitel": "December 28. – január 3.",
+    "text": "Csütörtökön a Nap és a Mars harmonikus szögben állnak: amit most elkezdesz, annak lesz ereje.\n\n"
+            + "\n\n".join(f"{z} – {k1} A hét közepén több nyugalmad lesz, mint gondolnád, és ezt mások is észreveszik rajtad. A legjobb napod a csütörtök."
+                         for z, k1 in zip(_Z, _K)) + "\n\nKöszönöm, hogy itt vagy velem! Te mire vársz a legjobban ezen a héten?",
+    "hashtags": ["#horoszkóp", "#heti"], "kurz": _K}
 abo.lektorat.frage_json = lambda *a, **k: {"korrekturen": []}
 if not db.lade_abo_posts(1):
-    abo.schreiben("woche")
+    from datetime import timedelta as _td
+    _h = himmel.heute()
+    abo.schreiben("woche", _h + _td(days=(6 - _h.weekday()) % 7))
 uvicorn.run(main.app, host="127.0.0.1", port=int(os.environ.get("PORT", "8790")), log_level="warning")
