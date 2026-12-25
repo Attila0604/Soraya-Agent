@@ -4024,3 +4024,21 @@ def test_abo_kalender_pruefung_und_bilder(monkeypatch, frische_db):
     assert client.put("/abo/start/aktiv", json={"an": True}, headers=AUTH).json()["start"] == {"aktiv": True, "ankuendigung": False}
     assert client.put("/abo/start/quatsch", json={}, headers=AUTH).status_code == 400
     assert client.post("/abo", json={"format": "woche", "datum": "2028-01-01"}, headers=AUTH).status_code == 400
+
+
+def test_reel_text_nie_abgeschnitten():
+    """25.12.: „Nyilas, a szavak bolygója, a Merkúr ma még nálad jár: …“ stand als Kopfzeile ohne Umbruch und war abgeschnitten."""
+    import reel
+    satz = "Nyilas, a szavak bolygója, a Merkúr ma még nálad jár: mondj ki bátran valami szépet"
+    assert reel.zeichen_kopf(satz) == ("", satz)
+    assert reel.zeichen_kopf("Rák: ma pihenj") == ("Rák", "Ma pihenj")
+    assert reel.zeichen_kopf("Rák, Skorpió és Halak: ma pihenj")[0] == "Rák, Skorpió és Halak"
+    assert reel.zeichen_kopf("3. Vízöntő – új ötlet")[0] == "3. Vízöntő"
+    assert reel.zeichen_kopf("A Nap-Mars trigon Nyilasban segít")[0] == ""
+    for text in (satz, "Oroszlán, Vízöntő, Skorpió: ma este valaki rád gondol", "Nyilas: " + "egy hosszú mondat a hosszú estéről " * 3,
+                 "Nyilas, karácsony után régen különös vendégek kopogtattak a házaknál – vajon miért várta őket mindenki?"):
+        for gross in (False, True):
+            karte, kaesten = reel._textkarte(text, breite=940, groesse=90, name="cormorant", farbe="#F6E3B4", gold=True, name_gross=gross)
+            alpha = karte.getchannel("A").point(lambda v: 255 if v > 245 else 0)       # nur die Schrift, nicht der weiche Schein
+            x0, _, x1, y1 = alpha.getbbox()
+            assert x0 >= 4 and x1 <= karte.width - 4 and y1 < karte.height, (text, gross, x0, x1)

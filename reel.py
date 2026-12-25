@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-39"
+VERSION = "reel-40"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -80,6 +80,28 @@ def reel_format(post: dict) -> str | None:
     return meta.get("reel_format") if meta.get("reel_nr") == 2 else None
 
 
+def zeichen_kopf(text: str) -> tuple[str, str]:
+    """„Rák: Ma …“ -> („Rák“, „Ma …“). Nur echte Zeichen-Namen (auch mehrere, auch „3. Rák“) werden zur Kopfzeile;
+    beginnt nur ein ganzer Satz mit dem Zeichen („Nyilas, a Merkúr ma még nálad jár: …“), bleibt er vollstaendig im Text
+    (25.12.: der Halbsatz stand sonst in einer Zeile und war links und rechts abgeschnitten)."""
+    teile = re.split(r"\s*[:–—]\s*|\s+-\s+", text, maxsplit=1)
+    if len(teile) < 2 or not teile[1].strip():
+        return "", text
+    woerter = [w for w in re.findall(r"[^\W\d_]+", teile[0]) if w.lower() not in ("és", "und", "and", "e", "ed")]
+    if not woerter or len(woerter) > 3 or any(medien.zeichen_aus_text(w) is None for w in woerter):
+        return "", text
+    return teile[0].strip(), teile[1][:1].upper() + teile[1][1:]
+
+
+def _kopf_schrift(text: str, groesse: int, abstand: float, breite: float, m: int):
+    """Schrift fuer die Kopfzeile, so weit verkleinert, dass sie sicher in die Breite passt."""
+    while True:
+        font = medien.schrift("cinzel", groesse * m)
+        if groesse <= 18 or sum(font.getlength(c) for c in text) + abstand * m * (len(text) - 1) <= breite * m:
+            return font
+        groesse -= 2
+
+
 def _textkarte(text: str, *, breite: int, groesse: int, name: str, farbe: str, zeilenhoehe=1.15, max_zeilen=4,
                akzent=(233, 207, 156), gold: bool = False, name_gross: bool = False):
     """Text als RGBA-Ebene (doppelt gross gezeichnet, dann verkleinert) und die Wort-Kaestchen fuers
@@ -89,10 +111,8 @@ def _textkarte(text: str, *, breite: int, groesse: int, name: str, farbe: str, z
     idx = medien.zeichen_aus_text(text)
     kopf_h, name_txt = 0, ""
     if idx is not None:
-        teile = re.split(r"\s*[:–—-]\s*", text, maxsplit=1)
-        if len(teile) > 1 and teile[1].strip():
-            name_txt, text = teile[0], teile[1][:1].upper() + teile[1][1:]
-        kopf_h = 230 if name_gross else 190
+        name_txt, text = zeichen_kopf(text)
+        kopf_h = 230 if name_gross else 190 if name_txt else 146
     b = medien.messe_text(text, breite=breite, groesse=groesse, name=name, zeilenhoehe=zeilenhoehe,
                           max_zeilen=max_zeilen, min_groesse=max(28, groesse // 2))
     hoehe = int(kopf_h + b["hoehe"] + b["g"] * 0.6)
@@ -104,10 +124,10 @@ def _textkarte(text: str, *, breite: int, groesse: int, name: str, farbe: str, z
         medien._medaillon(d, bw / 2, 62, 58, m, akzent, glyphe=medien.ZEICHEN_GLYPHE[idx])
         if name_txt:
             if name_gross:   # Wochen-Rad: Name gut lesbar, damit jede/r ihr Zeichen sofort findet
-                medien.gesperrt(d, name_txt.upper(), bw / 2 * m, 196 * m, medien.schrift("cinzel", 58 * m), 8 * m,
+                medien.gesperrt(d, name_txt.upper(), bw / 2 * m, 196 * m, _kopf_schrift(name_txt.upper(), 58, 8, breite, m), 8 * m,
                                 (250, 226, 170, 255))
             else:
-                medien.gesperrt(d, name_txt.upper(), bw / 2 * m, 170 * m, medien.schrift("cinzel", 34 * m), 6 * m, akzent + (255,))
+                medien.gesperrt(d, name_txt.upper(), bw / 2 * m, 170 * m, _kopf_schrift(name_txt.upper(), 34, 6, breite, m), 6 * m, akzent + (255,))
         kaesten.append((0, 0, bw, kopf_h))        # Kopf erscheint als erstes "Wort"
     font = medien.schrift(b["name"], b["g"] * m)
     # das wichtigste Wort (das laengste mit mind. 5 Buchstaben) leuchtet golden (reel-29: "lebendiger")
