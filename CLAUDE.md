@@ -115,6 +115,12 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   `/abo/stand`. Formate woche/monat (+ Numerologie „A hónap száma“, Zahlen im Code)/ritual/traum/frage (Eingabe aus Kommentaren),
   nur auf Knopfdruck (~0,15 $). Gespeichert mit `quelle='abo'` ohne Datum: nie im Plan (`db.lade_posts`), nie automatisch gepostet
   (`posten.planen`), Bild mit Etikett „Csak előfizetőknek“ ohne Werbe-Knopf. Attila postet selbst mit „Nur für Abonnenten“.
+- Abo professionell (25.12., Wunsch Attila): eigene Seite `view-abo` (PC: Reiter „Abo“, Handy: Zeile in „Heute“) mit Kalender / Beiträge / Vorlagen.
+  `abo.kalender` = feste Termine (So Woche, 1. Monat, Neu-/Vollmond aus `ephemeris.mondphasen`, 2. Mi Traum, 4. Mi Fragen) mit Stand
+  offen/faellig/fertig/gepostet; Beiträge gehören über `meta.abo_tag` zum Termin, jeder Termin lässt sich vorher schreiben (`datum` in POST /abo).
+  `meta.abo_gepostet` = Attilas Merker (`/abo/{id}/gepostet`, Status bleibt Entwurf). Woche/Monat bekommen den Himmel des GANZEN Zeitraums
+  (`abo.zeitraum_himmel`), `abo.befunde` prüft vor dem Zeigen (12 Zeichen, Länge, Winkel, Links, heikel) → einmal gezielt verbessern.
+  Bilder in `abo_bild.py` (je Format eigenes Motiv, Woche mit 4 Folien à 3 Zeichen aus `meta.abo_zeichen`), Ankündigungsbild `/abo/ankuendigung.jpg`.
 - „Heute“ aufgeräumt (22.12., Paket 3): oben „Deine Aufgaben“ (Heute/Morgen; Morgen-/Nachmittag-Reel, selbst hochgeladene Plätze, Kommentare,
   fälliger Abo-Beitrag) zum Abhaken (`/aufgaben`, Einstellung `aufgaben`, 14 Tage; ändert keinen Post, gepostet = automatisch erledigt).
   Zeitplan, Wochenbericht, TikTok-Text und Tagesplan zugeklappt in `#mehrHeute` (öffnet sich bei Posting-Fehler). Befunde in kurzen Worten

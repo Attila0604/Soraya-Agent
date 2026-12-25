@@ -158,14 +158,50 @@
   .aufg.fertig .was{opacity:.6}
   .aufg-fertig{margin:10px 0 0;color:var(--champagne);font-size:15px}
   @media (max-width:560px){ .aufg{grid-template-columns:44px minmax(0,1fr)} .aufg .tun{grid-column:2;justify-content:flex-start} }
-  .abo-h{font-size:15px;margin:18px 0 8px;color:var(--champagne)}
-  .abo-format{border:1px solid rgba(212,175,106,.25);border-radius:10px;padding:10px 12px;margin:8px 0}
-  .abo-format textarea{width:100%;min-height:80px;margin:8px 0;box-sizing:border-box}
-  .abo-faellig{background:rgba(212,175,106,.12);border-radius:10px;padding:10px 12px;margin:8px 0}
-  .abo-post{border-top:1px solid rgba(212,175,106,.2);padding:12px 0;display:flex;gap:12px;align-items:flex-start}
-  .abo-post img{width:96px;height:96px;object-fit:cover;border-radius:8px;flex:none}
-  .abo-post .abo-txt{white-space:pre-wrap;max-height:4.5em;overflow:hidden;font-size:13px;opacity:.85}
-  .abo-text{white-space:pre-wrap;font-size:13px;border:1px solid rgba(212,175,106,.2);border-radius:8px;padding:8px 10px;margin:4px 0 12px}
+  .abo-zeile{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:60px;cursor:pointer;
+    background:rgba(20,24,52,.75);border:1px solid var(--line);border-radius:16px;padding:12px 20px;margin-bottom:var(--s4)}
+  .abo-zeile:focus-visible{outline:2px solid var(--champagne);outline-offset:2px}
+  .abo-z-titel{font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--champagne)}
+  .abo-zeile .meta{flex:1;min-width:0;font-size:13.5px} .abo-zeile .pfeil{color:var(--champagne);font-size:22px}
+  .abo-zurueck,button.textlink.abo-zurueck{display:none;margin:0 0 6px;padding:8px 0}
+  .abo-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:var(--s4)}
+  .abo-kopf h2{margin:0 0 2px;font:600 32px/1.1 "Cormorant Garamond",Georgia,serif;color:var(--champagne)}
+  .abo-kopf .segment button{justify-content:center;text-align:center} .abo-kopf p{margin:0}
+  .abo-start h3,.abo-teil h3{margin:0 0 4px;font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--champagne)}
+  .abo-start ol{list-style:none;margin:10px 0 0;padding:0}
+  .abo-termine{list-style:none;margin:8px 0 0;padding:0}
+  .abo-t{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line-soft)}
+  .abo-t:first-child{border-top:0}
+  .abo-t .dat{text-align:center;border:1px solid var(--line);border-radius:12px;padding:6px 0 7px;line-height:1.1;color:var(--mist-dim);font-size:12px}
+  .abo-t .dat b{display:block;font:600 24px/1.05 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;color:var(--mist)}
+  .abo-t.jetzt .dat{border-color:var(--champagne)} .abo-t.jetzt .dat b{color:var(--champagne)}
+  .abo-t .was b{font-size:16px} .abo-t .was .meta{display:block;font-size:13.5px}
+  .abo-t .tun{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+  .abo-st{font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;white-space:nowrap;color:var(--mist-dim);background:rgba(195,199,214,.08)}
+  .abo-st.faellig{color:#1A140A;background:var(--champagne)} .abo-st.fertig{color:#FFE2A6;background:rgba(230,180,80,.14)} .abo-st.gepostet{color:#0d2a0d;background:#7fd27f}
+  .abo-gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .abo-karte{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(20,24,52,.75);display:flex;flex-direction:column}
+  .abo-karte:focus-visible{outline:2px solid var(--champagne);outline-offset:2px}
+  .abo-karte img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#07040f}
+  .abo-karte img,.abo-bilder img{background:linear-gradient(110deg,#0d0a1e 30%,#1d1740 50%,#0d0a1e 70%) 0 0/200% 100%;animation:aboLaden 1.6s linear infinite}
+  .abo-karte img.da,.abo-bilder img.da{animation:none}
+  @keyframes aboLaden{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion:reduce){.abo-karte img,.abo-bilder img{animation:none}}
+  .abo-karte .unten{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .abo-karte b{font-size:15px;color:var(--mist)} .abo-karte .meta{font-size:13px}
+  .abo-vorl{border-top:1px solid var(--line-soft);padding:14px 0} .abo-vorl:first-of-type{border-top:0}
+  .abo-vorl .oben{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap} .abo-vorl .oben b{font-size:15.5px}
+  .abo-vorl .oben .meta{display:block;font-size:13px;font-weight:400}
+  .abo-vorl p.t{white-space:pre-line;font-size:14px;line-height:1.55;color:var(--mist);margin:8px 0 0}
+  .abo-vorl p.t.zu{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;color:var(--mist-dim)}
+  .abo-vorl .oben .knopfzeile{margin:0}
+  .abo-bilder{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin:0 0 14px;scroll-snap-type:x proximity}
+  .abo-bilder img{height:min(36vh,340px);width:auto;aspect-ratio:4/5;border-radius:12px;border:1px solid var(--line);flex:none;scroll-snap-align:start;background:#07040f}
+  .abo-fb{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.03);max-height:min(26vh,260px);overflow:auto;white-space:pre-line;font-size:14.5px;line-height:1.55;color:var(--mist)}
+  .abo-fb .kopfz{display:block;font-weight:600;margin-bottom:8px;white-space:normal} .abo-fb .kopfz small{display:block;font-weight:400;color:var(--mist-dim);font-size:12.5px}
+  .abo-schritte{margin:14px 0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--mist-dim)}
+  @media (max-width:760px){ .tabs.unten .tab.nur-breit{display:none} button.textlink.abo-zurueck{display:inline-flex} .abo-kopf .segment{width:100%} .abo-kopf .segment button{flex:1;text-align:center} }
+  @media (max-width:560px){ .abo-t{gap:4px 12px} .abo-t .tun{flex-direction:column;align-items:flex-end;gap:6px} .abo-st.offen{display:none} .abo-t.breit{grid-template-columns:54px minmax(0,1fr)} .abo-t.breit .tun{grid-column:2;flex-direction:row;justify-content:flex-start;margin-top:4px} .abo-gitter{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
   .kommentar-panel>summary .meta{margin-left:10px;font-family:Inter,sans-serif;font-size:13px;font-weight:400}
   .km-erklaerung{margin:8px 0 10px}
   .km{border-top:1px solid var(--line-soft);padding:14px 0}
@@ -1219,6 +1255,7 @@
     <button type="button" class="tab" data-tab="plan"><svg class="tab-ikon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg><span class="tab-lang">Plan</span><span class="tab-kurz" aria-hidden="true">Plan</span></button>
     <button type="button" class="tab" data-tab="studio"><svg class="tab-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span class="tab-lang">Studio</span><span class="tab-kurz" aria-hidden="true">Studio</span></button>
     <button type="button" class="tab" data-tab="who"><svg class="tab-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.4.2 4 1.7 4.5 4.5"/></svg><span class="tab-lang">Zielgruppen</span><span class="tab-kurz" aria-hidden="true">Kunden</span></button>
+    <button type="button" class="tab nur-breit" data-tab="abo"><svg class="tab-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.3 7.2 18.9l.9-5.4L4.2 9.7l5.4-.8z"/></svg><span class="tab-lang">Abo</span><span class="tab-kurz" aria-hidden="true">Abo</span></button>
     <button type="button" class="tab" data-tab="posten"><svg class="tab-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg><span class="tab-lang">Posten</span><span class="tab-kurz" aria-hidden="true">Posten</span></button>
     <button type="button" class="tab" data-tab="wirkung"><svg class="tab-ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tab-lang">Wirkung</span><span class="tab-kurz" aria-hidden="true">Wirkung</span></button>
   </nav>
@@ -1242,17 +1279,7 @@
       <div id="kommentarListe"><div class="empty">Wird geladen …</div></div>
     </details>
 
-    <details class="panel kommentar-panel" id="aboBox">
-      <summary>Abo – nur für Abonnenten<span class="meta" id="aboZahl"></span></summary>
-      <p class="meta km-erklaerung">Soraya schreibt Text und Bild. Du postest selbst auf Facebook und wählst dort als Zielgruppe „Nur für Abonnenten“.</p>
-      <div id="aboFaellig"></div>
-      <div class="abo-formate" id="aboFormate"></div>
-      <div class="fehlerbox hide" id="aboFehler" role="alert"></div>
-      <h3 class="abo-h">Deine Abo-Beiträge</h3>
-      <div id="aboListe"><div class="empty">Wird geladen …</div></div>
-      <h3 class="abo-h">Fertige Texte</h3>
-      <div id="aboTexte"></div>
-    </details>
+    <button type="button" class="panel abo-zeile" id="aboZeile"><span class="abo-z-titel">Abo</span><span class="meta" id="aboZahl">Beiträge nur für Abonnenten</span><span class="pfeil" aria-hidden="true">›</span></button>
 
     <details class="heute-posts" id="heutePostsBox">
     <summary>Posts von heute<span class="meta" id="heutePostsZahl"></span></summary>
@@ -1296,6 +1323,16 @@
     </div>
     </details>
 
+  </section>
+
+  <!-- ============ ABO ============ -->
+  <section id="view-abo" class="hide">
+    <button type="button" class="textlink abo-zurueck" id="aboZurueck">‹ Heute</button>
+    <div class="abo-kopf"><div><h2>Abo</h2><p class="meta">Beiträge nur für deine Abonnenten. Soraya schreibt, du postest auf Facebook.</p></div>
+      <div class="segment" role="group" aria-label="Abo-Bereich" id="aboReiter">
+        <button aria-pressed="true" data-abor="kalender">Kalender</button><button aria-pressed="false" data-abor="beitraege">Beiträge</button><button aria-pressed="false" data-abor="vorlagen">Vorlagen</button></div></div>
+    <div class="fehlerbox hide" id="aboFehler" role="alert"></div>
+    <div id="aboInhalt" aria-live="polite"><div class="empty"><span class="spin"></span>Wird geladen …</div></div>
   </section>
 
   <!-- ============ PLAN ============ -->
@@ -1662,7 +1699,7 @@ const LADER = {};
 function zeige(tab){
   aktiv = tab;
   document.querySelectorAll('.tab').forEach(b => {
-    b.classList.toggle('on', b.dataset.tab === tab);
+    b.classList.toggle('on', b.dataset.tab === tab || (tab === 'abo' && handyLeiste.matches && b.dataset.tab === 'heute'));
     if(b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     if(b.dataset.tab === tab && leiste.scrollWidth > leiste.clientWidth) b.scrollIntoView({block: 'nearest', inline: 'nearest'});
   });
@@ -1674,7 +1711,7 @@ function zeige(tab){
   if(location.hash.slice(1) !== tab) history.replaceState(null, '', tab === 'heute' ? location.pathname : '#' + tab);
   if(LADER[tab]) LADER[tab]();
 }
-const REITER_NAME = {heute: 'Heute', plan: 'Plan', studio: 'Studio', who: 'Zielgruppen', posten: 'Posten', wirkung: 'Wirkung'};
+const REITER_NAME = {heute: 'Heute', abo: 'Abo', plan: 'Plan', studio: 'Studio', who: 'Zielgruppen', posten: 'Posten', wirkung: 'Wirkung'};
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => zeige(b.dataset.tab)));
 // Reiter-Leiste am Handy: rechts ausblenden, solange noch Reiter versteckt sind
 const leiste = document.querySelector('.tabs');
@@ -2461,48 +2498,111 @@ async function kommentarVorschlaege(ids, knopf){
 }
 /* ---------- Abo: Beiträge nur für Abonnenten (abo.py) ---------- */
 let ABO = null, aboTimer = null;
-const ABO_TEXTE = {vorteile: 'Vorteile (für das Abo-Formular bei Facebook)', ankuendigung: 'Ankündigung (Beitrag)',
-  reel: 'Ankündigung (Reel-Texte)', willkommen: 'Willkommens-Nachricht für neue Abonnenten'};
-const ABO_INFO = {woche: 'sonntags', monat: 'am 1. des Monats', ritual: 'bei Neu- und Vollmond', traum: 'einmal im Monat', frage: 'einmal im Monat'};
+let aboReiter = 'kalender';
+const ABO_VORLAGEN = [['Zum Start', [['vorteile', 'Vorteile', 'für das Abo-Formular bei Facebook'], ['ankuendigung', 'Ankündigung', 'öffentlicher Beitrag'],
+    ['reel', 'Ankündigung als Reel', 'Hook und drei Zeilen'], ['willkommen', 'Willkommens-Nachricht', 'an neue Abonnenten']]],
+  ['Für den Alltag', [['aufruf_traum', 'Träume sammeln', 'Abo-Beitrag, ein paar Tage vor der Álomfejtés'], ['aufruf_frage', 'Fragen sammeln', 'Abo-Beitrag, ein paar Tage vor „Kérdezd Sorayát“'],
+    ['erinnerung', 'Freundliche Erinnerung ans Abo', 'öffentlich, höchstens einmal pro Woche']]]];
+const ABO_STAND = {offen: 'Geplant', faellig: 'Jetzt fällig', fertig: 'Bereit zum Posten', gepostet: 'Gepostet ✓'};
+const aboPost = (id) => ABO.beitraege.find(p => String(p.id) === String(id));
+const aboName = (p) => (ABO.formate[(p.meta || {}).abo_format] || 'Abo-Beitrag');
+const aboText = (p) => (p.text || '') + (p.hashtags ? '\n\n' + p.hashtags : '');
+const aboStandVon = (p) => (p.meta || {}).abo_gepostet ? 'gepostet' : 'fertig';
 async function ladeAbo(){
   try{ ABO = await api('/abo'); zeigeAbo(); }
-  catch(e){ $('aboListe').innerHTML = `<div class="empty">Abo-Bereich nicht verfügbar.<span>${esc(e.message)}</span></div>`; }
+  catch(e){ $('aboInhalt').innerHTML = ladeFehler('Der Abo-Bereich', e); }
+}
+function aboTermin(k){
+  const laeuft = ABO.stand && ABO.stand.status === 'laeuft', dieser = laeuft && ABO.stand.format === k.format && ABO.stand.datum === k.datum, d = ausIso(k.datum);
+  const erster = ABO.kalender.find(x => x.stand !== 'gepostet') === k;
+  return `<li class="abo-t${k.stand === 'faellig' || erster ? ' jetzt' : ''}${k.stand !== 'offen' || dieser ? ' breit' : ''}"><div class="dat">${d.toLocaleDateString('de-AT', {weekday: 'short'}).replace('.', '')}<b>${d.getDate()}</b>${d.toLocaleDateString('de-AT', {month: 'short'}).replace('.', '')}</div>
+    <div class="was"><b>${esc(k.name)}</b><span class="meta">${esc(k.info)}</span></div>
+    <div class="tun"><span class="abo-st ${k.stand}">${ABO_STAND[k.stand]}</span>
+      ${dieser ? '<span class="meta"><span class="spin"></span>Soraya schreibt …</span>'
+        : k.post_id ? `<button class="${k.stand === 'fertig' ? '' : 'ghost '}klein" data-abo-auf="${k.post_id}">Ansehen</button>`
+        : `<button class="${erster ? '' : 'ghost '}klein" data-abo-neu="${k.format}|${k.datum}" ${laeuft ? 'disabled' : ''}>Schreiben</button>`}</div></li>`;
+}
+function aboStartHtml(){
+  const st = ABO.start, erster = ABO.beitraege.some(p => (p.meta || {}).abo_gepostet);
+  if(st.aktiv && st.ankuendigung && erster) return '';
+  const zeile = (ok, key, name, was, knopf) => `<li class="aufg${ok ? ' fertig' : ''}">${key ? `<button class="haken" role="checkbox" aria-checked="${ok}" aria-label="${esc(name)} erledigt" data-abo-start="${key}"><i aria-hidden="true">✓</i></button>`
+      : `<span class="haken" aria-hidden="true"><i>✓</i></span>`}<div class="was"><b>${name}</b><br><span class="meta">${was}</span></div><div class="tun">${ok ? '' : knopf}</div></li>`;
+  return `<div class="panel abo-start"><h3>So startest du</h3><ol>
+    ${zeile(st.aktiv, 'aktiv', 'Abo bei Facebook einrichten', 'Preis wählen und die Vorteile einfügen', '<button class="ghost klein" data-abo-text="vorteile">Vorteile kopieren</button>')}
+    ${zeile(erster, '', 'Ersten Abo-Beitrag posten', 'Damit neue Abonnenten gleich etwas sehen', '')}
+    ${zeile(st.ankuendigung, 'ankuendigung', 'Abo ankündigen', 'Öffentlicher Beitrag mit Bild', '<button class="ghost klein" data-abo-text="ankuendigung">Text kopieren</button><a class="knopf ghost klein" href="/abo/ankuendigung.jpg?download=1" download>Bild</a>')}</ol></div>`;
 }
 function zeigeAbo(){
-  const d = ABO, laeuft = d.stand && d.stand.status === 'laeuft';
-  $('aboZahl').textContent = d.faellig.length ? `${d.faellig.length} fällig heute` : '';
-  $('aboFaellig').innerHTML = d.faellig.map(f => `<div class="abo-faellig">📌 <b>Heute fällig:</b> ${esc(f.name)} <span class="meta">(${esc(f.grund)})</span></div>`).join('');
-  $('aboFormate').innerHTML = Object.entries(d.formate).map(([k, n]) => `<div class="abo-format">
-      <b>${esc(n)}</b> <span class="meta">· ${esc(ABO_INFO[k] || '')}</span>
-      ${d.mit_eingabe.includes(k) ? `<textarea id="aboEin_${k}" placeholder="${k === 'traum' ? 'Träume aus den Kommentaren hier einfügen (2–3 Stück) …' : 'Fragen aus den Kommentaren hier einfügen (2–4 Stück) …'}"></textarea>` : ''}
-      <div><button class="ghost klein" data-abo="${k}" ${laeuft ? 'disabled' : ''}>${laeuft && d.stand.format === k ? 'Soraya schreibt … (ca. 1 Min.)' : '✨ Jetzt schreiben (~0,15 $)'}</button></div></div>`).join('');
+  if(!ABO) return;
+  const laeuft = ABO.stand && ABO.stand.status === 'laeuft', naechster = ABO.kalender.find(k => k.stand !== 'gepostet');
+  $('aboZahl').textContent = naechster ? (naechster.stand === 'offen' ? `Nächster: ${naechster.name}, ${ausIso(naechster.datum).toLocaleDateString('de-AT', {weekday: 'short', day: 'numeric', month: 'short'})}`
+    : `${naechster.name} · ${ABO_STAND[naechster.stand]}`) : 'Beiträge nur für Abonnenten';
+  document.querySelectorAll('#aboReiter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.abor === aboReiter)));
   const fe = $('aboFehler');
-  if(d.stand && d.stand.status === 'fehler'){ fe.textContent = 'Fehler: ' + (d.stand.fehler || ''); fe.classList.remove('hide'); } else fe.classList.add('hide');
-  $('aboListe').innerHTML = d.beitraege.length ? d.beitraege.map(p => `<div class="abo-post">
-      <img src="/medien/${p.id}/bild?format=feed" alt="" loading="lazy">
-      <div><b>${esc(p.titel || '')}</b> <span class="meta">· ${esc((d.formate[(p.meta || {}).abo_format]) || '')} · ${esc((p.meta || {}).abo_tag || '')}</span>
-        <div class="abo-txt">${esc(p.text || '')}</div>
-        <div class="row knopfzeile"><button class="ghost klein" data-abo-kopie="${p.id}">Text kopieren</button>
-          <a class="textlink" href="/medien/${p.id}/bild?format=feed" download="soraya-abo-${p.id}.png">Bild herunterladen</a>
-          <button class="textlink" data-abo-bearb="${p.id}">Bearbeiten</button></div></div></div>`).join('')
-    : '<div class="empty">Noch keine Abo-Beiträge.</div>';
-  $('aboTexte').innerHTML = Object.entries(ABO_TEXTE).map(([k, n]) => `<div><b>${esc(n)}</b> <button class="ghost klein" data-abo-text="${k}">Kopieren</button>
-      <div class="abo-text">${esc(d.texte[k] || '')}</div></div>`).join('');
+  if(ABO.stand && ABO.stand.status === 'fehler'){ fe.textContent = 'Das hat nicht geklappt: ' + (ABO.stand.fehler || ''); fe.classList.remove('hide'); } else fe.classList.add('hide');
+  $('aboInhalt').innerHTML = aboReiter === 'kalender' ? aboStartHtml() + `<div class="panel abo-teil"><h3>Nächste Termine</h3>
+      <p class="meta" style="margin:0">Diesen Monat gepostet: ${ABO.monat.gepostet} · Du kannst jeden Beitrag schon vorher schreiben lassen.</p>
+      <ol class="abo-termine">${ABO.kalender.map(aboTermin).join('')}</ol></div>`
+    : aboReiter === 'beitraege' ? (ABO.beitraege.length ? `<div class="abo-gitter">${ABO.beitraege.map(p => `<button class="abo-karte" data-abo-auf="${p.id}">
+        <img loading="lazy" onload="this.classList.add('da')" alt="" src="/medien/${p.id}/bild?format=feed&klein=1&v=${esc(p.aktualisiert || p.created_at || '')}">
+        <span class="unten"><b>${esc(p.titel || aboName(p))}</b><span class="meta">${esc(p.untertitel || aboName(p))}</span><span class="abo-st ${aboStandVon(p)}">${ABO_STAND[aboStandVon(p)]}</span></span></button>`).join('')}</div>`
+      : '<div class="empty">Noch keine Abo-Beiträge.<span>Unter „Kalender“ lässt du den ersten schreiben.</span></div>')
+    : ABO_VORLAGEN.map(([titel, liste]) => `<div class="panel abo-teil"><h3>${titel}</h3>${liste.map(([k, n, was]) => `<div class="abo-vorl">
+        <div class="oben"><b>${esc(n)}<span class="meta">${esc(was)}</span></b><span class="row knopfzeile">${k === 'ankuendigung' ? '<a class="knopf ghost klein" href="/abo/ankuendigung.jpg?download=1" download>Bild</a><a class="knopf ghost klein" href="/abo/ankuendigung.jpg?format=story&download=1" download>Story-Bild</a>' : ''}
+          <button class="ghost klein" data-abo-text="${k}">Text kopieren</button></span></div>
+        <p class="t zu">${esc(ABO.texte[k] || '')}</p><button class="textlink" data-abo-mehr aria-expanded="false">Ganz ansehen</button></div>`).join('')}</div>`).join('');
   clearTimeout(aboTimer);
-  if(laeuft) aboTimer = setTimeout(ladeAbo, 4000);
+  if(laeuft) aboTimer = setTimeout(async () => { const f = ABO.stand.format; await ladeAbo();
+    if(ABO.stand.status === 'fertig' && aktiv === 'abo' && !$('dlg').open){ const p = aboPost(ABO.stand.post_id); if(p) aboDialog(p); } zeigeAufgaben(); }, 4000);
 }
-$('aboBox').addEventListener('toggle', () => { if($('aboBox').open) ladeAbo(); });
-$('aboBox').addEventListener('click', async (ev) => {
-  const t = ev.target.closest('button'); if(!t || !ABO) return;
-  if(t.dataset.abo){ const k = t.dataset.abo, ein = $('aboEin_' + k);
-    try{ ABO.stand = await api('/abo', {method: 'POST', body: JSON.stringify({format: k, eingabe: ein ? ein.value : ''})}); zeigeAbo(); }
-    catch(e){ melde('Fehler: ' + e.message); } }
-  else if(t.dataset.aboKopie){ const p = ABO.beitraege.find(x => String(x.id) === t.dataset.aboKopie);
-    if(p) kopiere(t, (p.text || '') + (p.hashtags ? '\n\n' + p.hashtags : '')); }
+// Beitrag ansehen: Bilder, Text wie auf Facebook, drei Schritte zum Posten
+function aboDialog(p){
+  const d = $('dlg'), n = p.bilder || 1, v = encodeURIComponent(p.aktualisiert || p.created_at || ''), gepostet = !!(p.meta || {}).abo_gepostet;
+  const url = (i, dl) => (i === 1 ? `/medien/${p.id}/bild?format=feed` : `/medien/${p.id}/folie/${i}?x=1`) + (dl ? '&download=1' : `&v=${v}`);
+  const mangel = (p.meta || {}).pruefung || [];
+  d.innerHTML = `<h3>${esc(p.titel || aboName(p))}</h3>
+    <div class="abo-bilder" tabindex="0" aria-label="Bilder zum Beitrag">${Array.from({length: n}, (_, i) => `<img onload="this.classList.add('da')" alt="Bild ${i + 1} von ${n}" src="${url(i + 1)}">`).join('')}</div>
+    ${mangel.length && !gepostet ? `<div class="pruefhinweis" role="note"><b>Bitte vor dem Posten kurz prüfen:</b> ${esc(mangel.join(' · '))}</div>` : ''}
+    <div class="abo-fb" tabindex="0"><span class="kopfz">Soraya Luxury Astrology<small>★ Nur für Abonnenten</small></span>${esc(aboText(p))}</div>
+    ${gepostet ? '' : `<ol class="abo-schritte"><li>Text kopieren und ${n > 1 ? `die ${n} Bilder` : 'das Bild'} herunterladen</li><li>Auf Facebook einen neuen Beitrag erstellen, alles einfügen</li><li>Bei der Zielgruppe <b>„Nur für Abonnenten“</b> wählen und posten</li></ol>`}
+    <div class="row knopfzeile"><button class="${gepostet ? 'ghost' : ''}" id="aKopie">Text kopieren</button><button class="ghost" id="aBilder">${n > 1 ? n + ' Bilder' : 'Bild'} herunterladen</button>
+      <button class="ghost" id="aGepostet">${gepostet ? 'Doch nicht gepostet' : '✓ Ist gepostet'}</button></div>
+    <div class="row knopfzeile"><button class="textlink" id="aBearb">Bearbeiten</button><button class="textlink" id="aWeg">Löschen</button><button class="textlink" id="aZu">Schließen</button></div>`;
+  if(!d.open) d.showModal();
+  $('aZu').onclick = () => d.close();
+  $('aKopie').onclick = () => kopiere($('aKopie'), aboText(p));
+  $('aBearb').onclick = () => { d.close(); bearbeitenDialog(p); };
+  $('aBilder').onclick = async () => { for(let i = 1; i <= n; i++){ const a = document.createElement('a'); a.href = url(i, true); a.download = `soraya-abo-${p.id}-${i}.jpg`; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 700)); } };
+  $('aGepostet').onclick = async () => { try{ ABO = await api(`/abo/${p.id}/gepostet`, {method: 'POST', body: JSON.stringify({an: !gepostet})}); d.close(); zeigeAbo(); zeigeAufgaben(); melde(gepostet ? 'Zurückgenommen' : 'Als gepostet gemerkt ✓'); }catch(e){ melde('Fehler: ' + e.message); } };
+  $('aWeg').onclick = async () => { if(!confirm('Diesen Abo-Beitrag im Content Studio löschen? (Auf Facebook ändert sich nichts.)')) return;
+    try{ await api('/content/' + p.id, {method: 'DELETE'}); d.close(); ladeAbo(); }catch(e){ melde('Fehler: ' + e.message); } };
+}
+// Beitrag schreiben lassen: zeigt vorher, was entsteht und was es kostet
+function aboSchreibDialog(format, datum){
+  const d = $('dlg'), k = ABO.kalender.find(x => x.format === format && x.datum === datum) || {name: ABO.formate[format], info: ''}, ein = ABO.mit_eingabe.includes(format), traum = format === 'traum';
+  d.innerHTML = `<h3>${esc(k.name)}</h3><p class="note">${esc(datumLang(datum))} · ${esc(k.info)}</p>
+    ${ein ? `<div class="feld"><label for="aEin">${traum ? 'Träume' : 'Fragen'} aus den Kommentaren (ohne Namen)</label><textarea id="aEin" rows="7" placeholder="${traum ? 'Jeden Traum in eine eigene Zeile …' : 'Jede Frage in eine eigene Zeile …'}"></textarea></div>
+      <p class="note">Noch keine da? Poste zuerst den Aufruf. <button class="textlink" data-abo-text="aufruf_${format}">Aufruf kopieren</button></p>`
+      : `<p class="note">Soraya schreibt Text und ${format === 'woche' ? '5 Bilder' : 'Bild'} mit den genauen Himmelsdaten, prüft alles und zeigt dir das Ergebnis.</p>`}
+    <p class="note">Dauert etwa 1–3 Minuten, kostet ca. 0,15–0,30 $. Gepostet wird nichts von selbst.</p>
+    <div class="row knopfzeile"><button id="aLos">Schreiben lassen</button><button class="ghost" id="aZu">Abbrechen</button></div>`;
+  d.showModal(); $('aZu').onclick = () => d.close();
+  $('aLos').onclick = async () => { const b = $('aLos'); b.disabled = true;
+    try{ ABO.stand = await api('/abo', {method: 'POST', body: JSON.stringify({format, datum, eingabe: ein ? $('aEin').value : ''})}); d.close(); zeigeAbo(); }
+    catch(e){ b.disabled = false; melde(e.message); alert(e.message); } };
+}
+document.addEventListener('click', async (ev) => {
+  const t = ev.target.closest('[data-abo-auf],[data-abo-neu],[data-abo-text],[data-abo-start],[data-abo-mehr],[data-abor]'); if(!t || !ABO) return;
+  if(t.dataset.aboAuf) aboDialog(aboPost(t.dataset.aboAuf));
+  else if(t.dataset.aboNeu) aboSchreibDialog(...t.dataset.aboNeu.split('|'));
   else if(t.dataset.aboText) kopiere(t, ABO.texte[t.dataset.aboText] || '');
-  else if(t.dataset.aboBearb){ const p = ABO.beitraege.find(x => String(x.id) === t.dataset.aboBearb);
-    if(p) bearbeitenDialog(p); }
+  else if(t.dataset.abor){ aboReiter = t.dataset.abor; zeigeAbo(); }
+  else if('aboMehr' in t.dataset){ const x = t.previousElementSibling, zu = x.classList.toggle('zu'); t.textContent = zu ? 'Ganz ansehen' : 'Weniger'; t.setAttribute('aria-expanded', String(!zu)); }
+  else if(t.dataset.aboStart){ try{ ABO.start = (await api('/abo/start/' + t.dataset.aboStart, {method: 'PUT', body: JSON.stringify({an: t.getAttribute('aria-checked') !== 'true'})})).start; zeigeAbo(); }catch(e){ melde('Fehler: ' + e.message); } }
 });
+$('aboZeile').onclick = () => { zeige('abo'); window.scrollTo(0, 0); };
+$('aboZurueck').onclick = () => zeige('heute');
+LADER.abo = ladeAbo;
 $('kommentarBox').addEventListener('toggle', () => { if($('kommentarBox').open) ladeKommentare(); });
 $('kmNeu').onclick = () => ladeKommentare(true);
 $('kmAlle').onclick = async () => { const b = $('kmAlle');
@@ -2606,8 +2706,8 @@ function aufgabenFuer(tagName_){
     if(!$('kommentarBox').classList.contains('hide') && kommentarStand){ const n = KOMMENTARE.filter(k => k.status === 'offen').length;
       liste.push({id: 'kommentare', name: 'Kommentare beantworten', fertig: !n || ok.includes('kommentare'), fest: !n,
         was: n ? `${n} neu` : 'Alles beantwortet', knoepfe: n ? '<button class="ghost klein" data-aufg="kommentare">Ansehen</button>' : ''}); }
-    ((ABO && ABO.faellig) || []).forEach(f => liste.push({id: 'abo-' + f.format, name: 'Abo-Beitrag', fertig: ok.includes('abo-' + f.format),
-      was: `${esc(f.name)} <span class="meta">· nur für Abonnenten</span>`, knoepfe: '<button class="ghost klein" data-aufg="abo">Öffnen</button>'}));
+    ((ABO && ABO.faellig) || []).forEach(f => liste.push({id: 'abo-' + f.format, name: 'Abo-Beitrag', fertig: f.stand === 'gepostet' || ok.includes('abo-' + f.format), fest: f.stand === 'gepostet',
+      was: `${esc(f.name)} <span class="meta">· ${f.stand === 'fertig' ? 'bereit zum Posten' : 'nur für Abonnenten'}</span>`, knoepfe: '<button class="ghost klein" data-aufg="abo">Öffnen</button>'}));
   }
   return {tag, liste};
 }
@@ -2631,7 +2731,7 @@ $('aufgabenListe').addEventListener('click', async (ev) => {
   if(t.dataset.aufg === 'video') return videoDialog(p);
   if(t.dataset.aufg === 'text') return kopiere(t, (p.meta || {}).fb_beschreibung || FB_TEXT.get(p.id) || p.text || '');
   if(t.dataset.aufg === 'kommentare') return oeffne('kommentarBox');
-  if(t.dataset.aufg === 'abo') return oeffne('aboBox');
+  if(t.dataset.aufg === 'abo') { aboReiter = 'kalender'; $('aboZeile').click(); return; }
   const tag = $('aufgabenListe').dataset.tag, fertig = !li.classList.contains('fertig');
   try{ AUFG.haken = (await api('/aufgaben', {method: 'PUT', body: JSON.stringify({datum: tag, aufgabe: li.dataset.aid, fertig})})).fertig; zeigeAufgaben();
     const h = document.querySelector(`#aufgabenListe [data-aid="${li.dataset.aid}"] .haken`); if(h) h.focus(); }

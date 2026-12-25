@@ -45,6 +45,9 @@ def _fingerabdruck(post: dict, art: str) -> str:
     if isinstance(felder.get("meta"), dict) and "hintergrund" in felder["meta"]:
         felder["meta"] = {k: v for k, v in felder["meta"].items() if k != "hintergrund"}
     version = reel.VERSION if art in ("reel", "reel-tiktok") else (f"{reel.VERSION}+{BILD_VERSION}" if art == "diashow" else BILD_VERSION)
+    if medien.abo_bild.ist_abo(post):
+        version = f"{version}+{medien.abo_bild.VERSION}"
+        felder["meta"] = {k: v for k, v in felder["meta"].items() if k not in ("abo_gepostet", "pruefung")}
     roh = json.dumps([version, art, felder], sort_keys=True, default=str, ensure_ascii=False)
     return hashlib.sha1(roh.encode("utf-8")).hexdigest()
 

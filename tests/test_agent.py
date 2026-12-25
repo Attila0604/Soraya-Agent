@@ -3984,3 +3984,43 @@ def test_aufgaben_abhaken_und_hashtag_regel(frische_db):
     assert client.get("/aufgaben").status_code == 401
     drei = " | ".join(fp.befunde(_v2_reel(hashtags=["#soraya", "#rák", "#hold"]), "hu", None, False))
     assert "Hashtags –" not in drei
+
+
+def test_abo_kalender_pruefung_und_bilder(monkeypatch, frische_db):
+    """23.12. (Wunsch Attila „professionell“): Kalender mit Stand, Prüfung vor dem Zeigen, eigene Bilder, Merker."""
+    import io
+    import abo, abo_bild
+    from PIL import Image
+    k = abo.kalender(date(2026, 12, 25), [])
+    assert [(x["datum"], x["format"]) for x in k[:4]] == [("2026-12-27", "woche"), ("2027-01-01", "monat"), ("2027-01-03", "woche"), ("2027-01-07", "ritual")]
+    assert ("2027-01-13", "traum") in [(x["datum"], x["format"]) for x in k] and ("2027-01-27", "frage") in [(x["datum"], x["format"]) for x in k]
+    assert abo.kalender(date(2026, 12, 28), [])[0]["stand"] == "faellig"        # Woche geht noch bis Dienstag
+    text, winkel = abo.zeitraum_himmel(date(2026, 12, 28), date(2027, 1, 3))
+    assert "Nap–Mars Trigon" in text and {"a": "Sun", "b": "Mars", "aspect": "trine"} in winkel
+    # erster Entwurf ohne Halak -> wird einmal gezielt verbessert, danach vollständig
+    namen = abo_bild.ZEICHEN
+    def entwurf(n):
+        return {"titel": "Heti horoszkóp", "untertitel": "December 28. – január 3.", "hashtags": ["#heti"], "kurz": ["Egy régi terv új lendületet kap."] * n,
+                "text": "\n\n".join(f"{z} – Egy régi terv új lendületet kap, és a hét közepén jó beszélgetés vár rád az asztalnál. "
+                                    "Csütörtökön könnyebben haladsz, mint gondolnád." for z in namen[:n]) + "\n\nKöszönöm! Te mire vársz?"}
+    fragen = []
+    monkeypatch.setattr(abo, "frage_json", lambda s, f, sc, **k: fragen.append(f) or entwurf(11 if len(fragen) == 1 else 12))
+    monkeypatch.setattr(abo.lektorat, "frage_json", lambda *a, **k: {"korrekturen": []})
+    p = abo.schreiben("woche", date(2026, 12, 27))
+    assert len(fragen) == 2 and "Halak" in fragen[1].split("Korrigiere")[1] and "Nap–Mars" in fragen[0]
+    assert p["meta"]["pruefung"] == [] and len(p["meta"]["abo_zeichen"]) == 12
+    for nr in range(1, 6):
+        r = client.get(f"/medien/{p['id']}/folie/{nr}", headers=AUTH)
+        assert r.status_code == 200 and Image.open(io.BytesIO(r.content)).size == (1080, 1350)
+    assert client.get(f"/medien/{p['id']}/folie/6", headers=AUTH).status_code == 404
+    assert client.get("/abo/ankuendigung.jpg?format=story", headers=AUTH).status_code == 200
+    # Merker „gepostet“ ändert nur den Abo-Merker, nicht den Status
+    monkeypatch.setattr(himmel, "heute", lambda: date(2026, 12, 27))
+    assert client.get("/abo", headers=AUTH).json()["faellig"][0]["stand"] == "fertig"
+    d = client.post(f"/abo/{p['id']}/gepostet", json={"an": True}, headers=AUTH).json()
+    assert d["faellig"][0]["stand"] == "gepostet" and d["monat"]["gepostet"] == 1
+    assert db.lade_post(p["id"])["status"] == "entwurf"
+    assert client.post("/abo/99999/gepostet", json={"an": True}, headers=AUTH).status_code == 404
+    assert client.put("/abo/start/aktiv", json={"an": True}, headers=AUTH).json()["start"] == {"aktiv": True, "ankuendigung": False}
+    assert client.put("/abo/start/quatsch", json={}, headers=AUTH).status_code == 400
+    assert client.post("/abo", json={"format": "woche", "datum": "2028-01-01"}, headers=AUTH).status_code == 400
