@@ -121,6 +121,8 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   `meta.abo_gepostet` = Attilas Merker (`/abo/{id}/gepostet`, Status bleibt Entwurf). Woche/Monat bekommen den Himmel des GANZEN Zeitraums
   (`abo.zeitraum_himmel`), `abo.befunde` prüft vor dem Zeigen (12 Zeichen, Länge, Winkel, Links, heikel) → einmal gezielt verbessern.
   Bilder in `abo_bild.py` (je Format eigenes Motiv, Woche mit 4 Folien à 3 Zeichen aus `meta.abo_zeichen`), Ankündigungsbild `/abo/ankuendigung.jpg`.
+- Reel-Text nie abgeschnitten (`reel-40`, 25.12.): Kopfzeile über dem Text nur bei echten Zeichen-Namen (`reel.zeichen_kopf`), sonst bleibt der
+  ganze Satz im umbrochenen Text; Kopfzeile wird bei Bedarf kleiner (`_kopf_schrift`).
 - „Heute“ aufgeräumt (22.12., Paket 3): oben „Deine Aufgaben“ (Heute/Morgen; Morgen-/Nachmittag-Reel, selbst hochgeladene Plätze, Kommentare,
   fälliger Abo-Beitrag) zum Abhaken (`/aufgaben`, Einstellung `aufgaben`, 14 Tage; ändert keinen Post, gepostet = automatisch erledigt).
   Zeitplan, Wochenbericht, TikTok-Text und Tagesplan zugeklappt in `#mehrHeute` (öffnet sich bei Posting-Fehler). Befunde in kurzen Worten
