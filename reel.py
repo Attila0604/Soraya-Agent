@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-40"
+VERSION = "reel-41"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -433,6 +433,9 @@ def _medaillon(i: int, gr: int, r: float, glyph: float, name: str | None = None)
     if name:
         medien.gesperrt(d, name.upper(), c * m, (c + r + 58) * m, medien.schrift("cinzel", 36 * m), 5 * m, _hell(farbe, 0.2) + (255,))
     ebene = ebene.resize((gr, hoehe), Image.LANCZOS)
+    bild3d = medien.zeichen_3d(i, int(2 * r * 1.04))             # goldenes 3D-Medaillon ueber der Zeichnung (reel-41)
+    if bild3d is not None:
+        ebene.alpha_composite(bild3d, (int(c - bild3d.width / 2), int(c - bild3d.height / 2)))
     glow = Image.new("RGBA", ebene.size, (0, 0, 0, 0))
     ImageDraw.Draw(glow).ellipse([c - r - r * 0.3, c - r - r * 0.3, c + r + r * 0.3, c + r + r * 0.3], fill=farbe + (150,))
     hell = glow.filter(ImageFilter.GaussianBlur(r * 0.33))
