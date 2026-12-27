@@ -11,7 +11,7 @@ import math
 
 from PIL import Image, ImageDraw
 
-VERSION = "abo-1"
+VERSION = "abo-2"
 PALETTE = {"woche": "mitternacht", "monat": "nacht", "ritual": "mitternacht", "traum": "amethyst", "frage": "wissen",
            "start": "nacht"}
 GOLD = (233, 207, 156)          # ein Gold fuer alle Abo-Bilder (Wiedererkennung)

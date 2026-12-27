@@ -845,6 +845,7 @@ GRATIS = {"de": "Kostenlos · ohne Konto testen", "en": "Free · try it without 
 GRATIS_KONTO = {"de": "Kostenlos · mit kostenlosem Konto", "en": "Free · with a free account",
                 "hu": "Ingyenes · ingyenes regisztrációval", "it": "Gratis · con un account gratuito"}
 ZEICHEN_GLYPHE = "♈♉♊♋♌♍♎♏♐♑♒♓"
+ZEICHEN_3D = ("ari", "tau", "gem", "can", "leo", "vir", "lib", "sco", "sag", "cap", "aqu", "pis")
 ZEICHEN_NAMEN = [  # gleiche Reihenfolge wie die Glyphen
     ("widder", "aries", "kos", "ariete"), ("stier", "taurus", "bika", "toro"),
     ("zwillinge", "gemini", "ikrek", "gemelli"), ("krebs", "cancer", "rák", "cancro"),
@@ -1116,7 +1117,23 @@ def _etikett(d, text, cx, y, m, farbe):
     return 44 + 26
 
 
+@lru_cache(maxsize=48)
+def zeichen_3d(idx: int, groesse: int) -> Image.Image | None:
+    """Goldenes 3D-Medaillon des Sternzeichens (eigene Blender-Bilder wie auf der Webseite), quadratisch."""
+    pfad = Path(__file__).with_name("bild3d") / f"{ZEICHEN_3D[idx]}.webp"
+    try:
+        return Image.open(pfad).convert("RGBA").resize((groesse, groesse), Image.LANCZOS)
+    except OSError:
+        return None          # dann wird das Medaillon wie bisher gezeichnet
+
+
 def _medaillon(d, cx, cy, r, m, akzent, glyphe=None, zahl=None):
+    bild3d = zeichen_3d(ZEICHEN_GLYPHE.index(glyphe), max(2, int(2 * r * 1.04 * m))) if glyphe and glyphe in ZEICHEN_GLYPHE else None
+    if bild3d is not None:
+        x, y = int(cx * m - bild3d.width / 2), int(cy * m - bild3d.height / 2)
+        teil = d._image.crop((x, y, x + bild3d.width, y + bild3d.height)).convert("RGBA")
+        d._image.paste(Image.alpha_composite(teil, bild3d).convert(d._image.mode), (x, y))
+        return
     d.ellipse([(cx - r) * m, (cy - r) * m, (cx + r) * m, (cy + r) * m], fill=akzent + (22,),
               outline=akzent + (210,), width=max(1, int(2.2 * m)))
     if glyphe:
