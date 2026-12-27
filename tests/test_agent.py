@@ -4042,3 +4042,28 @@ def test_reel_text_nie_abgeschnitten():
             alpha = karte.getchannel("A").point(lambda v: 255 if v > 245 else 0)       # nur die Schrift, nicht der weiche Schein
             x0, _, x1, y1 = alpha.getbbox()
             assert x0 >= 4 and x1 <= karte.width - 4 and y1 < karte.height, (text, gross, x0, x1)
+
+
+def test_themen_januar_und_genug_ideen():
+    """27.12. (Wunsch Attila): Themen fuer Neujahr/Jaenner, genug Ideen je Format, Himmelsanlaesse nur in ihrem Jahr."""
+    import themen, medien, stil_pruefung, astro_pruefung
+    alle = themen._laden()
+    assert len({t["key"] for t in alle}) == len(alle)
+    zahl = {f: sum(t["format"] == f for t in alle) for f in ("raetsel", "wissen", "titok", "kapcsolat")}
+    assert zahl["raetsel"] == 12 and min(zahl.values()) >= 12
+    for t in alle:
+        if t["key"].startswith(("egyet_", "titok_")):
+            assert t["hook_idee"].startswith(t["zeichen"] + ",") and len(t["hook_idee"].split()) <= 14, t["key"]
+        assert not stil_pruefung.befunde({"art": "post", "text": t["hook_idee"]}, "hu"), t["key"]
+    assert themen.anlass(date(2027, 1, 7))["key"] == "ujhold_bak" and themen.anlass(date(2028, 1, 7)) is None
+    assert themen.anlass(date(2028, 1, 1))["key"] == "ujev_elso_nap"
+    benutzt, folge = set(), []
+    for w in range(9):                                                   # neun Dienstage ohne Wiederholung
+        i = themen.idee(date(2027, 3, 2) + timedelta(7 * w), None, benutzt, "raetsel")
+        folge.append(i["key"]); benutzt.add(i["key"])
+    assert len(set(folge)) == 9
+    voll = {t["key"] for t in alle}
+    assert themen.idee(date(2027, 3, 2), None, voll, "raetsel")["format"] == "raetsel"
+    for t in alle:                                                       # Sonntag ist App-Reel, Montag die Woche
+        if t.get("jahr") == 2027:
+            assert date(2027, *map(int, t["datum"].split("-"))).weekday() not in (0, 6), t["key"]

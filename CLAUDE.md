@@ -129,5 +129,7 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   (`hinweisKurz`, Original hinter „Mehr“). Auswahllisten zeigen nur aktive Sprachen (`setzeSprachen`). Hashtags überall 3–5.
 - Goldene 3D-Medaillons (27.12., Wunsch Attila): `bild3d/<ari…pis>.webp` (eigene Blender-Bilder, gleich wie Webseite) über `medien.zeichen_3d` in Feed,
   Abo und Reels (`bild-13`, `abo-2`, `reel-41`); fehlt die Datei, wird wie früher gezeichnet.
+- Themen Jänner/Februar (27.12.): `inhalte/themen.json` mit mind. 12 Ideen je Nachmittag-Format und Anlässen bis 18.02. (Serie „2027 a jegyed szerint“);
+  `jahr` = Anlass nur in diesem Jahr, Ideen-Sperre 60 Tage, danach wird wiederholt statt ohne Idee geschrieben.
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).
