@@ -1,13 +1,9 @@
 {
- "_info": "Themen-Pool (Auftrag Attila 09.12.2026) fuer das NACHMITTAG-Reel (das Morgen-Reel bleibt die napi üzenet). format = Format des 2. Reels (raetsel Di, wissen Mi, titok Do, kapcsolat Sa); datum = MM-TT fester Anlass, ersetzt an diesem Tag das Format. Dieselbe Idee hoechstens alle 14 Tage. passt_zu = immer | venus_winkel | vollmond | neumond.",
+ "_info": "Themen-Pool (Auftrag Attila 09.12.2026) fuer das NACHMITTAG-Reel (das Morgen-Reel bleibt die napi üzenet). format = Format des 2. Reels (raetsel Di, wissen Mi, titok Do, kapcsolat Sa); datum = MM-TT fester Anlass, ersetzt an diesem Tag das Format. Dieselbe Idee hoechstens alle 60 Tage, solange noch andere frei sind. passt_zu = immer | venus_winkel | vollmond | neumond. jahr = nur in diesem Jahr (Himmelsereignisse).",
  "themen": [
   {
    "key": "egyet_kivetel_oroszlan",
    "format": "raetsel",
-   "tage": [
-    0,
-    6
-   ],
    "passt_zu": "immer",
    "zeichen": "Oroszlán",
    "hook_idee": "Oroszlán, mindenkit felvidítasz. Egyvalakit kivéve.",
@@ -16,10 +12,6 @@
   {
    "key": "egyet_kivetel_merleg",
    "format": "raetsel",
-   "tage": [
-    0,
-    6
-   ],
    "passt_zu": "immer",
    "zeichen": "Mérleg",
    "hook_idee": "Mérleg, mindenki kedvében jársz. Egyvalakiében nem.",
@@ -28,10 +20,6 @@
   {
    "key": "egyet_kivetel_szuz",
    "format": "raetsel",
-   "tage": [
-    0,
-    6
-   ],
    "passt_zu": "immer",
    "zeichen": "Szűz",
    "hook_idee": "Szűz, mindenkinek megbocsátasz egy hibát. Egyvalakinek nem.",
@@ -40,10 +28,6 @@
   {
    "key": "egyet_kivetel_bika",
    "format": "raetsel",
-   "tage": [
-    0,
-    6
-   ],
    "passt_zu": "immer",
    "zeichen": "Bika",
    "hook_idee": "Bika, mindenkinek terítesz. Egy helyet mindig üresen hagysz.",
@@ -52,9 +36,6 @@
   {
    "key": "mythos_12_jegy",
    "format": "wissen",
-   "tage": [
-    1
-   ],
    "passt_zu": "immer",
    "hook_idee": "Miért pont 12 csillagjegy van?",
    "twist": "Babilon: 12 holdhónap egy évben – a válasz az égen volt"
@@ -62,9 +43,6 @@
   {
    "key": "mythos_retrograd",
    "format": "wissen",
-   "tage": [
-    1
-   ],
    "passt_zu": "immer",
    "hook_idee": "Mit jelent valójában, ha egy bolygó „visszafelé megy”?",
    "twist": "optikai csalódás: mi előzzük meg a Földdel – mint két autó az autópályán"
@@ -72,9 +50,6 @@
   {
    "key": "mythos_holdjegy",
    "format": "wissen",
-   "tage": [
-    1
-   ],
    "passt_zu": "immer",
    "hook_idee": "Miért más a Holdjegyed, mint a Napjegyed?",
    "twist": "a Hold 2,5 naponta jegyet vált – a Nap egy hónapig marad"
@@ -82,9 +57,6 @@
   {
    "key": "mythos_venusz_rozsa",
    "format": "wissen",
-   "tage": [
-    1
-   ],
    "passt_zu": "immer",
    "hook_idee": "A Vénusz 8 év alatt rózsát rajzol az égre.",
    "twist": "valódi tény: 8 év alatt öt ponton találkozik a Nappal – egy ötágú csillag, egy rózsa"
@@ -92,9 +64,6 @@
   {
    "key": "mythos_mars_voros",
    "format": "wissen",
-   "tage": [
-    1
-   ],
    "passt_zu": "immer",
    "hook_idee": "Miért vörös a Mars – és miért a harc bolygója?",
    "twist": "a vas-oxid, a rozsda színe; a rómaiak a háború istenéről nevezték el"
@@ -102,9 +71,6 @@
   {
    "key": "ellenkezoje",
    "format": "gegensatz",
-   "tage": [
-    2
-   ],
    "passt_zu": "immer",
    "hook_idee": "Csináld ma az ellenkezőjét. Három jegynek szól.",
    "twist": "Ikrek: kapcsold ki a telefont egy órára · Halak: „Mit tennék, ha nem félnék?” · Bak: írd le, mit NEM cipelsz tovább"
@@ -112,9 +78,6 @@
   {
    "key": "titkos_kepesseg",
    "format": "titok",
-   "tage": [
-    3
-   ],
    "passt_zu": "immer",
    "hook_idee": "Minden jegynek van egy titkos képessége, amiről nem beszél.",
    "twist": "egy meglepő erősség – az utolsó sor: „A tiéd ma előjön.”"
@@ -122,9 +85,6 @@
   {
    "key": "venusz_vonz",
    "format": "kapcsolat",
-   "tage": [
-    4
-   ],
    "passt_zu": "venus_winkel",
    "hook_idee": "Kit vonz ma a legerősebben a Vénusz, a szerelem bolygója?",
    "twist": "csak a HIMMELSDATEN valódi Vénusz-kapcsolata alapján"
@@ -132,9 +92,6 @@
   {
    "key": "utolso_szo",
    "format": "kapcsolat",
-   "tage": [
-    4
-   ],
    "passt_zu": "immer",
    "hook_idee": "A jegy, amelyik mindig az utolsó szót akarja kimondani.",
    "twist": "játékosan, kacsintással – a végén egy kedves fordulat"
@@ -142,9 +99,6 @@
   {
    "key": "veszekedes_elem",
    "format": "kapcsolat",
-   "tage": [
-    4
-   ],
    "passt_zu": "immer",
    "hook_idee": "Mit árul el rólad, hogyan veszekszel?",
    "twist": "elemek szerint: a tűz hangos, a víz hallgat, a föld kivár, a levegő magyaráz"
@@ -152,9 +106,6 @@
   {
    "key": "elso_szo",
    "format": "kapcsolat",
-   "tage": [
-    5
-   ],
    "passt_zu": "immer",
    "hook_idee": "Az első szó, ami eszedbe jut, a heted kulcsa.",
    "twist": "három szó villan fel – melyiket láttad elsőnek?"
@@ -162,9 +113,6 @@
   {
    "key": "evszak",
    "format": "kapcsolat",
-   "tage": [
-    5
-   ],
    "passt_zu": "immer",
    "hook_idee": "Melyik évszakban születtél? Elárul rólad valamit.",
    "twist": "tél: kitartás, tavasz: kezdeni tudás, nyár: melegség, ősz: bölcsesség"
@@ -224,6 +172,395 @@
    "passt_zu": "immer",
    "hook_idee": "Mit tanított neked ez az év – a jegyed szerint?",
    "twist": "jegyenként egy mondat visszatekintés, hálával, a végén egy kívánság"
+  },
+  {
+   "key": "egyet_kivetel_kos",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Kos",
+   "hook_idee": "Kos, mindig te indulsz el elsőnek. Egy mondattal mégis te vársz a legtovább.",
+   "twist": "az utolsó einblendung: „hiányzol” – és hogy ma mennyit jelentene valakinek"
+  },
+  {
+   "key": "egyet_kivetel_ikrek",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Ikrek",
+   "hook_idee": "Ikrek, mindenkivel megtalálod a hangot. Egyvalakivel ritkán ülsz le.",
+   "twist": "az utolsó einblendung: „önmagaddal” – egy csendes negyedóra, telefon nélkül"
+  },
+  {
+   "key": "egyet_kivetel_rak",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Rák",
+   "hook_idee": "Rák, mindenki születésnapját észben tartod. Egyvalamit mindig elfelejtesz.",
+   "twist": "az utolsó einblendung: „szólni, ha te vagy fáradt” – hiszen szívesen segítenének"
+  },
+  {
+   "key": "egyet_kivetel_skorpio",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Skorpió",
+   "hook_idee": "Skorpió, mindent észreveszel másokon. Egyvalamit nem hiszel el magadról.",
+   "twist": "az utolsó einblendung: „hogy így szeretnek, ahogy vagy”"
+  },
+  {
+   "key": "egyet_kivetel_nyilas",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Nyilas",
+   "hook_idee": "Nyilas, te bárhová szívesen elindulsz. Egy helyre mégsem mész vissza.",
+   "twist": "az utolsó einblendung: „oda, ahol egyszer megbántottak” – és nem is kell: előre is vezet út"
+  },
+  {
+   "key": "egyet_kivetel_bak",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Bak",
+   "hook_idee": "Bak, te minden terhet elbírsz. Egyetlen szót mégis nehezen mondasz ki.",
+   "twist": "az utolsó einblendung: „segítenél?” – ma valaki csak erre vár"
+  },
+  {
+   "key": "egyet_kivetel_vizonto",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Vízöntő",
+   "hook_idee": "Vízöntő, mindenkit elfogadsz olyannak, amilyen. Egyvalakit mindig megjavítanál.",
+   "twist": "az utolsó einblendung: „önmagadat” – pedig nincs rajtad mit javítani"
+  },
+  {
+   "key": "egyet_kivetel_halak",
+   "format": "raetsel",
+   "passt_zu": "immer",
+   "zeichen": "Halak",
+   "hook_idee": "Halak, mindenki könnyét észreveszed. Egyvalakiét gyorsan letörlöd.",
+   "twist": "az utolsó einblendung: „a sajátodat” – pedig van, aki szívesen meghallgatna"
+  },
+  {
+   "key": "titok_kos",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Kos",
+   "hook_idee": "Kos, van egy erőd, amelyet csak a bajban látnak.",
+   "twist": "amikor mindenki megdermed, te már cselekszel – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_bika",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Bika",
+   "hook_idee": "Bika, melletted valami különös történik az emberekkel.",
+   "twist": "lelassulnak és megnyugszanak – a nyugalmad átragad – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_ikrek",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Ikrek",
+   "hook_idee": "Ikrek, te azt is hallod, amit nem mondanak ki.",
+   "twist": "egy fél szóból, egy szünetből is értesz – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_rak",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Rák",
+   "hook_idee": "Rák, te egyetlen illatból éveket tudsz visszahozni.",
+   "twist": "te őrzöd a család történeteit – nélküled elvesznének – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_oroszlan",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Oroszlán",
+   "hook_idee": "Oroszlán, van egy pillanat, amikor szándékosan hátralépsz.",
+   "twist": "azért teszed, hogy végre másra figyeljenek – ez az igazi nagyság – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_szuz",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Szűz",
+   "hook_idee": "Szűz, te már akkor látod a bajt, amikor még el sem kezdődött.",
+   "twist": "csendben megoldod, mielőtt bárki észrevenné – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_merleg",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Mérleg",
+   "hook_idee": "Mérleg, te egyetlen mondattal le tudsz csendesíteni egy veszekedést.",
+   "twist": "mindkét felet meghallod – ezért hisznek neked – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_skorpio",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Skorpió",
+   "hook_idee": "Skorpió, neked olyasmit is elmondanak, amit senki másnak.",
+   "twist": "nálad biztonságban van a titok – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_nyilas",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Nyilas",
+   "hook_idee": "Nyilas, te a legrosszabb napon is meg tudsz nevettetni valakit.",
+   "twist": "a humorod valójában bátorság – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_bak",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Bak",
+   "hook_idee": "Bak, te akkor is mész tovább, amikor már senki sem számít rá.",
+   "twist": "csendes kitartás – mások csak az eredményt látják – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_vizonto",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Vízöntő",
+   "hook_idee": "Vízöntő, te már most látod, amit mások csak évek múlva értenek meg.",
+   "twist": "ezért tűnsz néha furcsának – pedig csak előrébb jársz – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "titok_halak",
+   "format": "titok",
+   "passt_zu": "immer",
+   "zeichen": "Halak",
+   "hook_idee": "Halak, te belépsz egy ajtón, és már tudod, mi történt odabent.",
+   "twist": "megérzed a hangulatot, mielőtt bárki megszólalna – az utolsó einblendung mondja ki a képességet"
+  },
+  {
+   "key": "mythos_skorpio_orion",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Skorpió, tudtad, hogy az égen valaki mindig elmenekül előled?",
+   "twist": "valódi tény: amikor a Skorpió csillagkép felkel, az Orion lenyugszik – a görög monda szerint a skorpió győzte le a vadászt"
+  },
+  {
+   "key": "mythos_merleg_targy",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Mérleg, tudtad, hogy egy dologban egyedül vagy az állatövben?",
+   "twist": "valódi tény: a Mérleg az egyetlen tárgy a 12 jegy között – a többi állat vagy ember; régen a Skorpió ollójának látták"
+  },
+  {
+   "key": "mythos_szuz_kalasz",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Szűz, tudtad, mit tart a kezében a csillagképed?",
+   "twist": "valódi tény: búzakalászt – legfényesebb csillaga, a Spica neve is ezt jelenti latinul"
+  },
+  {
+   "key": "mythos_oroszlan_kiskiraly",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Oroszlán, tudtad, hogy egy „kis király” lakik a csillagképedben?",
+   "twist": "valódi tény: a legfényesebb csillaga a Regulus, a neve latinul „kis király”"
+  },
+  {
+   "key": "mythos_ikrek_castor",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Ikrek, tudtad, hogy az egyik csillagod valójában hat csillag?",
+   "twist": "valódi tény: a Castor távcsővel hat csillagból álló rendszer – szabad szemmel egynek látszik"
+  },
+  {
+   "key": "mythos_halak_zsinor",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Halak, tudtad, miért van összekötve a két hal a jegyedben?",
+   "twist": "görög monda (mondaként elmesélni): Aphrodité és Erósz hallá változva menekült, és zsinórral kötötték össze magukat, hogy el ne veszítsék egymást"
+  },
+  {
+   "key": "mythos_het_napjai",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Nyilas, tudtad, hogy a csütörtök a te bolygódé?",
+   "twist": "valódi tény: a hét napjai a bolygókról kapták a nevüket – olaszul giovedì, vagyis Jupiter napja, és a Jupiter a Nyilas uralkodója"
+  },
+  {
+   "key": "mythos_hold_oldal",
+   "format": "wissen",
+   "passt_zu": "immer",
+   "hook_idee": "Rák, tudtad, hogy a Hold mindig ugyanazt az arcát mutatja neked?",
+   "twist": "valódi tény: ugyanannyi idő alatt fordul meg, mint amennyi alatt megkerüli a Földet – a Hold a Rák uralkodója"
+  },
+  {
+   "key": "szeretlek_bak",
+   "format": "kapcsolat",
+   "passt_zu": "immer",
+   "hook_idee": "Bak, te ritkán mondod ki, hogy „szeretlek”. Mégis tudják.",
+   "twist": "apró tettek mondják ki helyette: a reggelre letisztított szélvédő, a feltöltött telefon"
+  },
+  {
+   "key": "ellentet",
+   "format": "kapcsolat",
+   "passt_zu": "immer",
+   "hook_idee": "Rák, tudod, melyik jegy áll veled szemben az állatövben?",
+   "twist": "a Bak – ellentétek, akik együtt otthont építenek: egyik a falakat, másik a melegét adja"
+  },
+  {
+   "key": "skorpio_bizalom",
+   "format": "kapcsolat",
+   "passt_zu": "immer",
+   "hook_idee": "Skorpió, három jelből látszik, ha valakiben tényleg megbízol.",
+   "twist": "számozva: 1. kérdezel tőle, 2. nevetsz mellette, 3. elmondod, mitől félsz"
+  },
+  {
+   "key": "bika_megbocsat",
+   "format": "kapcsolat",
+   "passt_zu": "immer",
+   "hook_idee": "Bika, te nem vagy haragtartó. Csak mindenre emlékszel.",
+   "twist": "kacsintással – és a végén: egy finom vacsora mégis mindent megold"
+  },
+  {
+   "key": "ikrek_nem_ir",
+   "format": "kapcsolat",
+   "passt_zu": "immer",
+   "hook_idee": "Ikrek, mit jelent valójában, ha nem írsz vissza?",
+   "twist": "játékosan: fejben már háromszor válaszoltál – csak elfelejtetted elküldeni"
+  },
+  {
+   "key": "hallgatni",
+   "format": "kapcsolat",
+   "passt_zu": "immer",
+   "hook_idee": "Halak, kivel tudsz igazán jót hallgatni?",
+   "twist": "az a legközelebbi ember, aki mellett nem kell beszélni"
+  },
+  {
+   "key": "merleg_mindegy",
+   "format": "kapcsolat",
+   "passt_zu": "immer",
+   "hook_idee": "Mérleg, amikor azt mondod, „nekem mindegy”, sosem mindegy.",
+   "twist": "kacsintással: pontosan tudod, mit szeretnél – csak azt várod, hogy megkérdezzék még egyszer"
+  },
+  {
+   "key": "ujev_elso_nap",
+   "format": "anlass",
+   "datum": "01-01",
+   "passt_zu": "immer",
+   "hook_idee": "Bika, amit ma teszel, azt teszed egész évben. Így tartották nagyanyáink.",
+   "twist": "magyar néphit újév napjáról: a lencse pénzt hoz, a jó szó egész évre szól – ma elég egy dolog: jó szívvel leülni valaki mellé"
+  },
+  {
+   "key": "ev2027_tuz",
+   "format": "anlass",
+   "datum": "01-02",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Kos, Oroszlán, Nyilas: 2027 titeket szólít.",
+   "twist": "sorozat „2027 a jegyed szerint” 1/4, a tűz jegyei; valódi tény: a Jupiter, a szerencse bolygója július végéig az Oroszlánban jár, a Szaturnusz egész évben a Kosban – jegyenként egy konkrét, óvatosan reményteli mondat – a leírás végén egy mondat: az ingyenes 2027-es éves horoszkóp a Soraya appban készül el, a „Regisztráció” gombbal"
+  },
+  {
+   "key": "ev2027_fold",
+   "format": "anlass",
+   "datum": "01-05",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Bika, Szűz, Bak: 2027-ben a java a nyárral érkezik.",
+   "twist": "sorozat „2027 a jegyed szerint” 2/4, a föld jegyei; valódi tény: a Jupiter július 26-án a Szűz jegyébe lép – amit tavasszal elvettek, akkor kezd teremni – a leírás végén egy mondat: az ingyenes 2027-es éves horoszkóp a Soraya appban készül el, a „Regisztráció” gombbal"
+  },
+  {
+   "key": "vizkereszt",
+   "format": "anlass",
+   "datum": "01-06",
+   "passt_zu": "immer",
+   "hook_idee": "Rák, ma lebontod a fát. Egy díszt mégse tegyél el.",
+   "twist": "magyar hagyomány: vízkeresztkor bontjuk le a karácsonyfát, és kezdődik a farsang; az az egy dísz az ünnep egyik szép pillanatára emlékeztet egész évben"
+  },
+  {
+   "key": "ujhold_bak",
+   "format": "anlass",
+   "datum": "01-07",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Bak, ma este a te jegyedben születik az újhold.",
+   "twist": "a pontos idő a HIMMELSDATEN szerint; egyetlen dolog, amelyet most érdemes elkezdeni – csendben, nagy szavak nélkül"
+  },
+  {
+   "key": "ev2027_levego",
+   "format": "anlass",
+   "datum": "01-09",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Ikrek, Mérleg, Vízöntő: 2027-ben új szél fúj nálatok.",
+   "twist": "sorozat „2027 a jegyed szerint” 3/4, a levegő jegyei; valódi tény: az Uránusz, a meglepetések bolygója az Ikrekben, a Plútó a Vízöntőben jár – váratlan ötlet, új irány, új emberek – a leírás végén egy mondat: az ingyenes 2027-es éves horoszkóp a Soraya appban készül el, a „Regisztráció” gombbal"
+  },
+  {
+   "key": "ev2027_viz",
+   "format": "anlass",
+   "datum": "01-12",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Rák, Skorpió, Halak: 2027-ben letehettek egy régi terhet.",
+   "twist": "sorozat „2027 a jegyed szerint” 4/4, a víz jegyei; valódi tény: a Szaturnusz, a nehéz leckék bolygója 2026-ban elhagyta a Halakat – ami eddig húzott, lassan könnyebb lesz – a leírás végén egy mondat: az ingyenes 2027-es éves horoszkóp a Soraya appban készül el, a „Regisztráció” gombbal"
+  },
+  {
+   "key": "mythos_bak_hal",
+   "format": "anlass",
+   "datum": "01-13",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Bak, tudtad, hogy a jegyed félig hal?",
+   "twist": "valódi tény: a babiloniak kecskehalként ábrázolták – kecske a hegycsúcsra, hal a mélybe: ezért bírod a magasat és a mélységet is"
+  },
+  {
+   "key": "vizonto_evad",
+   "format": "anlass",
+   "datum": "01-20",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Vízöntő, ma megérkezett hozzád a Nap.",
+   "twist": "kezdődik a Vízöntő hónapja, a pontos idő a HIMMELSDATEN szerint; boldog születésnapos időszak – ami eddig furcsa volt benned, most erő"
+  },
+  {
+   "key": "telihold_oroszlan",
+   "format": "anlass",
+   "datum": "01-22",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Oroszlán, ma a te jegyedben telik meg a Hold.",
+   "twist": "a pontos idő a HIMMELSDATEN szerint; ami januárban elkezdődött, most látszik először – valaki észreveszi, mennyit tettél érte"
+  },
+  {
+   "key": "ujhold_vizonto",
+   "format": "anlass",
+   "datum": "02-06",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Vízöntő, az újhold ma neked nyit egy új oldalt.",
+   "twist": "újhold a Vízöntőben, a pontos idő a HIMMELSDATEN szerint; írd bele a saját mondatodat, ne a másokét"
+  },
+  {
+   "key": "merkur_hatra",
+   "format": "anlass",
+   "datum": "02-09",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Ikrek, ma este a bolygód hátramenetbe kapcsol. Ne ijedj meg.",
+   "twist": "a Merkúr látszólag visszafelé indul (HIMMELSDATEN); jó hír: régi barátok, félbehagyott tervek, második esély – csak olvasd el kétszer, amit elküldesz"
+  },
+  {
+   "key": "balint_elott",
+   "format": "anlass",
+   "datum": "02-13",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Mérleg, holnap Bálint-nap. Nem virágra vágysz igazán.",
+   "twist": "az utolsó einblendung: „öt perc osztatlan figyelemre” – egyedülállóknak is szóljon: ezt magadnak is megadhatod"
+  },
+  {
+   "key": "halak_evad",
+   "format": "anlass",
+   "datum": "02-18",
+   "jahr": 2027,
+   "passt_zu": "immer",
+   "hook_idee": "Halak, ma este megérkezik hozzád a Nap.",
+   "twist": "kezdődik a Halak hónapja, a pontos idő a HIMMELSDATEN szerint; az érzékenységed most nem teher, hanem iránytű"
   }
  ]
 }
