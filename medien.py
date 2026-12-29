@@ -1117,6 +1117,19 @@ def _etikett(d, text, cx, y, m, farbe):
     return 44 + 26
 
 
+ELEMENT_3D = ("fire", "earth", "air", "water")      # Zeichen-Index % 4: Feuer, Erde, Luft, Wasser
+
+
+@lru_cache(maxsize=16)
+def element_3d(element: int, groesse: int) -> Image.Image | None:
+    """3D-Element aus Blender (Flamme, Kristall, Windspiralen, Glastropfen – wie in der App), quadratisch."""
+    pfad = Path(__file__).with_name("bild3d") / "elemente" / f"{ELEMENT_3D[element % 4]}.webp"
+    try:
+        return Image.open(pfad).convert("RGBA").resize((groesse, groesse), Image.LANCZOS)
+    except OSError:
+        return None          # dann bleibt es beim Namen allein
+
+
 @lru_cache(maxsize=48)
 def zeichen_3d(idx: int, groesse: int) -> Image.Image | None:
     """Goldenes 3D-Medaillon des Sternzeichens (eigene Blender-Bilder wie auf der Webseite), quadratisch."""

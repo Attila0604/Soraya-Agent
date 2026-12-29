@@ -133,3 +133,5 @@ Der vollständige Projektüberblick (alle Repos, Regeln, offene Punkte) steht in
   `jahr` = Anlass nur in diesem Jahr, Ideen-Sperre 60 Tage, danach wird wiederholt statt ohne Idee geschrieben.
 - **Tagesplan-Automatik und automatisches Posten stehen AUS** – nur Attila schaltet sie ein.
 - Tests: siehe `tests/README.md` (nie gegen die echte Datenbank laufen lassen).
+- 3D-Elemente (29.12., `reel-42`): `bild3d/elemente/<fire|earth|air|water>.webp` (Blender, wie in der App), `medien.element_3d()`;
+  der Elemente-Check (2. Reel, Do) zeigt das Element über seinem Namen. Szene: `soraya-landing/tools/blender/elemente.py`.

@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-41"
+VERSION = "reel-42"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -526,6 +526,9 @@ def _dreier_zusatz(fmt: str | None, drei: list[int], sprache: str) -> Image.Imag
     d = ImageDraw.Draw(ebene)
     if fmt == "element":
         farbe = ELEMENT_FARBE[drei[0] % 4]
+        bild = medien.element_3d(drei[0] % 4, 120 * m)                 # 3D-Element ueber dem Namen (reel-42)
+        if bild is not None:
+            ebene.alpha_composite(bild, (int(W * m / 2 - bild.width / 2), 2 * m))
         medien.gesperrt(d, ELEMENT_NAMEN[drei[0] % 4][_spalte(sprache)], W * m / 2, 150 * m,
                         medien.schrift("cinzel", 50 * m), 16 * m, farbe + (255,))
         d.line([(W * m / 2 - 150 * m, 178 * m), (W * m / 2 + 150 * m, 178 * m)], fill=farbe + (120,), width=2 * m)
