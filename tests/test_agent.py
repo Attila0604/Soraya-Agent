@@ -4067,3 +4067,11 @@ def test_themen_januar_und_genug_ideen():
     for t in alle:                                                       # Sonntag ist App-Reel, Montag die Woche
         if t.get("jahr") == 2027:
             assert date(2027, *map(int, t["datum"].split("-"))).weekday() not in (0, 6), t["key"]
+
+
+def test_element_3d_bilder():
+    import medien
+    for e in range(4):
+        b = medien.element_3d(e, 60)
+        assert b is not None and b.size == (60, 60) and b.mode == "RGBA"
+    assert medien.element_3d(5, 40).size == (40, 40)          # Index wird auf 0–3 gefaltet
