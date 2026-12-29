@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-42"
+VERSION = "reel-43"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -526,9 +526,6 @@ def _dreier_zusatz(fmt: str | None, drei: list[int], sprache: str) -> Image.Imag
     d = ImageDraw.Draw(ebene)
     if fmt == "element":
         farbe = ELEMENT_FARBE[drei[0] % 4]
-        bild = medien.element_3d(drei[0] % 4, 120 * m)                 # 3D-Element ueber dem Namen (reel-42)
-        if bild is not None:
-            ebene.alpha_composite(bild, (int(W * m / 2 - bild.width / 2), 2 * m))
         medien.gesperrt(d, ELEMENT_NAMEN[drei[0] % 4][_spalte(sprache)], W * m / 2, 150 * m,
                         medien.schrift("cinzel", 50 * m), 16 * m, farbe + (255,))
         d.line([(W * m / 2 - 150 * m, 178 * m), (W * m / 2 + 150 * m, 178 * m)], fill=farbe + (120,), width=2 * m)
@@ -1255,6 +1252,7 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
     reihe = _dreier_ebenen(drei, sprache) if drei else None
     zusatz = _dreier_zusatz(fmt, drei, sprache) if drei else None
     plaetze = _platz_ebenen(sprache) if drei and fmt == "glueck" else None
+    element_bilder = medien.element_3d_bewegt(drei[0] % 4, 120) if drei and fmt == "element" else []   # bewegtes 3D-Element (reel-43)
     zwoelf_ebenen = _zwoelf_ebenen(*((130, 46, 52) if rad else ())) if zwoelf else None
     rad_gross = _zwoelf_ebenen(260, 100, 128) if rad else None
     rad_namen = None
@@ -1394,6 +1392,9 @@ def erstelle(post: dict, ziel: str, tiktok: bool = False) -> dict:
                 _dreier_malen(bild, reihe, drei, aktiv, t, sichtbar_ende)
                 if zusatz is not None:
                     medien.aufkleben(bild, _mit_alpha(zusatz, sichtbar_ende), (0, 380))
+                if element_bilder:               # ueber dem Namen, eine Schleife je 1,6 s
+                    eb = element_bilder[int(t * 15) % len(element_bilder)]
+                    medien.aufkleben(bild, _mit_alpha(eb, sichtbar_ende), (W / 2 - eb.width / 2, 382))
                 zeile = next(((nr, a_) for nr, (a_, b_) in enumerate(plan)
                               if nr and a_ - 0.2 <= t <= b_ + 0.1 and zeichen_je_zeile[nr] in drei), None)
                 if plaetze is not None and zeile is not None:          # Platz-Schild ueber dem aktiven Zeichen

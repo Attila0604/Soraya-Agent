@@ -20,7 +20,7 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageSequence
 
 import abo_bild
 
@@ -1128,6 +1128,18 @@ def element_3d(element: int, groesse: int) -> Image.Image | None:
         return Image.open(pfad).convert("RGBA").resize((groesse, groesse), Image.LANCZOS)
     except OSError:
         return None          # dann bleibt es beim Namen allein
+
+
+@lru_cache(maxsize=8)
+def element_3d_bewegt(element: int, groesse: int) -> list:
+    """Bewegte Fassung (Schleife aus 24 Bildern): Flamme flackert, Kristall dreht sich, Wind zieht, Wellen laufen."""
+    pfad = Path(__file__).with_name("bild3d") / "elemente" / f"{ELEMENT_3D[element % 4]}-bewegt.webp"
+    try:
+        with Image.open(pfad) as anim:
+            return [f.convert("RGBA").resize((groesse, groesse), Image.LANCZOS) for f in ImageSequence.Iterator(anim)]
+    except OSError:
+        bild = element_3d(element, groesse)
+        return [bild] if bild is not None else []
 
 
 @lru_cache(maxsize=48)
