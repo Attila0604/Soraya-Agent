@@ -27,7 +27,7 @@ import medien
 import motive
 
 W, H, FPS = 1080, 1920, 30
-VERSION = "reel-43"
+VERSION = "reel-44"
 EINBLENDEN, AUSBLENDEN = 0.45, 0.4
 ERSTE_SEKUNDE = 1.0         # Bewegung im ersten Moment: hier entscheidet sich, ob jemand weiterwischt
 
@@ -255,9 +255,13 @@ def _endkarte(post: dict, tiktok: bool = False) -> Image.Image:
     tiktok=True: goldener Folgen-Knopf statt „Link in Bio“, darunter der Name zum Suchen."""
     m = 2
     ebene = Image.new("RGBA", (W * m, H * m), (0, 0, 0, 0))
-    z = medien.portal(300 * m)
-    s = 300 * m / 312
-    ebene.alpha_composite(z, (int(W * m / 2 - 256 * s), int(470 * m - 112 * s)))
+    p3 = medien.portal_3d(340 * m)                  # 3D-Portal aus Blender (reel-44); fehlt es, das gezeichnete Zeichen
+    if p3 is not None:
+        ebene.alpha_composite(p3, (int(W * m / 2 - p3.width / 2), int(440 * m)))
+    else:
+        z = medien.portal(300 * m)
+        s = 300 * m / 312
+        ebene.alpha_composite(z, (int(W * m / 2 - 256 * s), int(470 * m - 112 * s)))
     d = ImageDraw.Draw(ebene)
     medien.gesperrt(d, "SORAYA", W * m / 2, 930 * m, medien.schrift("cinzel", 64 * m), 18 * m, (230, 207, 156, 255))
     medien.gesperrt(d, "LUXURY ASTRO GUIDE", W * m / 2, 990 * m, medien.schrift("inter500", 26 * m), 9 * m, (143, 131, 173, 255))

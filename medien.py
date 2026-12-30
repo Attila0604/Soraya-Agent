@@ -1152,8 +1152,32 @@ def zeichen_3d(idx: int, groesse: int) -> Image.Image | None:
         return None          # dann wird das Medaillon wie bisher gezeichnet
 
 
+MUENZE_ZAHL = {1: "eins", 2: "zwei", 3: "drei", 4: "vier"}
+
+
+def muenze_3d(name: str, groesse: int) -> Image.Image | None:
+    """Gold-Muenze aus Blender (I-IV, wie im Jahreshoroskop der App), quadratisch."""
+    try:
+        return Image.open(Path(__file__).with_name("bild3d") / "muenzen" / f"{name}.webp").convert("RGBA").resize(
+            (groesse, groesse), Image.LANCZOS)
+    except OSError:
+        return None
+
+
+def portal_3d(hoehe: int) -> Image.Image | None:
+    """Goldenes 3D-Portal aus Blender (wie auf Anmeldung und Landingpage) in der gewuenschten Hoehe."""
+    try:
+        b = Image.open(Path(__file__).with_name("bild3d") / "portal-3d.webp").convert("RGBA")
+    except OSError:
+        return None
+    return b.resize((max(1, round(b.width * hoehe / b.height)), hoehe), Image.LANCZOS)
+
+
 def _medaillon(d, cx, cy, r, m, akzent, glyphe=None, zahl=None):
-    bild3d = zeichen_3d(ZEICHEN_GLYPHE.index(glyphe), max(2, int(2 * r * 1.04 * m))) if glyphe and glyphe in ZEICHEN_GLYPHE else None
+    groesse = max(2, int(2 * r * 1.04 * m))
+    bild3d = zeichen_3d(ZEICHEN_GLYPHE.index(glyphe), groesse) if glyphe and glyphe in ZEICHEN_GLYPHE else None
+    if bild3d is None and not glyphe and zahl in MUENZE_ZAHL:
+        bild3d = muenze_3d(MUENZE_ZAHL[zahl], int(groesse * 1.06))
     if bild3d is not None:
         x, y = int(cx * m - bild3d.width / 2), int(cy * m - bild3d.height / 2)
         teil = d._image.crop((x, y, x + bild3d.width, y + bild3d.height)).convert("RGBA")
@@ -1510,9 +1534,13 @@ def folie(post: dict, nr: int, video: bool = False) -> Image.Image:
                        zeilenhoehe=1.35, max_zeilen=2, min_groesse=26)
         zh = 260
         y = oben + max(0, (unten - oben - (zh + 70 + t["hoehe"] + 30 + u["hoehe"])) / 2)
-        z = portal(int(zh * m))
-        s = zh * m / 312
-        aufkleben(leinwand, z, (W * m / 2 - 256 * s, y * m - 112 * s))
+        p3 = portal_3d(int((zh + 40) * m))           # 3D-Portal aus Blender; fehlt es, das gezeichnete Zeichen
+        if p3 is not None:
+            aufkleben(leinwand, p3, (W * m / 2 - p3.width / 2, (y - 30) * m))
+        else:
+            z = portal(int(zh * m))
+            s = zh * m / 312
+            aufkleben(leinwand, z, (W * m / 2 - 256 * s, y * m - 112 * s))
         y += zh + 70
         zeichne_text(d, t, W / 2, y, "#F6E3B4", m)
         zeichne_text(d, u, W / 2, y + t["hoehe"] + 30, "#C3B7DA", m)
