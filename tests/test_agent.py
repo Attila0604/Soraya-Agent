@@ -4099,6 +4099,10 @@ def test_storys_wechseln_taeglich():
         assert st["aufbau"] == "bild3d" and st["bild3d"][1] == 4
         arten.add(st["bild3d"][0])
     assert arten == {"zeichen3d", "element3d"}
+    # jedes Story-Symbol gibt es als goldene 3D-Muenze aus Blender
+    import symbole
+    for name in symbole.MOTIVE:
+        assert _medien.symbol_3d(name, 64) is not None, name
     for f in ("story",):
         img = _medien.bild({"id": 9, "art": "story", "sprache": "hu", "titel": "Oroszlán: a szív bátorsága", "text": "Te is?",
                             "geplant_fuer": date(2027, 1, 2), "meta": {"thema": "Sternzeichen im Fokus"}}, f)

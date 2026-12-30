@@ -896,15 +896,15 @@ def stil(post: dict) -> dict:
     bild3d = None
     if post.get("art") == "story" and aufbau == "mond":
         # Storys sollen nicht jeden Tag gleich aussehen: der Held wechselt Tag fuer Tag
-        # (nennt sie ein Sternzeichen: 3D-Medaillon oder 3D-Element; sonst Symbol, jeden dritten Tag der Mond)
+        # (nennt sie ein Sternzeichen: 3D-Medaillon oder 3D-Element; sonst Symbol als 3D-Muenze, jeden vierten Tag der Mond)
         tag = story_tag(post)
         idx = zeichen_aus_text(post.get("titel") or "")     # nur wenn die Story selbst ein Zeichen nennt
         if symbol is None:                    # ohne Symbol: eines aus der Liste, je Tag ein anderes
             symbol = MOTIVE[(tag * 7 + sum(map(ord, post.get("sprache") or "de"))) % len(MOTIVE)]
         if idx is not None:
             wahl = ("zeichen3d", "zeichen3d", "element3d")[tag % 3]
-        elif meta.get("phase_index") is not None and tag % 3 == 2:
-            wahl = "mond"                     # jeden dritten Tag der echte Mond des Tages, gross
+        elif meta.get("phase_index") is not None and tag % 4 == 3:
+            wahl = "mond"                     # jeden vierten Tag der echte Mond des Tages, gross
         else:
             wahl = "symbol"
         if wahl in ("zeichen3d", "element3d"):
@@ -1197,6 +1197,16 @@ def zeichen_3d(idx: int, groesse: int) -> Image.Image | None:
         return None          # dann wird das Medaillon wie bisher gezeichnet
 
 
+@lru_cache(maxsize=24)
+def symbol_3d(name: str, groesse: int) -> Image.Image | None:
+    """Story-Symbol als goldene 3D-Muenze aus Blender (bild3d/symbole/<motiv>.webp), quadratisch."""
+    pfad = Path(__file__).with_name("bild3d") / "symbole" / f"{name}.webp"
+    try:
+        return Image.open(pfad).convert("RGBA").resize((groesse, groesse), Image.LANCZOS)
+    except OSError:
+        return None          # dann wird das Symbol wie bisher gezeichnet
+
+
 MUENZE_ZAHL = {1: "eins", 2: "zwei", 3: "drei", 4: "vier"}
 
 
@@ -1471,7 +1481,15 @@ def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
                 _medaillon(d, W / 2, y + gr, gr * 0.8, m, akzent, glyphe=ZEICHEN_GLYPHE[idx3d])
             y += held_h + ab_mond * 0.8
         elif held == "symbol":
-            _symbol_held(leinwand, d, st["symbol"], W / 2, y + held_h / 2, held_h / 2, m, akzent, st.get("rahmen", "siegel"))
+            muenze = symbol_3d(st["symbol"], int(held_h * m * 1.1)) if story and post.get("art") == "story" else None
+            if muenze is not None:    # Story: das Symbol als goldene 3D-Muenze aus Blender
+                gr = held_h / 2
+                schein = radial(int(4 * gr * m), int(4 * gr * m), 2 * gr * m, 2 * gr * m, gr * 0.4 * m, 2 * gr * m, 2 * gr * m,
+                                2 * gr * m, [(0, "#ffe2b0", 0.2), (0.55, "#ffe2b0", 0.05), (1, "#ffe2b0", 0)])
+                aufkleben(leinwand, schein, (W * m / 2 - schein.width / 2, (y + gr) * m - schein.height / 2))
+                aufkleben(leinwand, muenze, (W * m / 2 - muenze.width / 2, (y + gr) * m - muenze.height / 2))
+            else:
+                _symbol_held(leinwand, d, st["symbol"], W / 2, y + held_h / 2, held_h / 2, m, akzent, st.get("rahmen", "siegel"))
             y += held_h + ab_mond * 0.8
         if symbol_mond:           # der Mond des Tages bleibt dabei: klein oben rechts
             mr = 46 if story else 38
