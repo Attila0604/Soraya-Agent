@@ -935,11 +935,12 @@ def test_looks_je_format():
     st = _medien.stil({"art": "post", "sprache": "hu", "meta": {"thema": "Ritual", "bild_punkte": ["Gyújts gyertyát", "Írj", "Olvasd"]}})
     assert st["aufbau"] == "schritte" and st["palette"] == "ritual" and st["label"] == "Rituálé"
     assert _medien.stil({"art": "post", "meta": {"thema": "Liebe & Beziehung"}})["aufbau"] == "liebe"
-    assert _medien.stil({"art": "story", "meta": {"thema": "Liebe & Beziehung"}})["aufbau"] == "mond"
+    # Story ohne Symbol: nicht mehr jeden Tag der gleiche Mond, sondern ein Symbol (wechselt je Tag)
+    assert _medien.stil({"art": "story", "meta": {"thema": "Liebe & Beziehung"}})["aufbau"] == "symbol"
     assert _medien.stil({"art": "post", "meta": {"thema": "Großes Ereignis: Vollmond morgen"}})["layout"] == "ereignis"
     assert _medien.stil({"art": "post", "meta": {}}) == {"layout": "mond", "aufbau": "mond", "palette": "nacht",
                                                          "label": None, "punkte": [], "zeichen": None, "symbol": None,
-                                                         "rahmen": "siegel"}
+                                                         "rahmen": "siegel", "bild3d": None}
     # eigene Aufbauten je Format: Wochenleiste, Zitat, Umfrage, grosses Zeichen zum Saisonbeginn
     assert _medien.stil({"art": "post", "meta": {"thema": "Deine Woche"}})["aufbau"] == "woche"
     assert _medien.stil({"art": "post", "meta": {"thema": "Rückblick & Vorschau"}})["aufbau"] == "zitat"
@@ -4075,3 +4076,30 @@ def test_element_3d_bilder():
         b = medien.element_3d(e, 60)
         assert b is not None and b.size == (60, 60) and b.mode == "RGBA"
     assert medien.element_3d(5, 40).size == (40, 40)          # Index wird auf 0–3 gefaltet
+
+
+def test_storys_wechseln_taeglich():
+    """Attila 30.12.: Storys sollen nicht jeden Tag gleich aussehen (Bild und Knopf wechseln)."""
+    from datetime import date, timedelta
+    bilder, knoepfe = set(), set()
+    for i in range(6):
+        post = {"id": 7, "art": "story", "sprache": "hu", "titel": "Közös szokások", "text": "Mi a ti rituálétok?",
+                "geplant_fuer": date(2027, 1, 1) + timedelta(days=i),
+                "meta": {"thema": "Liebe & Beziehung", "phase_index": 4, "beleuchtung": 0.9}}
+        st = _medien.stil(post)
+        bilder.add((st["aufbau"], st.get("symbol")))
+        knoepfe.add(_medien.STORY_KNOPF["hu"][_medien.story_tag(post) % 4])
+    assert len(bilder) >= 4 and ("mond", None) in bilder
+    assert len(knoepfe) == 4
+    # nennt die Story ein Sternzeichen, kommt das 3D-Medaillon bzw. das 3D-Element
+    arten = set()
+    for i in range(3):
+        st = _medien.stil({"art": "story", "sprache": "hu", "titel": "Oroszlán: a szív bátorsága",
+                           "geplant_fuer": date(2027, 1, 1) + timedelta(days=i), "meta": {"thema": "Sternzeichen im Fokus"}})
+        assert st["aufbau"] == "bild3d" and st["bild3d"][1] == 4
+        arten.add(st["bild3d"][0])
+    assert arten == {"zeichen3d", "element3d"}
+    for f in ("story",):
+        img = _medien.bild({"id": 9, "art": "story", "sprache": "hu", "titel": "Oroszlán: a szív bátorsága", "text": "Te is?",
+                            "geplant_fuer": date(2027, 1, 2), "meta": {"thema": "Sternzeichen im Fokus"}}, f)
+        assert img.size == (1080, 1920)

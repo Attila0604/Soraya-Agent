@@ -893,6 +893,26 @@ def stil(post: dict) -> dict:
     # Symbol (Herz, Kerze, Kristall ...) statt des grossen Mondes -- mit eigener Farbwelt
     from symbole import MOTIVE, MOTIV_PALETTE
     symbol = meta.get("motiv") if meta.get("motiv") in MOTIVE else None
+    bild3d = None
+    if post.get("art") == "story" and aufbau == "mond":
+        # Storys sollen nicht jeden Tag gleich aussehen: der Held wechselt Tag fuer Tag
+        # (nennt sie ein Sternzeichen: 3D-Medaillon oder 3D-Element; sonst Symbol, jeden dritten Tag der Mond)
+        tag = story_tag(post)
+        idx = zeichen_aus_text(post.get("titel") or "")     # nur wenn die Story selbst ein Zeichen nennt
+        if symbol is None:                    # ohne Symbol: eines aus der Liste, je Tag ein anderes
+            symbol = MOTIVE[(tag * 7 + sum(map(ord, post.get("sprache") or "de"))) % len(MOTIVE)]
+        if idx is not None:
+            wahl = ("zeichen3d", "zeichen3d", "element3d")[tag % 3]
+        elif meta.get("phase_index") is not None and tag % 3 == 2:
+            wahl = "mond"                     # jeden dritten Tag der echte Mond des Tages, gross
+        else:
+            wahl = "symbol"
+        if wahl in ("zeichen3d", "element3d"):
+            bild3d = (wahl, idx)
+            aufbau, palette = "bild3d", STORY_ELEMENT_PALETTE[idx % 4]
+            symbol = None
+        elif wahl == "mond":
+            symbol = None
     if symbol and aufbau in ("mond", "liebe"):
         aufbau, palette = "symbol", MOTIV_PALETTE.get(symbol, palette)
     else:
@@ -906,7 +926,31 @@ def stil(post: dict) -> dict:
     # Rahmen ums Symbol wechselt je Post (Siegel, Umlaufbahn, Strahlenkranz, Mondphasen) -- mehr Abwechslung im Feed
     rahmen_nr = (int(post.get("id") or 0) + sum(map(ord, symbol or ""))) % len(SYMBOL_RAHMEN) if symbol else 0
     return {"layout": layout, "aufbau": aufbau, "palette": palette, "label": label, "punkte": punkte,
-            "zeichen": ereignis_zeichen, "symbol": symbol, "rahmen": SYMBOL_RAHMEN[rahmen_nr]}
+            "zeichen": ereignis_zeichen, "symbol": symbol, "rahmen": SYMBOL_RAHMEN[rahmen_nr], "bild3d": bild3d}
+
+
+STORY_ELEMENT_PALETTE = ("amber", "jade", "wissen", "ozean")   # Feuer, Erde, Luft, Wasser
+# Story-Knopf wechselt taeglich zwischen den Funktionen der App
+STORY_KNOPF = {
+    "de": ("Dein Horoskop gratis", "Wie gut passt ihr?", "Dein Mondzeichen gratis", "Frag Soraya"),
+    "en": ("Your free horoscope", "How well do you match?", "Your free moon sign", "Ask Soraya"),
+    "hu": ("Ingyenes horoszkópod", "Mennyire illetek össze?", "Ingyenes Hold-jegyed", "Kérdezd Sorayát"),
+    "it": ("Oroscopo gratis", "Quanto siete affini?", "Il tuo segno lunare gratis", "Chiedi a Soraya"),
+}
+
+
+def story_tag(post: dict) -> int:
+    """Laufende Tagesnummer der Story (aus dem geplanten Datum, sonst aus der Post-Nummer)."""
+    tag = post.get("geplant_fuer")
+    try:
+        if hasattr(tag, "toordinal"):
+            return tag.toordinal()
+        if tag:
+            from datetime import date
+            return date.fromisoformat(str(tag)[:10]).toordinal()
+    except ValueError:
+        pass
+    return int(post.get("id") or 0)
 
 
 # Mondphasen ohne Internet (fuer die Wochenleiste): Alter seit einem bekannten Neumond
@@ -1058,7 +1102,8 @@ def _cta(draw, bild, W, unten, story, sprache, m, art="link", text: str | None =
     draw.polygon(stern_punkte(sx, mitte, stern_h), fill=tinte)
 
 
-def marke(bild: Image.Image, W: int, H: int, story: bool, sprache: str, m: float = 1.0, knopf: str = "link") -> None:
+def marke(bild: Image.Image, W: int, H: int, story: bool, sprache: str, m: float = 1.0, knopf: str = "link",
+          knopf_text: str | None = None) -> None:
     """Fuss des Bildes: Wortmarke SORAYA und darunter der Knopf (siehe _cta). Im Feed ohne die winzige
     Zeile "Luxury Astro Guide" (am Handy unlesbar) -- in der Story ist Platz und sie bleibt."""
     d = ImageDraw.Draw(bild, "RGBA")
@@ -1069,7 +1114,7 @@ def marke(bild: Image.Image, W: int, H: int, story: bool, sprache: str, m: float
         gesperrt(d, "LUXURY ASTRO GUIDE", W * m / 2, (unten + 50) * m, schrift("inter500", 25 * m), 8 * m,
                  (160, 148, 190, 255))
     if knopf:
-        _cta(d, bild, W, unten, story, sprache, m, knopf)
+        _cta(d, bild, W, unten, story, sprache, m, knopf, knopf_text)
 
 
 def kopf(d, W, m, story, akzent, label=None, datum=None, y=None):
@@ -1388,12 +1433,12 @@ def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
     else:
         rest = titel["hoehe"] + (ab_unter + unter["hoehe"] if unter else 0) + (ab_frage + frage["hoehe"] + 2 * pad if frage else 0) \
             + (40 + 96 if antworten else 0)
-        held = st["aufbau"] if st["aufbau"] in ("woche", "zitat", "glyphe", "symbol") else None
+        held = st["aufbau"] if st["aufbau"] in ("woche", "zitat", "glyphe", "symbol", "bild3d") else None
         held_h = {"woche": 118, "zitat": 130, "glyphe": 2 * (150 if story else 120),
-                  "symbol": 2 * (175 if story else 150)}.get(held, 0)
-        if held == "symbol":      # Platz sparen, wenn Titel und Frage viel brauchen
+                  "symbol": 2 * (175 if story else 150), "bild3d": 2 * (190 if story else 150)}.get(held, 0)
+        if held in ("symbol", "bild3d"):      # Platz sparen, wenn Titel und Frage viel brauchen
             held_h = max(2 * 92, min(held_h, platz - rest - ab_mond * 0.8))
-        symbol_mond = mit_mond and held == "symbol"
+        symbol_mond = mit_mond and held in ("symbol", "bild3d")
         mit_mond = mit_mond and not held
         r = (150 if story else 105) if mit_mond else 0
         if mit_mond:
@@ -1411,6 +1456,19 @@ def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
                             2 * gr * m, [(0, "#ffe9b0", 0.14), (1, "#ffe9b0", 0)])
             aufkleben(leinwand, schein, (W * m / 2 - schein.width / 2, (y + gr) * m - schein.height / 2))
             _medaillon(d, W / 2, y + gr, gr, m, akzent, glyphe=ZEICHEN_GLYPHE[st["zeichen"]])
+            y += held_h + ab_mond * 0.8
+        elif held == "bild3d":
+            art3d, idx3d = st["bild3d"]
+            gr = held_h / 2
+            schein = radial(int(4 * gr * m), int(4 * gr * m), 2 * gr * m, 2 * gr * m, gr * 0.4 * m, 2 * gr * m, 2 * gr * m,
+                            2 * gr * m, [(0, "#ffe9b0", 0.16), (1, "#ffe9b0", 0)])
+            aufkleben(leinwand, schein, (W * m / 2 - schein.width / 2, (y + gr) * m - schein.height / 2))
+            groesse = int(held_h * m * (1.0 if art3d == "zeichen3d" else 1.08))
+            b3 = zeichen_3d(idx3d, groesse) if art3d == "zeichen3d" else element_3d(idx3d % 4, groesse)
+            if b3 is not None:
+                aufkleben(leinwand, b3, (W * m / 2 - b3.width / 2, (y + gr) * m - b3.height / 2))
+            else:
+                _medaillon(d, W / 2, y + gr, gr * 0.8, m, akzent, glyphe=ZEICHEN_GLYPHE[idx3d])
             y += held_h + ab_mond * 0.8
         elif held == "symbol":
             _symbol_held(leinwand, d, st["symbol"], W / 2, y + held_h / 2, held_h / 2, m, akzent, st.get("rahmen", "siegel"))
@@ -1454,7 +1512,11 @@ def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
         _merken_zeichen(d, W, m, akzent, post.get("sprache") or "de")
     # Karussell: das Titelbild laedt zum Wischen ein (die Einladung in die App kommt auf der Schlussfolie)
     knopf = "wischen" if not story and folien_von(post) and not video else "link"   # im Video: kein "Wischen"
-    marke(leinwand, W, H, story, post.get("sprache") or "de", m, knopf)
+    knopf_text = None
+    if story and post.get("art") == "story":
+        texte = STORY_KNOPF.get((post.get("sprache") or "de")[:2], STORY_KNOPF["en"])
+        knopf_text = texte[story_tag(post) % len(texte)]
+    marke(leinwand, W, H, story, post.get("sprache") or "de", m, knopf, knopf_text)
     return leinwand.resize((W, H), Image.LANCZOS)
 
 
