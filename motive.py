@@ -299,7 +299,9 @@ class Symbol(Motiv):
     def __init__(self, cx, cy, name, akzent, seed, groesse=560):
         import symbole
         self.cx, self.cy, self.akzent = cx, cy, tuple(akzent)
-        self.bild = symbole.motiv(name, groesse)
+        muenze = medien.symbol_3d(name, int(groesse * 0.86))   # goldene 3D-Muenze aus Blender (reel-45)
+        self.muenze = muenze is not None
+        self.bild = muenze if muenze is not None else symbole.motiv(name, groesse)
         a = np.asarray(self.bild.getchannel("A"), np.float32) / 255
         self.alpha = a
         kante = Image.new("RGBA", self.bild.size, (150, 108, 52, 0))       # dunkleres Gold fuer die Kante
@@ -315,7 +317,7 @@ class Symbol(Motiv):
         """Heller Streifen (schraeg), der bei u 0..1 einmal ueber das Symbol wandert -- nur auf dem Gold."""
         xx = np.linspace(0, 1, w)[None, :] + np.linspace(0, 0.35, h)[:, None]
         band = np.clip(1 - np.abs(xx - (u * 1.7 - 0.2)) / 0.09, 0, 1) ** 2
-        a = Image.fromarray((band * 140).astype(np.uint8), "L")
+        a = Image.fromarray((band * (60 if self.muenze else 140)).astype(np.uint8), "L")
         maske = self.bild.getchannel("A").resize((w, h), Image.BILINEAR)
         a = Image.fromarray((np.asarray(a, np.float32) * np.asarray(maske, np.float32) / 255).astype(np.uint8), "L")
         ebene = Image.new("RGBA", (w, h), (255, 250, 230, 0))
