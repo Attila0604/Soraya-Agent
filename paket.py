@@ -30,7 +30,7 @@ import medien
 import reel
 from wirkung import link_basis
 
-BILD_VERSION = "bild-15"   # 15: Storys wechseln taeglich (Symbol, 3D-Zeichen, 3D-Element, Mond, Knopf); 14: 3D-Portal + Gold-Muenzen I-IV im Karussell; 13: goldene 3D-Medaillons; 12: Versalziffern (lnum) in Cormorant
+BILD_VERSION = "bild-16"   # 16: Story-Symbole als 3D-Muenzen aus Blender; 15: Storys wechseln taeglich (Symbol, 3D-Zeichen, 3D-Element, Mond, Knopf); 14: 3D-Portal + Gold-Muenzen I-IV im Karussell; 13: goldene 3D-Medaillons; 12: Versalziffern (lnum) in Cormorant
 _RENDER = threading.Lock()          # hoechstens ein schwerer Auftrag (Video) gleichzeitig
 _VIDEOS: dict[int, dict] = {}
 _PAKETE: dict[str, dict] = {}
