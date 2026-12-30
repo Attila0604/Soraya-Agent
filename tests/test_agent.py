@@ -4107,3 +4107,18 @@ def test_storys_wechseln_taeglich():
         img = _medien.bild({"id": 9, "art": "story", "sprache": "hu", "titel": "Oroszlán: a szív bátorsága", "text": "Te is?",
                             "geplant_fuer": date(2027, 1, 2), "meta": {"thema": "Sternzeichen im Fokus"}}, f)
         assert img.size == (1080, 1920)
+
+
+def test_muenzen_im_content_studio():
+    """Ueberschriften im Content Studio zeigen goldene 3D-Muenzen; jede verwendete Datei ist vorhanden."""
+    import re as _re
+    from pathlib import Path
+    html = Path(main.__file__).with_name("dashboard.html").read_text(encoding="utf-8")
+    namen = set(_re.findall(r'/muenzen/([a-z]+)\.webp', html))
+    assert len(namen) >= 15
+    for n in namen:
+        r = client.get(f"/muenzen/{n}.webp", headers=AUTH)
+        assert r.status_code == 200 and r.headers["content-type"] == "image/webp", n
+    assert client.get("/muenzen/krone.webp").status_code == 401
+    assert client.get("/muenzen/gibtsnicht.webp", headers=AUTH).status_code == 404
+    assert client.get("/muenzen/Krone1.webp", headers=AUTH).status_code == 404

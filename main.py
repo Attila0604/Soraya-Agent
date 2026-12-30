@@ -14,6 +14,7 @@ Soraya-Agent — Stufe 2
 import base64
 import binascii
 import os
+import re
 import secrets
 import threading
 from datetime import date, datetime, timedelta
@@ -201,6 +202,17 @@ def _studio_symbol(groesse: int) -> bytes:
         bild.save(puffer, "PNG")
         _SYMBOLE[groesse] = puffer.getvalue()
     return _SYMBOLE[groesse]
+
+
+@app.get("/muenzen/{name}.webp")
+def muenze(name: str):
+    """Goldene 3D-Muenzen aus Blender fuer die Ueberschriften im Content Studio (muenzen/<name>.webp)."""
+    if not re.fullmatch(r"[a-z]{2,20}", name):
+        raise HTTPException(404)
+    pfad = Path(__file__).parent / "muenzen" / f"{name}.webp"
+    if not pfad.is_file():
+        raise HTTPException(404)
+    return FileResponse(pfad, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/studio-icon-192.png")
