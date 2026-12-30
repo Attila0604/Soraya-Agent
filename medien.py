@@ -1481,8 +1481,8 @@ def bild(post: dict, format: str = "feed", video: bool = False) -> Image.Image:
                 _medaillon(d, W / 2, y + gr, gr * 0.8, m, akzent, glyphe=ZEICHEN_GLYPHE[idx3d])
             y += held_h + ab_mond * 0.8
         elif held == "symbol":
-            muenze = symbol_3d(st["symbol"], int(held_h * m * 1.1)) if story and post.get("art") == "story" else None
-            if muenze is not None:    # Story: das Symbol als goldene 3D-Muenze aus Blender
+            muenze = symbol_3d(st["symbol"], int(held_h * m * 1.1)) if post.get("art") in ("story", "post") else None
+            if muenze is not None:    # Story und Feed-Titelbild: das Symbol als goldene 3D-Muenze aus Blender
                 gr = held_h / 2
                 schein = radial(int(4 * gr * m), int(4 * gr * m), 2 * gr * m, 2 * gr * m, gr * 0.4 * m, 2 * gr * m, 2 * gr * m,
                                 2 * gr * m, [(0, "#ffe2b0", 0.2), (0.55, "#ffe2b0", 0.05), (1, "#ffe2b0", 0)])
