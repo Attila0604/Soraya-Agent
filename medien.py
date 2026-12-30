@@ -1207,7 +1207,7 @@ def symbol_3d(name: str, groesse: int) -> Image.Image | None:
         return None          # dann wird das Symbol wie bisher gezeichnet
 
 
-MUENZE_ZAHL = {1: "eins", 2: "zwei", 3: "drei", 4: "vier"}
+MUENZE_ZAHL = {1: "eins", 2: "zwei", 3: "drei", 4: "vier", "A": "a", "B": "b", "C": "c"}   # A/B/C: Umfrage (bild-18)
 
 
 def muenze_3d(name: str, groesse: int) -> Image.Image | None:
